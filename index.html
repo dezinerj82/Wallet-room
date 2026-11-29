@@ -514,11 +514,14 @@ function totals(entries,ym){
  const iou=sum(entries.filter(e=>e.key==='iou'&&!excluded(e)&&!isPaid(e)));
  return {income,available,savings,iou};
 }
+function summaryAmountColor(k,account,n){
+ return n<0?'#f29e9e':k==='available'&&n<1000?'#e65c5c':(k==='available'&&n<2000||account&&n<1000)?'#f29e9e':'';
+}
 function renderSummary(entries){
  const ym=currentMonth(),v=totals(entries,ym);
  for(const el of mainPage.querySelectorAll('[data-summary]')){
-  const k=el.dataset.summary,account=el.dataset.savingsAccount?(walletData?.settings?.savingsCardNames?.[k]||(k==='isaac'?'Isaac':'Rainny day')):null,n=account?savingsBalance(entries,ym,account):v[k],a=el.querySelector('strong');if(account){el.dataset.savingsAccount=account;el.querySelector('.marker').textContent=account;el.setAttribute('aria-label',account+' savings balance');}a.innerHTML=accounting(n,k==='available'&&n<0);
-  a.style.color=k==='available'&&n<1000?'#e65c5c':(k==='available'&&n<2000||account&&n<1000)?'#f29e9e':'';
+  const k=el.dataset.summary,account=el.dataset.savingsAccount?(walletData?.settings?.savingsCardNames?.[k]||(k==='isaac'?'Isaac':'Rainny day')):null,n=account?savingsBalance(entries,ym,account):v[k],a=el.querySelector('strong');if(account){el.dataset.savingsAccount=account;el.querySelector('.marker').textContent=account;el.setAttribute('aria-label',account+' savings balance');}a.innerHTML=accounting(n,n<0);
+  a.style.color=summaryAmountColor(k,account,n);if(n<0)a.setAttribute('aria-label','Negative '+money(Math.abs(n)));else a.removeAttribute('aria-label');
  }
  document.getElementById('clearBill').hidden=false;
 }
