@@ -64,6 +64,11 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--pill); flex-wrap:wrap; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:var(--system-text); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
+.wallet-dialog .entry-row.main-bill-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:calc(var(--gap)/2); align-items:center; }
+.wallet-dialog .main-bill-summary > :first-child { text-align:left; justify-self:start; }
+.wallet-dialog .main-bill-summary > :nth-child(2) { text-align:center; justify-self:center; }
+.wallet-dialog .main-bill-summary > :last-child { text-align:right; justify-self:end; }
+.wallet-dialog .main-bill-summary .note-preview { text-decoration:none; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
 .wallet-stat strong { font-size:var(--subtitle); font-weight:500; color:var(--marker); }
@@ -128,10 +133,11 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .record-grid.invisible-columns > .wallet-panel > h3 { font-size:calc(20 * var(--unit)); }
 .wallet-card.inactive { --accent:#b8b8b8; --marker:#e5e5e5; color:#666; }
 .record-grid.invisible-columns > .inactive .record-summary,.entry-row[data-inactive-record="true"] { background:transparent; color:#666; }
+.entry-row[data-inactive-record="true"][data-paid-record="true"] { font-style:italic; }
 .entry-row[data-inactive-record="true"] > span:first-child,.record-grid.invisible-columns > .inactive .record-summary > span:first-child { text-decoration:none; }
 .entry-row[data-inactive-record="true"]::before,.entry-row[data-inactive-record="true"] > *::before,.entry-row[data-inactive-record="true"] .accounting > span::before,.record-grid.invisible-columns > .inactive .record-summary > *::before,.record-grid.invisible-columns > .inactive .record-summary .accounting > span::before { content:none!important; }
-.paid-text { color:#555; background:#e5e5e5; border-radius:0; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
-.wallet-row[data-paid-row="true"],.entry-row[data-paid-row="true"] { color:#555; background:transparent; border-radius:0; }
+.paid-text { color:#777; background:transparent; font-style:italic; }
+.wallet-row[data-paid-row="true"],.entry-row[data-paid-row="true"] { color:#777; background:transparent; border-radius:0; font-style:italic; }
 .wallet-row[data-paid-row="true"] .entry-row > span:first-child,.entry-row[data-paid-row="true"] > span:first-child { text-decoration:none; }
 .wallet-row[data-paid-row="true"] .entry-row > *::before,.wallet-row[data-paid-row="true"] .entry-row .accounting > span::before,.entry-row[data-paid-row="true"] > *::before,.entry-row[data-paid-row="true"] .accounting > span::before { content:none!important; }
 .wallet-row[data-payment-row] { gap:calc(var(--gap)/2); }
@@ -158,7 +164,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-event .note-preview { flex:0 1 auto; }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
-.calendar-event[data-paid-row="true"] { background:transparent; color:#555; border-radius:0; }
+.calendar-event[data-paid-row="true"] { background:transparent; color:#777; border-radius:0; font-style:italic; }
 .calendar-cell[data-add-date] { cursor:pointer; }
 .calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
 .calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
@@ -219,7 +225,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .main-check:has(input:focus-visible) { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .form-tab { min-height:0; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.wallet-form .summary-fields small { display:block; font-size:.82em; opacity:.5; }
+.wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
 .wallet-form [role=status]:empty { display:none; }
 .wallet-form [data-form-error]:not(:empty) { color:#c94f4f; opacity:.85; font-size:inherit; }
@@ -578,7 +584,7 @@ function weeklyExpansionStart(data,r,rules){
 function expandRecurring(data,until){
  data.settings??={};data.items??=[];data.savings??=[];
  const rules=data.settings.recurringRules||[],suppressed=new Set(data.settings.suppressedOccurrences||[]),existing=[...data.items,...data.savings];
- const ids=new Set(existing.map(x=>x.id)),protectedDates=new Set(existing.filter(x=>x.seriesId&&(rawPaid(x)||rawExcluded(x))).map(x=>x.seriesId+':'+(x.scheduledDate||dateOf(x))));
+ const ids=new Set(existing.flatMap(x=>[x.id,...(x.ruleId&&x.scheduledDate?['occ:'+x.ruleId+':'+x.scheduledDate]:[])])),protectedDates=new Set(existing.filter(x=>x.seriesId&&(rawPaid(x)||rawExcluded(x))).map(x=>x.seriesId+':'+(x.scheduledDate||dateOf(x))));
  for(const r of rules){
   if(!validDate(r.date)||!['Weekly','Monthly','Yearly'].includes(r.frequency))continue;
   const interval=Math.max(1,Math.min(1200,Math.trunc(Number(r.interval)||1))),limit=[until,r.frequency==='Weekly'?datePlus(r.date,6):r.date].sort().at(-1);
@@ -618,6 +624,25 @@ function cutRecurring(data,e,from){
  const removed=new Set(replaced.map(x=>x.id));
  data[key]=data[key].filter(x=>!removed.has(x.id));
  return series;
+}
+function retainEditedPaidOccurrence(data,original,updated,series,rule=null){
+ if(!original||!rawPaid(original.item))return false;
+ const key=original.key,rows=data[key],at=rows.findIndex(x=>x.id===original.item.id);
+ if(at<0)throw Error('Original paid payment not found.');
+ const old=rows[at],weekly=old.frequency==='Weekly'&&updated.frequency==='Weekly'&&validDate(updated.date);
+ const target=weekly?dateOf(old):updated.date;
+ if(validDate(target)&&rows.some((x,i)=>i!==at&&x.seriesId===series&&rawPaid(x)&&(x.scheduledDate||dateOf(x))===target))throw Error('Another paid payment already exists on this date.');
+ rememberRevision(data,[{...old}]);
+ const moved={...updated,id:old.id,paid:true,status:'Paid',clearedOn:old.clearedOn,date:target};
+ if(rule){
+  moved.seriesId=series;moved.ruleId=rule.id;moved.scheduledDate=target;
+  moved.startDate=rule.date;moved.endDate=rule.endDate;
+  if(weekly){
+   moved.paymentDay=Number(updated.date.slice(8,10));
+   for(const x of rows)if(x.seriesId===series&&rawPaid(x)&&monthKey(dateOf(x))===monthKey(dateOf(old))&&!x.carryOf)x.paymentDay=moved.paymentDay;
+  }
+ }else{delete moved.ruleId;delete moved.seriesId;delete moved.scheduledDate;delete moved.startDate;}
+ rows[at]=moved;return true;
 }
 function isWeeklyBill(e){return e.key==='items'&&e.item.frequency==='Weekly'&&e.item.recurring!==false&&!e.item.carryOf&&scheduledBill(e);}
 function weeklyDueDate(e,ym=monthKey(dateOf(e.item)),data=walletData){
@@ -1008,7 +1033,7 @@ function recordRows(items,entries,compact=false,side='active'){
   const dateGroup=!date?'No date':info.recurring?'Recurring':monthKey(date)||'No date';
   const group=recordsMode==='By Event'?categoryOf(e):dateGroup;
   const amount=info.recurring&&chosen.item.frequency==='Weekly'?seriesMonthAmount({...info,members},chosen):amountOf(chosen.item);
-  const inactive=isInactive(chosen),attrs=' data-inactive-record="'+inactive+'" data-series="'+chosen.key+':'+chosen.index+'"',shownDate=isSpace(chosen)?projectCreatedDate(chosen.item):tableDate(date);
+  const inactive=isInactive(chosen),attrs=' data-inactive-record="'+inactive+'" data-paid-record="'+isPaid(chosen)+'" data-series="'+chosen.key+':'+chosen.index+'"',shownDate=isSpace(chosen)?projectCreatedDate(chosen.item):tableDate(date);
   const html=compact?'<button type="button" class="entry-row"'+attrs+'><span>'+esc(nameOf(e.item))+'</span>'+accounting(amount)+'</button>':'<button type="button" class="entry-row record-summary"'+(recordsMode==='By Event'?dragAttr(e):'')+attrs+'><span>'+esc(nameOf(e.item))+notePreview(chosen)+'</span><small>'+esc(shownDate||'No date')+'</small><small>'+esc(st)+'</small>'+accounting(amount)+'</button>';
   if(!groups.has(group))groups.set(group,[]);groups.get(group).push(html);
  }
@@ -1123,9 +1148,16 @@ dialog.addEventListener('input',e=>{if(e.target.matches('[data-direct-date]'))va
 document.addEventListener('pointerdown',e=>{if(dialog.open&&!e.target.closest('.wallet-picker,.wallet-picker-options,input[data-suggestions]'))closePickers();},true);
 dialog.addEventListener('scroll',e=>{if(!e.target.closest?.('.wallet-picker-options'))closePickers();},true);
 function showMainBill(date){openDetail('main',null,null,date);}
+function mainBillDate(date){
+ if(!validDate(date))return '';
+ const d=new Date(date+'T12:00:00');return d.toLocaleString('en',{month:'long'})+' '+d.getDate()+' '+d.getFullYear();
+}
 function renderMainBill(date){
  const groups=calendarBillGroups(all()).filter(g=>g.main&&g.date===date);
- return '<div class="wallet-row"><h2>Main bill</h2><div class="wallet-actions"><button type="button" data-close>Close</button></div></div><p class="muted">'+esc(displayDate(date))+'</p>'+groups.map(g=>g.weekly?'<button type="button" class="entry-row" data-paid-row="'+g.members.every(isPaid)+'" data-weekly-summary="'+g.e.key+':'+g.e.index+'"><span>'+paidText(nameOf(g.e.item),g.members.every(isPaid))+notePreview(g.e)+'</span><small>'+paidText(money(g.amount)+' · '+(g.members.every(isPaid)?'Paid':'Unpaid'),g.members.every(isPaid))+'</small></button>':row(g.e,money(g.amount)+' · '+statusLabel(g.e))).join('');
+ return dialogHead('Main bill')+'<p class="muted">'+esc(mainBillDate(date))+'</p>'+groups.map(g=>{
+  const paid=g.members.every(isPaid),st=g.weekly?(paid?'Paid':'Unpaid'):statusLabel(g.e);
+  return '<button type="button" class="entry-row main-bill-summary" data-paid-row="'+paid+'" '+(g.weekly?'data-weekly-summary':'data-entry')+'="'+g.e.key+':'+g.e.index+'"><span>'+paidText(nameOf(g.e.item),paid)+notePreview(g.e)+'</span><span>'+paidText(money(g.amount),paid)+'</span><span>'+paidText(st,paid)+'</span></button>';
+ }).join('');
 }
 function recurrenceLabel(x,fallback='None'){const f=x.frequency||fallback,n=Number(x.interval)||1;return ['Weekly','Monthly','Yearly'].includes(f)?'Every '+n+' '+({Weekly:'week',Monthly:'month',Yearly:'year'}[f])+(n===1?'':'s'):f;}
 function showItemSummary(key,index,series=false,weeklyMonth=false){openDetail('item',key,index,series,weeklyMonth);}
@@ -1371,7 +1403,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
      let series;
      if(original?.key==='items'){series=cutRecurring(data,original,plan.cut);if(!dateOf(original.item)&&!rawPaid(original.item))data.items=data.items.filter(a=>a.id!==original.item.id);}
      else if(original)throw Error('Add contracts to an expense item.');
-     if(plan.date){updated.date=plan.date;updated.amount=contractTotal(contracts,monthKey(plan.date));delete updated.active;newRule(data,updated,series);}
+     if(plan.date){const corrected={...updated};updated.date=plan.date;updated.amount=contractTotal(contracts,monthKey(plan.date));delete updated.active;newRule(data,updated,series);if(original&&rawPaid(original.item)){retainEditedPaidOccurrence(data,original,corrected,series,data.settings.recurringRules.at(-1));}}
      else{data.items.push({...updated,id:crypto.randomUUID(),seriesId:series||crypto.randomUUID(),date:'',amount:0,active:false,recurring:false,frequency:'None'});}
      return;
     }
@@ -1385,7 +1417,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
     }
     if((date&&e&&info.recurring&&key==='items'&&dest==='items'&&v.scope==='future'&&dateOf(x))||replace){
      const original=replace||ref,oldDate=original.item.scheduledDate||dateOf(original.item),first=[date,oldDate].filter(Boolean).sort()[0],from=recurring&&v.frequency==='Weekly'?weeklyMonthStart(first):first,series=cutRecurring(data,original,from);
-     if(recurring)newRule(data,updated,series);else{delete updated.seriesId;delete updated.ruleId;delete updated.scheduledDate;updated.id=crypto.randomUUID();data.items.push(updated);}
+     if(recurring){newRule(data,updated,series);retainEditedPaidOccurrence(data,original,updated,series,data.settings.recurringRules.at(-1));}else if(!retainEditedPaidOccurrence(data,original,updated,series)){delete updated.seriesId;delete updated.ruleId;delete updated.scheduledDate;updated.id=crypto.randomUUID();data.items.push(updated);}
     }else if(recurring&&date&&(!e||!info.recurring||!dateOf(x)&&!x.ruleId||key!=='items')){
      if(e){if(key==='projects')removeProjectLinks(data,x.id);data[key].splice(index,1);}
      newRule(data,updated,x.seriesId);
@@ -1596,8 +1628,8 @@ function saveSavingsContribution(data,updated,key,index,replace,scope){
  if(original&&original.item.recurring&&(scope==='future'||replace)){
   const from=[updated.date,original.item.scheduledDate||dateOf(original.item)].filter(Boolean).sort()[0];
   const series=cutRecurring(data,original,updated.frequency==='Weekly'?weeklyMonthStart(from):from);
-  if(updated.recurring&&validDate(updated.date))newRule(data,updated,series);
-  else{for(const k of ['ruleId','seriesId','scheduledDate','startDate'])delete updated[k];updated.id=crypto.randomUUID();data.savings.push(updated);}
+  if(updated.recurring&&validDate(updated.date)){newRule(data,updated,series);retainEditedPaidOccurrence(data,original,updated,series,data.settings.recurringRules.at(-1));}
+  else if(!retainEditedPaidOccurrence(data,original,updated,series)){for(const k of ['ruleId','seriesId','scheduledDate','startDate'])delete updated[k];updated.id=crypto.randomUUID();data.savings.push(updated);}
   return;
  }
  if(old){if(key==='projects')removeProjectLinks(data,old.id);data[key].splice(index,1);}
