@@ -64,11 +64,9 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--pill); flex-wrap:wrap; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:var(--system-text); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
-.wallet-dialog .entry-row.main-bill-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr); gap:calc(var(--gap)/2); align-items:center; }
-.wallet-dialog .main-bill-summary > :first-child { text-align:left; justify-self:start; }
-.wallet-dialog .main-bill-summary > :nth-child(2) { text-align:center; justify-self:center; }
-.wallet-dialog .main-bill-summary > :last-child { text-align:right; justify-self:end; }
-.wallet-dialog .main-bill-summary .note-preview { text-decoration:none; }
+.wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--gap)/2); align-items:center; }
+.wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.wallet-dialog .main-bill-summary > *, .wallet-dialog .schedule-summary > * { text-align:left; justify-self:start; overflow-wrap:anywhere; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
 .wallet-stat strong { font-size:var(--subtitle); font-weight:500; color:var(--marker); }
@@ -105,7 +103,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) { --hover-marker:var(--button-outline); box-shadow:none; }
 .accounting { display:inline-flex; justify-content:space-between; gap:.6em; min-width:6.5em; font-variant-numeric:tabular-nums; }
 .wallet-stat .accounting { width:100%; }
-.entry-row .accounting { text-align:right; }
+.entry-row .accounting { text-align:left; justify-content:flex-start; min-width:0; }
 .muted { opacity:.5; font-size:.82em; }
 .space-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); align-content:start; align-items:stretch; }
 .space-grid .entry-row { display:flex; flex-direction:column; gap:calc(var(--gap)/2); align-items:stretch; justify-content:flex-start; padding:var(--card); border:1px solid var(--accent); border-radius:var(--radius); background:var(--paper); }
@@ -117,39 +115,24 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 @media(max-width:1400px) { .space-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 @media(max-width:1100px) { .space-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .record-grid .record-summary { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr)); gap:var(--compact-gap); align-items:center; }
-.record-summary > :not(.accounting) { width:fit-content; max-width:100%; justify-self:center; }
-.record-summary > :not(:first-child) { text-align:center; overflow-wrap:anywhere; }
-.record-summary > :last-child { text-align:right; }
-.record-summary > :last-child:not(.accounting) { justify-self:end; }
-.record-summary > :first-child { overflow-wrap:anywhere; justify-self:start; }
+.record-summary > * { width:fit-content; max-width:100%; justify-self:start; text-align:left; overflow-wrap:anywhere; }
 .record-summary small { font-size:inherit; }
-.entry-row.trash-summary { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,auto); gap:var(--gap); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
-.trash-summary > span { width:fit-content; max-width:100%; min-width:0; }
+.entry-row.trash-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
+.trash-summary > span { width:fit-content; max-width:100%; min-width:0; text-align:left; justify-self:start; }
 .trash-summary > span:first-child { overflow-wrap:anywhere; }
-.trash-summary > span:nth-child(2) { font-size:.82em; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.trash-summary > span:last-child { font-size:.82em; justify-self:end; white-space:nowrap; }
+.trash-summary > span:last-child { font-size:.82em; white-space:nowrap; }
 .record-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); flex:1; min-height:0; }
 .record-grid.invisible-columns > .wallet-panel { background:none; border:0; padding:calc(5.3333 * var(--unit)) var(--row-padding); }
 .record-grid.invisible-columns > .wallet-panel > h3 { font-size:calc(20 * var(--unit)); }
-.wallet-card.inactive { --accent:#b8b8b8; --marker:#e5e5e5; color:#666; }
-.record-grid.invisible-columns > .inactive .record-summary,.entry-row[data-inactive-record="true"] { background:transparent; color:#666; }
-.entry-row[data-inactive-record="true"][data-paid-record="true"] { font-style:italic; }
-.entry-row[data-inactive-record="true"] > span:first-child,.record-grid.invisible-columns > .inactive .record-summary > span:first-child { text-decoration:none; }
-.entry-row[data-inactive-record="true"]::before,.entry-row[data-inactive-record="true"] > *::before,.entry-row[data-inactive-record="true"] .accounting > span::before,.record-grid.invisible-columns > .inactive .record-summary > *::before,.record-grid.invisible-columns > .inactive .record-summary .accounting > span::before { content:none!important; }
-.paid-text { color:#777; background:transparent; font-style:italic; }
-.wallet-row[data-paid-row="true"],.entry-row[data-paid-row="true"] { color:#777; background:transparent; border-radius:0; font-style:italic; }
-.wallet-row[data-paid-row="true"] .entry-row > span:first-child,.entry-row[data-paid-row="true"] > span:first-child { text-decoration:none; }
-.wallet-row[data-paid-row="true"] .entry-row > *::before,.wallet-row[data-paid-row="true"] .entry-row .accounting > span::before,.entry-row[data-paid-row="true"] > *::before,.entry-row[data-paid-row="true"] .accounting > span::before { content:none!important; }
+.wallet-card.inactive { --accent:#b8b8b8; --marker:#e5e5e5; }
+.record-grid.invisible-columns > .inactive .record-summary,.entry-row[data-inactive-record="true"] { background:transparent; color:var(--teal); }
 .wallet-row[data-payment-row] { gap:calc(var(--gap)/2); }
 .wallet-row[data-payment-row] > .entry-row { flex:1; margin-bottom:0; }
 .wallet-row[data-payment-row] > button[data-pay] { flex:none; font-size:.85em; white-space:nowrap; }
-.wallet-row[data-paid-row="true"] > button[data-pay] { background:transparent; color:#555; border-radius:0; }
-#clearMonthForm .wallet-row[data-paid-row="false"] > button[data-pay] { background:var(--rose); }
+#clearMonthForm .wallet-row > button[data-pay] { background:var(--rose); }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
 #clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); }
 #clearMonthForm .clear-paid-part { display:block; color:#666; background:#eee; border-radius:var(--small-radius); width:fit-content; padding:calc(2.6667 * var(--unit)) var(--compact-gap); }
-.wallet-row[data-paid-row="true"] .marker.extra-bill { --marker:#e5e5e5; }
-.wallet-row[data-paid-row="true"] .marker.extra-bill::before,.wallet-row[data-paid-row="true"] .marker.extra-bill::after { content:none; }
 .record-date-group { margin-bottom:1em; }
 .record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:var(--compact-gap) var(--row-padding); font-weight:600; }
 .record-date-group > .entry-row[data-category-toggle] > span { color:#8ebacb; font-size:1.1em; text-decoration:none; }
@@ -164,7 +147,6 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-event .note-preview { flex:0 1 auto; }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
-.calendar-event[data-paid-row="true"] { background:transparent; color:#777; border-radius:0; font-style:italic; }
 .calendar-cell[data-add-date] { cursor:pointer; }
 .calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
 .calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
@@ -174,6 +156,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog:has(#walletEntry) { width:min(94vw,50em); }
 .wallet-dialog button.selected { box-shadow:inset 0 0 0 3px var(--button-outline); }
 .wallet-dialog > .wallet-form > .wallet-row:first-child { flex-wrap:wrap; cursor:move; touch-action:none; }
+.wallet-dialog > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:auto; justify-content:flex-end; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child h2 { user-select:none; }
 .wallet-dialog::backdrop { background:transparent; }
 [data-sort-id],[data-task-sort] { cursor:grab; }
@@ -209,7 +192,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-picker-options .wallet-row { gap:var(--pill); align-items:center; }
 .wallet-picker-options .wallet-actions { margin-top:var(--compact-gap); }
 .wallet-form .record-grid { flex:none; }
-.calendar-event.extra:not([data-paid-row="true"]) { background:var(--extra-bill); }
+.calendar-event.extra { background:var(--extra-bill); }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-content:start; }
 .wallet-form #weeklyField { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
 .wallet-form #weeklyField input[type=checkbox] { accent-color:var(--orange); }
@@ -228,9 +211,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
-.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--gap)/2); }
-.wallet-form .item-summary-fields > div:nth-child(2) { text-align:center; }
-.wallet-form .item-summary-fields > div:nth-child(3) { text-align:right; }
+.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+.wallet-form .item-summary-fields > div { text-align:left; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
 .wallet-form .item-deduction small { font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form [role=status]:empty { display:none; }
@@ -311,7 +293,7 @@ const dayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d
 const displayDate=x=>x&&/^\d{4}-\d{2}-\d{2}/.test(x)?monthLabel(new Date(x.slice(0,10)+'T12:00:00'))+' '+x.slice(8,10):String(x||'');
 const tableDate=x=>x&&/^\d{4}-\d{2}-\d{2}/.test(x)?new Date(x.slice(0,10)+'T12:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}):String(x||'');
 const money=x=>x==null||x===''?'': 'RM '+Math.round(Number(x)).toLocaleString('en-MY');
-const paidText=(value,paid=false)=>paid?'<span class="paid-text">'+esc(value)+'</span>':esc(value);
+const paidText=(value,paid=false)=>esc(value);
 const accounting=(x,absolute=false,paid=false)=>x==null||x===''?'':'<span class="accounting"><span>'+paidText('RM',paid)+'</span><span>'+paidText(Math.round(absolute?Math.abs(Number(x)):Number(x)).toLocaleString('en-MY'),paid)+'</span></span>';
 const dialog=document.getElementById('entryDialog');
 let viewName='2 Months',recordsMode='By Event',calendarMode='Month',calendarDate=new Date(),trashSelection=-1;
@@ -436,16 +418,10 @@ function writeItemNote(data,key,item,value,previous){
  const archive=data.settings.noteArchive??=[];
  if(!archive.some(n=>n.key===identity&&n.id===item.noteId))archive.push({key:identity,id:item.noteId,text,createdAt:item.noteCreatedAt});
 }
-function notePreview(e){
- if(e.item.serviceEvent)return '';
- const note=latestNote(e);if(!note)return '';
- const short=note.replace(/\s+/g,' '),preview=short.length>80?short.slice(0,77)+'…':short;
- return '<small class="note-preview" data-note-history="'+esc(noteIdentity(e))+'" title="'+esc(note)+'">'+esc(preview)+'</small>';
-}
+function notePreview(e){return '';}
 function noteSummary(e){
- const note=latestNote(e);if(!note)return '';
- const identity=esc(noteIdentity(e));
- return '<div class="field-full"><div class="wallet-row"><small>Note</small><div class="wallet-actions"><button type="button" data-note-history="'+identity+'">Note History</button></div></div><button type="button" class="entry-row" data-note-history="'+identity+'"><span class="note-preview">'+esc(note.replace(/\s+/g,' '))+'</span></button></div>';
+ if(!latestNote(e))return '';
+ return '<div class="wallet-actions item-summary-actions"><button type="button" data-note-history="'+esc(noteIdentity(e))+'">Note</button></div>';
 }
 function showNoteHistory(identity){openDetail('notes',null,null,identity);}
 function noteCreationDate(value){
@@ -973,7 +949,7 @@ const triangle=dir=>'<svg viewBox="0 0 30 22" aria-hidden="true"><path d="'+({up
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="'+(n<0?'M3 18 L15 4 L27 18 Z':'M3 4 L15 18 L27 4 Z')+'"/></svg></button>').join('')+'</div>';
 const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'">'+title(heading)+'<div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
-const row=(e,second,extra=false,showNote=true)=>{const paid=isPaid(e);return '<button type="button" class="entry-row" data-paid-row="'+paid+'" data-entry="'+e.key+':'+e.index+'"><span'+(extra&&!paid?' class="marker extra-bill"':'')+'>'+paidText(nameOf(e.item),paid)+(showNote?notePreview(e):'')+'</span>'+(second!=null?'<small>'+paidText(second,paid)+'</small>':accounting(amountOf(e.item),false,paid))+'</button>';};
+const row=(e,second,extra=false,showNote=true)=>{const paid=isPaid(e);return '<button type="button" class="entry-row" data-paid-row="'+paid+'" data-entry="'+e.key+':'+e.index+'"><span'+(extra?' class="marker extra-bill"':'')+'>'+paidText(nameOf(e.item),paid)+(showNote?notePreview(e):'')+'</span>'+(second!=null?'<small>'+paidText(second,paid)+'</small>':accounting(amountOf(e.item),false,paid))+'</button>';};
 function projectCreatedDate(item){
  const value=String(item.createdAt||'');
  if(!value||!/^\d{4}-\d{2}-\d{2}/.test(value)||!validDate(value.slice(0,10)))return '';
@@ -1061,7 +1037,7 @@ function setView(view){
  expandRecurring(walletData,horizon());const entries=all().filter(e=>nameOf(e.item));renderSummary(entries);
  if(view==='2 Months'){
  const ym=currentMonth();
- walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?tableDate(e.item.originMonth+'-01'):displayDate(dateOf(e.item)))).join('\n'))+'"><span'+(x.extra&&!paid?' class="marker extra-bill"':'')+'>'+paidText(nameOf(x.e.item),paid)+'</span><span'+(x.extra&&!paid?' class="marker extra-bill"':'')+'>'+accounting(x.amount,false,paid)+'</span></button>',x.members);}).join(''));}).join('');
+ walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?tableDate(e.item.originMonth+'-01'):displayDate(dateOf(e.item)))).join('\n'))+'"><span'+(x.extra?' class="marker extra-bill"':'')+'>'+paidText(nameOf(x.e.item),paid)+'</span><span'+(x.extra?' class="marker extra-bill"':'')+'>'+accounting(x.amount,false,paid)+'</span></button>',x.members);}).join(''));}).join('');
  walletSide.innerHTML=panel('My Space','purple',sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(e=>row(e,projectCreatedDate(e.item),false,false)).join(''))+panel('Records','orange',recordRows([...entries.filter(e=>!isInactive(e)),...entries.filter(isInactive)],entries,true));
  }else if(view==='My Space'){
  walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML=title('My Space')+'<div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
@@ -1069,7 +1045,7 @@ function setView(view){
  walletContent.classList.add('wallet-card','wallet-panel');
  walletContent.innerHTML='<div class="wallet-row">'+title('Records')+'<div class="wallet-actions">'+['By Event','By Date'].map(m=>'<button class="'+(m===recordsMode?'selected':'')+'" data-mode="'+m+'">'+m+'</button>').join('')+'</div></div><div class="record-grid invisible-columns">'+panel('Active','green',recordRows(entries.filter(e=>!isInactive(e)),entries,false,'active'))+panel('Inactive','inactive',recordRows(entries.filter(isInactive),entries,false,'inactive'))+'</div>';
  }else if(view==='Trash'){
- walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions">'+(list('trash').length?'<span class="muted">Select an item to restore.</span>':'')+'<button type="button" data-restore-selected disabled>Restore</button><button type="button" data-empty-trash'+(list('trash').length?'':' disabled')+'>Empty Trash</button></div></div><div class="wallet-scroll">'+(list('trash').map((t,i)=>'<button type="button" class="entry-row trash-summary" data-select-trash="'+i+'" aria-pressed="false"><span>'+esc(nameOf(t.item))+'</span><span>'+esc(trashNote(t.item))+'</span><span>'+esc(tableDate(dateOf(t.item))||'No date')+'</span></button>').join('')||'<p class="muted">Trash is empty.</p>')+'</div>';
+ walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions">'+(list('trash').length?'<span class="muted">Select an item to restore.</span>':'')+'<button type="button" data-restore-selected disabled>Restore</button><button type="button" data-empty-trash'+(list('trash').length?'':' disabled')+'>Empty Trash</button></div></div><div class="wallet-scroll">'+(list('trash').map((t,i)=>'<button type="button" class="entry-row trash-summary" data-select-trash="'+i+'" aria-pressed="false"><span>'+esc(nameOf(t.item))+'</span><span>'+esc(tableDate(dateOf(t.item))||'No date')+'</span></button>').join('')||'<p class="muted">Trash is empty.</p>')+'</div>';
  }else if(view==='Calendar'){renderCalendar(entries);}
  refreshClearBill();refreshDetailWindows();
 }
@@ -1172,8 +1148,8 @@ function renderItemSummary(key,index,series=false,weeklyMonth=false){
  const weekly=weeklyMonth||series&&isWeeklyBill(ref),monthMembers=weekly?info.members.filter(e=>monthKey(dateOf(e.item))===monthKey(dateOf(x))&&scheduledBill(e)):[];
  const date=weekly?weeklyDueDate(ref):series&&!isSavingsContribution(ref)?(info.end||info.start):dateOf(x),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
  const status=weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref),paid=status==='Paid';
- const field=(label,value)=>'<div><small>'+esc(label)+'</small><span>'+paidText(value||'—',paid)+'</span></div>';
- const fields=field('Label',x.subject)+field('Amount',amount==null?'':money(amount))+field('Status',status);
+ const field=value=>'<div><span>'+esc(value||'—')+'</span></div>';
+ const fields=field(x.subject)+field(amount==null?'':money(amount))+field(status);
  const deduction=x.savingsAccount==='Rainny day'&&savingsPart(x)>0?'<div class="item-deduction"><small>Deducted</small> <span>'+esc('RM'+Math.round(savingsPart(x)))+'</span> <small>from</small> <span>'+esc(x.savingsAccount)+'</span></div>':'';
  const actions=(info.recurring?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
  return '<div class="wallet-row"><h2>'+esc(nameOf(x))+'</h2><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'<div class="recurrence-fields summary-fields item-summary-fields">'+fields+'</div>'+deduction+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
@@ -1186,9 +1162,40 @@ function showSeries(key,index){
  showItemSummary(key,index,true);
 }
 function showSchedule(key,index){openDetail('schedule',key,index);}
+function paymentScheduleGroups(entries){
+ const lanes=new Map();
+ for(const e of ordered(entries)){
+  const x=e.item,date=dateOf(x);
+  if(!validDate(date))continue;
+  const frequency=x.frequency||(importedBase(e)?'Monthly':x.recurring?'Monthly':'None'),interval=Math.max(1,Number(x.interval)||1);
+  const identity=x.seriesId||(importedBase(e)?seriesKey(e):x.id||e.key+':'+e.index);
+  const lane=JSON.stringify([identity,frequency,interval]),amount=amountOf(x)==null||amountOf(x)===''?null:Number(amountOf(x)),status=isPaid(e)?'Paid':statusLabel(e)||'—';
+  if(!lanes.has(lane))lanes.set(lane,[]);
+  const groups=lanes.get(lane),last=groups.at(-1);
+  let adjacent=false;
+  if(last&&date>last.end){
+   if(frequency==='Weekly'){const days=Math.round((new Date(date+'T12:00:00')-new Date(last.end+'T12:00:00'))/86400000);adjacent=days<=7*interval;}
+   else if(frequency==='Monthly'||frequency==='Yearly')adjacent=monthKey(date)===shiftMonth(monthKey(last.end),interval*(frequency==='Yearly'?12:1));
+  }
+  if(last&&adjacent&&last.amount===amount&&last.status===status){last.end=date;last.members.push(e);}
+  else groups.push({start:date,end:date,amount,status,frequency,interval,members:[e]});
+ }
+ return [...lanes.values()].flat().sort((a,b)=>a.start.localeCompare(b.start));
+}
+function renderGroupedSchedule(name,entries,fallback){
+ const groups=paymentScheduleGroups(entries);
+ if(!groups.length)return dialogHead(name)+'<p class="muted">No payments.</p>';
+ let lastLabel='';
+ return dialogHead(name)+groups.map(g=>{
+  const label=recurrenceLabel({frequency:g.frequency,interval:g.interval},fallback||'None'),heading=label!==lastLabel?'<p>'+esc(label)+'</p>':'';
+  lastLabel=label;
+  const first=g.members[0];
+  return heading+'<button type="button" class="entry-row schedule-summary" data-entry="'+first.key+':'+first.index+'" title="Open first payment in this period"><span>'+esc(tableDate(g.start))+'</span><span>'+esc(tableDate(g.end))+'</span><span>'+esc(money(g.amount)||'—')+'</span><span>'+esc(g.status)+'</span></button>';
+ }).join('');
+}
 function renderSchedule(key,index){
  const e={key,index,item:list(key)[index]};if(!e.item)return;const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
- return dialogHead(nameOf(e.item))+'<p>'+esc(recurrenceLabel(e.item,'Monthly'))+'</p>'+info.members.slice().reverse().map(x=>'<button type="button" class="entry-row" data-paid-row="'+isPaid(x)+'" data-entry="'+x.key+':'+x.index+'"><span>'+paidText(displayDate(dateOf(x.item))||'No date',isPaid(x))+'</span><span>'+paidText(statusLabel(x),isPaid(x))+'</span>'+accounting(amountOf(x.item),false,isPaid(x))+'</button>').join('');
+ return renderGroupedSchedule(nameOf(e.item),info.members,'Monthly');
 }
 const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
@@ -1651,8 +1658,7 @@ function renderSavings(index,ym=currentMonth()){
 }
 function renderSavingsSchedule(index){
  const seed=list('savings')[index];if(!seed)return '';
- const rows=ordered(all().filter(e=>isSavingsContribution(e)&&nameOf(e.item)===nameOf(seed))).reverse();
- return dialogHead(nameOf(seed))+(rows.length?rows.map(e=>'<button type="button" class="entry-row" data-paid-row="'+isPaid(e)+'" data-edit="savings:'+e.index+'"><span>'+paidText(displayDate(dateOf(e.item))||'No date',isPaid(e))+'</span>'+accounting(amountOf(e.item),false,isPaid(e))+'</button>').join(''):'<p class="muted">No contributions.</p>');
+ return renderGroupedSchedule(nameOf(seed),all().filter(e=>isSavingsContribution(e)&&nameOf(e.item)===nameOf(seed)),'Monthly');
 }
 function editSavingsBalance(index){
  const seed=list('savings')[index];if(!seed)return;const account=nameOf(seed),ym=currentMonth(),old=savingsBalance(all(),ym,account),group=seed.group||list('savings').find(a=>nameOf(a)===account&&String(a.group||'').trim())?.group||'';
