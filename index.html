@@ -420,12 +420,18 @@ function notePreview(e){
 }
 function noteSummary(e){
  const note=latestNote(e);if(!note)return '';
- return '<div class="field-full"><small>Note</small><button type="button" class="entry-row" data-note-history="'+esc(noteIdentity(e))+'"><span class="note-preview">'+esc(note.replace(/\s+/g,' '))+'</span></button></div>';
+ const identity=esc(noteIdentity(e));
+ return '<div class="field-full"><div class="wallet-row"><small>Note</small><div class="wallet-actions"><button type="button" data-note-history="'+identity+'">Note History</button></div></div><button type="button" class="entry-row" data-note-history="'+identity+'"><span class="note-preview">'+esc(note.replace(/\s+/g,' '))+'</span></button></div>';
 }
 function showNoteHistory(identity){openDetail('notes',null,null,identity);}
+function noteCreationDate(value){
+ if(!value)return '';
+ if(validDate(value))return displayDate(value);
+ const d=new Date(value);return Number.isNaN(d.getTime())?'':displayDate(dayKey(d));
+}
 function renderNoteHistory(identity){
  let label='Note History';try{label=JSON.parse(identity)[2]||label;}catch{}
- return dialogHead(label)+notesFor(identity).map(n=>'<div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.text)+'</div>').join('<div class="muted" aria-hidden="true">·</div>');
+ return dialogHead(label)+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.text)+'</div></div>').join('');
 }
 const savingsKey=e=>String(e.item.accountId||'legacy:'+nameOf(e.item));
 const itemOrderKey=e=>isSpace(e)?String(e.item.id||seriesKey(e)):e.key==='savings'?'savings:'+savingsKey(e):seriesKey(e);
