@@ -59,7 +59,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .marker::after { inset:3px -.2em 2px; transform:rotate(1deg); opacity:.46; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
-.wallet-header button { color:var(--teal); }
+.wallet-header button { color:var(--teal); font-size:calc(52 / 3 * var(--unit)); }
 #mainPage button:not(.entry-row):not(.calendar-event),.wallet-dialog button { padding:var(--compact-gap) var(--button-padding); }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--pill); flex-wrap:wrap; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:var(--system-text); }
@@ -72,7 +72,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-stat[data-summary="income"] { --accent:#9bb887; --marker:#d0e1b9; }
 .wallet-stat[data-summary="iou"] { --accent:#c88c9d; --marker:#edc5d0; }
 .wallet-nav { display:flex; align-items:center; gap:var(--pill); }
-.wallet-nav button { background:var(--orange); white-space:nowrap; }
+.wallet-nav button { background:var(--orange); white-space:nowrap; font-size:calc(52 / 3 * var(--unit)); }
 .wallet-nav #clearBill { background:#c9b5f5; margin-left:auto; }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
 .wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--orange); }
@@ -82,7 +82,9 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side { display:grid; grid-template-rows:1fr 1fr; gap:var(--gap); min-height:0; }
 .wallet-view { min-height:0; overflow:hidden; }
 .wallet-card h3 { font-size:calc(24 * var(--unit)); font-weight:500; }
-.calendar-heading { font-size:var(--normal); font-weight:500; }
+.wallet-view[aria-label="Calendar"] h3 { font-size:var(--subtitle); }
+.wallet-view[aria-label="Calendar"] button[data-cal] { font-size:calc(52 / 3 * var(--unit)); }
+.calendar-heading { font-size:var(--subtitle); font-weight:500; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:calc(var(--gap)/2); }
 .wallet-panel { display:flex; flex-direction:column; gap:calc(var(--gap)/2); overflow:hidden; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
@@ -148,17 +150,18 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; }
 .entry-row .marker.extra-bill { --marker:var(--extra-bill); }
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:#e8eeee; }
-.calendar-cell { background:#fff; min-height:5em; padding:.4em; min-width:0; }
-.calendar-event { font-size:.82em; display:flex; justify-content:flex-start; gap:.35em; background:#edf5f6; border-radius:9999px; padding:0 4px; margin-top:.3em; width:fit-content; max-width:100%; text-align:left; white-space:nowrap; overflow:hidden; }
+.calendar-cell { background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--system-text); }
+.calendar-cell .calendar-day { font-size:inherit; }
+.calendar-event { font-size:calc(52 / 3 * var(--unit)); display:flex; justify-content:flex-start; gap:.35em; background:#edf5f6; border-radius:9999px; padding:0 4px; margin-top:.3em; width:fit-content; max-width:100%; text-align:left; white-space:nowrap; overflow:hidden; }
 .calendar-event span { overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.calendar-event small { flex:none; font-size:.78em; }
+.calendar-event small { flex:none; font-size:calc(12 * var(--unit)); }
 .calendar-event .note-preview { flex:0 1 auto; }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
 .calendar-event[data-paid-row="true"] { background:transparent; color:#555; border-radius:0; }
 .calendar-cell[data-add-date] { cursor:pointer; }
 .calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
-.calendar-hours > div { background:white; min-width:0; padding:.3em; min-height:3em; }
+.calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
 .wallet-dialog { position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:min(90vw,30em); max-height:85dvh; padding:var(--card); font:inherit; box-shadow:0 6px 24px #194b5920; overflow:auto; }
 .wallet-dialog:has(form) { width:min(90vw,42em); }
 .wallet-dialog:has(#walletEntry) { width:min(94vw,50em); }
@@ -238,7 +241,6 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
  .wallet-header h1 { font-size:var(--subtitle); }
  .wallet-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .wallet-nav { flex-wrap:wrap; }
- .wallet-nav button { font-size:calc(16 * var(--unit)); }
  .wallet-workspace { grid-template-columns:minmax(0,1fr); }
  .wallet-side { display:none; }
 }
@@ -1043,7 +1045,7 @@ function setView(view){
 
 function renderCalendar(entries){
  walletContent.classList.add('wallet-card','wallet-panel');const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
- const controls='<div class="wallet-row">'+title('Calendar')+'<div class="wallet-actions">'+['Month','Week'].map(v=>'<button data-cal="'+v+'" class="'+(calendarMode===v?'selected':'')+'">'+v+'</button>').join('')+'</div></div><div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(calendarMode==='Month'?monthLabel(calendarDate):displayDate(dayKey(calendarDate)))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
+ const controls='<div class="wallet-row">'+title('Calendar')+'<div class="wallet-actions">'+['Month','Week'].map(v=>'<button data-cal="'+v+'" class="'+(calendarMode===v?'selected':'')+'">'+v+'</button>').join('')+'</div></div><div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(calendarMode==='Month'?calendarDate.toLocaleDateString('en-US',{month:'long',year:'numeric'}):displayDate(dayKey(calendarDate)))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
  const groups=calendarBillGroups(entries);
  const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" title="'+esc(nameOf(g.e.item))+'" '+(g.weekly?'data-weekly-summary="'+g.e.key+':'+g.e.index+'"':'data-entry="'+g.e.key+':'+g.e.index+'"')+'><span>'+paidText(nameOf(g.e.item),paid)+'</span>'+(g.amount!=null?'<small>'+paidText(money(g.amount),paid)+'</small>':'')+'</button>';};
  const eventsForDate=(d,h=null,month=false)=>{
