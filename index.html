@@ -56,7 +56,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-header button { color:var(--teal); }
 #mainPage button:not(.entry-row):not(.calendar-event),.wallet-dialog button { padding:5px 9px; }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
-.wallet-dialog .wallet-actions button { font-size:10px; }
+.wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:10px; }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
@@ -185,8 +185,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form button[data-contract-remove] { background:transparent; align-self:flex-end; margin-bottom:8px; padding:5px; }
 .wallet-form button[data-contract-remove] svg { width:1.4em; height:1.4em; stroke:#8ebacb; stroke-width:5; stroke-linecap:round; fill:none; }
 .wallet-form .field-full { grid-column:1/-1; }
-.wallet-form .main-check { align-self:end; min-height:2.7em; justify-content:center; }
-.wallet-form .main-check input { accent-color:var(--orange); }
+.wallet-form .main-check { position:relative; flex:none; align-self:center; margin-left:auto; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; border-radius:9999px; padding:5px 12px; background:var(--orange); font-size:10px; cursor:pointer; box-shadow:0 2px 4px #194b5938; }
+.wallet-form .main-check input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.wallet-form .main-check:has(input:checked) { box-shadow:inset 0 2px 4px #194b5945; }
+.wallet-form .main-check:has(input:focus-visible) { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .form-tab { min-height:0; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:.82em; opacity:.5; }
@@ -1095,14 +1097,13 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
  const accounts=[...new Set(list('savings').map(nameOf).filter(Boolean))];
  const spaceStatus=['Completed','Cancelled'].includes(x.status)?x.status:'In Progress';
  dialog.innerHTML='<form class="wallet-form" id="walletEntry" data-recurring="'+info.recurring+'" data-legacy-reminder="'+(x.reminderUnit==='Months')+'">'+dialogHead(e?'Edit Item':'Add Item',e?(key==='savings'?'contribution':key)+':'+index:'')+
- '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-form-tab="basic" class="selected" aria-pressed="true">Basic</button><button type="button" data-form-tab="advanced" aria-pressed="false">Advance</button><button type="button" data-form-tab="contract" aria-pressed="false">Contract</button><button type="button" data-form-tab="deduction" aria-pressed="false">Deduction</button></div></div>'+
+ '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-form-tab="basic" class="selected" aria-pressed="true">Basic</button><button type="button" data-form-tab="deduction" aria-pressed="false">Deduction</button><button type="button" data-form-tab="advanced" aria-pressed="false">Advance</button><button type="button" data-form-tab="contract" aria-pressed="false">Contract</button></div><label id="mainField" class="main-check"><input type="checkbox" name="mainBill" role="switch" '+(ref&&baseBill(ref)?'checked':'')+'><span>Main</span></label></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="basic">'+
  picker('Category','category',c,[...new Set(['Expense','Income','Savings','IOU','My Space',c])])+
  picker('Group','group',x.group||'',[])+picker('Item','name',nameOf(x),[])+
  '<div id="subjectField">'+inputField('Label','subject',x.subject||'')+'</div>'+
  '<div id="amountField">'+inputField('Amount','amount',amountOf(x)??'','number','step="any"')+'</div>'+picker('Date','date',weeklyEdit&&ref&&isWeeklyBill(ref)?weeklyDueDate(ref):dateOf(x))+
  '<div id="statusSpace">'+selectField('Status','spaceStatus',[['In Progress','In progress'],['Completed','Completed'],['Cancelled','Cancelled']],spaceStatus)+'</div>'+
- '<label id="mainField" class="main-check"><span><input type="checkbox" name="mainBill" '+(ref&&baseBill(ref)?'checked':'')+'> Main</span></label>'+
  '<div id="spaceFields" class="field-full recurrence-fields">'+inputField('Contact','contact',x.contact||'')+inputField('Website','website',x.website||'')+(e?'':'<div class="field-full" id="projectSuggestions"></div>')+'</div>'+
  '<div class="field-full" id="notesField">'+textField('Note','notes',x.notes||'')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="advanced" hidden>'+
