@@ -307,6 +307,74 @@ const hasAmount=e=>amountOf(e.item)!=null&&amountOf(e.item)!==''&&Number.isFinit
 const scheduledBill=e=>!isSpace(e)&&e.key!=='records'&&['Expense','IOU'].includes(categoryOf(e))&&!excluded(e)&&!(importedBase(e)&&Number(amountOf(e.item))===0&&amountOf(e.item)!=null);
 const dueBill=e=>scheduledBill(e)&&hasAmount(e);
 const seriesKey=e=>JSON.stringify([categoryOf(e),e.item.group||'',nameOf(e.item)]);
+const categoryTypes=['Expense','Income','Savings','IOU','My Space'];
+const categoryLabel=(c,data=walletData)=>data?.settings?.categoryLabels?.[c]||c;
+const sameName=(a,b)=>String(a||'').trim().toLocaleLowerCase()===String(b||'').trim().toLocaleLowerCase();
+function nameChoices(data,kind,context){
+ if(kind==='category')return categoryTypes.map(c=>({value:c,label:categoryLabel(c,data)}));
+ const rows=['items','projects','records','savings','iou'].flatMap(key=>(data[key]||[]).map(item=>({key,item})));
+ for(const t of data.trash||[]){if(t.key!=='task')for(const item of t.items||[t.item])if(item)rows.push({key:t.key,item});}
+ for(const r of data.settings?.recurringRules||[])if(r.template)rows.push({key:categoryDest(r.template.category),item:r.template});
+ for(const n of data.settings?.noteArchive||[]){try{const [category,group,name]=JSON.parse(n.key);rows.push({key:categoryDest(category),item:{category,group,name}});}catch{}}
+ const values=rows.filter(e=>categoryOf(e)===context.category&&(kind==='group'||context.category==='Savings'||(e.item.group||'')===context.group)).map(e=>kind==='group'?e.item.group:nameOf(e.item)).filter(Boolean);
+ return [...new Set(values)].map(value=>({value,label:value}));
+}
+function renameLinkedNames(data,kind,context,next){
+ next=String(next||'').trim();if(!next)throw Error('Enter a name.');
+ data.settings??={};
+ if(kind==='category'){
+  const conflict=categoryTypes.find(c=>c!==context.category&&sameName(categoryLabel(c,data),next));
+  if(conflict)throw Error('This category name already exists. Select that category instead.');
+  data.settings.categoryLabels??={};data.settings.categoryLabels[context.category]=next;return;
+ }
+ const old=kind==='group'?context.group:context.name,cat=context.category;
+ if(!old||old===next)return;
+ const savings=cat==='Savings'&&kind==='name';
+ if(savings&&(data.savings||[]).some(x=>nameOf(x)!==old&&sameName(nameOf(x),next)))throw Error('Both savings accounts already exist. Their balances need to be reviewed before linking.');
+ const matches=(category,group,name)=>category===cat&&(kind==='group'?group===old:(savings||group===context.group)&&name===old);
+ const movedKey=key=>{try{const [category,group,name]=JSON.parse(key);if(matches(category,group,name))return JSON.stringify([category,kind==='group'?next:group,kind==='name'?next:name]);}catch{}return key;};
+ const update=(key,item)=>{
+  if(!item||typeof item!=='object')return;
+  if(matches(categoryOf({key,item}),item.group||'',nameOf(item))){if(kind==='group')item.group=next;else item.name=next;}
+  if(savings&&item.savingsAccount===old)item.savingsAccount=next;
+ };
+ const budget=b=>{if(b)update(categoryDest(b.category),b);};
+ const project=p=>{for(const t of p?.tasks||[])budget(t.budget);for(const h of p?.history||[])for(const l of h.items||[])update(l.key,l.item);};
+ for(const key of ['items','projects','records','savings','iou'])for(const item of data[key]||[]){update(key,item);if(key==='projects')project(item);}
+ for(const r of data.settings.recurringRules||[])update(categoryDest(r.template?.category),r.template);
+ for(const r of data.settings.revisedOccurrences||[])if(r.item)update(categoryDest(r.item.category),r.item);
+ for(const t of data.trash||[]){
+  if(t.key==='task')budget(t.item?.budget);else{update(t.key,t.item);for(const item of t.items||[]){update(t.key,item);if(t.key==='projects')project(item);}if(t.key==='projects')project(t.item);}
+  for(const l of t.linked||[])update(l.key,l.item);
+  for(const r of t.rules||[])update(categoryDest(r.template?.category),r.template);
+  budget(t.detached?.budget);for(const d of t.detachedTasks||[])budget(d.budget);
+ }
+ const seen=new Set();data.settings.noteArchive=(data.settings.noteArchive||[]).map(n=>({...n,key:movedKey(n.key)})).filter(n=>{const id=JSON.stringify([n.key,n.id]);if(seen.has(id))return false;seen.add(id);return true;});
+ const order=data.settings.sortOrder?.budget;if(order)data.settings.sortOrder.budget=[...new Set(order.map(k=>savings&&k==='savings:legacy:'+old?'savings:legacy:'+next:movedKey(k)))];
+ if(savings){
+  data.settings.savingsCardNames??={};
+  for(const [slot,fallback] of [['isaac','Isaac'],['rainny','Rainny day']])if((data.settings.savingsCardNames[slot]||fallback)===old)data.settings.savingsCardNames[slot]=next;
+ }
+}
+function pickerNameLabel(n,value){return n==='category'?categoryLabel(value):value;}
+async function renamePickerValue(w){
+ const form=w.closest('#walletEntry'),kind=w.dataset.pickerName;if(!form||saving||reconnecting)return;
+ const context={category:form.elements.category.value,group:form.elements.group.value,name:form.elements.name.value},old=kind==='category'?categoryLabel(context.category):kind==='group'?context.group:context.name;
+ if(!old)return;
+ const entered=prompt('Rename '+old,old);if(entered===null||!entered.trim()||entered.trim()===old)return;
+ const choices=nameChoices(walletData,kind,context),existing=choices.find(v=>sameName(v.label,entered)&&v.value!==(kind==='category'?context.category:old));
+ let next=entered.trim();
+ if(existing){
+  if(kind==='category'){alert('This category name already exists. Select '+existing.label+' from the category list.');return;}
+  if(!confirm(existing.label+' already exists. Link all records to this existing name?'))return;
+  next=existing.value;
+ }
+ if(!confirm('Apply this name to all linked records now? Other unsaved form changes will be discarded.'))return;
+ const editKey=form.dataset.editKey,editIndex=Number(form.dataset.editIndex),weekly=form.dataset.weeklyEdit==='true',currentDate=form.elements.date.value;
+ try{await commitWallet(data=>renameLinkedNames(data,kind,context,next));setView(viewName);
+  if(editKey)openEntry(editKey,editIndex,true,'',weekly);else{openEntry(null,null,false,currentDate);const fresh=dialog.querySelector('#walletEntry');choosePicker(fresh.querySelector('[data-picker-name="category"]'),context.category);entryChoiceChanged(fresh,'category');choosePicker(fresh.querySelector('[data-picker-name="group"]'),kind==='group'?next:context.group);entryChoiceChanged(fresh,'group');choosePicker(fresh.querySelector('[data-picker-name="name"]'),kind==='name'?next:context.name);syncEntryForm(fresh);}
+ }catch(err){showError(err);}
+}
 function noteIdentity(e){return seriesKey(e);}
 function noteText(x){return String(x?.notes??x?.note??'').trim();}
 function collectNotes(data){
@@ -443,7 +511,7 @@ function totals(entries,ym){
 function renderSummary(entries){
  const ym=currentMonth(),v=totals(entries,ym);
  for(const el of mainPage.querySelectorAll('[data-summary]')){
-  const k=el.dataset.summary,account=el.dataset.savingsAccount,n=account?savingsBalance(entries,ym,account):v[k],a=el.querySelector('strong');a.innerHTML=accounting(n,k==='available'&&n<0);
+  const k=el.dataset.summary,account=el.dataset.savingsAccount?(walletData?.settings?.savingsCardNames?.[k]||(k==='isaac'?'Isaac':'Rainny day')):null,n=account?savingsBalance(entries,ym,account):v[k],a=el.querySelector('strong');if(account){el.dataset.savingsAccount=account;el.querySelector('.marker').textContent=account;el.setAttribute('aria-label',account+' savings balance');}a.innerHTML=accounting(n,k==='available'&&n<0);
   a.style.color=k==='available'&&n<1000?'#e65c5c':(k==='available'&&n<2000||account&&n<1000)?'#f29e9e':'';
  }
  document.getElementById('clearBill').hidden=false;
@@ -867,7 +935,8 @@ function accountRows(data,name){return (data.savings||[]).filter(x=>nameOf(x)===
 function accountRepresentative(rows,ym){return ordered(rows.filter(e=>!excluded(e))).filter(e=>dateOf(e.item)&&monthKey(dateOf(e.item))<=ym).at(-1)||ordered(rows).filter(e=>!dateOf(e.item)).at(-1)||ordered(rows)[0];}
 function renameSavings(data,seed,updated){
  const oldName=nameOf(seed),name=nameOf(updated),group=updated.group,rows=accountRows(data,oldName);
- if(name!==oldName&&accountRows(data,name).length)throw Error('A savings account with this name already exists.');
+ if(name!==oldName)renameLinkedNames(data,'name',{category:'Savings',group:seed.group||'',name:oldName},name);
+ if(group!==(seed.group||'')){const oldGroup=seed.group||'';for(const n of data.settings.noteArchive||[]){try{const [c,g,i]=JSON.parse(n.key);if(c==='Savings'&&g===oldGroup&&i===name)n.key=JSON.stringify([c,group,i]);}catch{}}}
  const accountId=rows.find(x=>x.accountId)?.accountId||crypto.randomUUID();
  const order=data.settings?.sortOrder?.budget;if(order){const oldKeys=new Set(rows.map(x=>'savings:'+savingsKey({item:x})));data.settings.sortOrder.budget=[...new Set(order.map(k=>oldKeys.has(k)?'savings:'+accountId:k))];}
  for(const row of rows){row.accountId=accountId;row.name=name;row.group=group;if(row.kind!=='contribution'){row.recurring=false;delete row.frequency;delete row.seriesId;delete row.ruleId;}}
@@ -899,7 +968,7 @@ function moveOrder(ids,id,target,after){
 }
 function recordCategoryGroup(category,rows,side){
  const key=JSON.stringify([side,category]),collapsed=collapsedRecordCategories.has(key);
- return '<div class="record-date-group"><button type="button" class="entry-row" draggable="true" data-sort-id="'+esc(category)+'" data-sort-scope="category" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(category)+'</strong><span aria-hidden="true">'+(collapsed?'▸':'▾')+'</span></button><div data-category-rows'+(collapsed?' hidden':'')+'>'+rows.join('')+'</div></div>';
+ return '<div class="record-date-group"><button type="button" class="entry-row" draggable="true" data-sort-id="'+esc(category)+'" data-sort-scope="category" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(categoryLabel(category))+'</strong><span aria-hidden="true">'+(collapsed?'▸':'▾')+'</span></button><div data-category-rows'+(collapsed?' hidden':'')+'>'+rows.join('')+'</div></div>';
 }
 function toggleRecordCategory(button){
  const key=button.dataset.categoryToggle,collapsed=!collapsedRecordCategories.has(key);
@@ -978,7 +1047,7 @@ function renderCalendar(entries){
 const pickerIcon=n=>['date','startDate','endDate','serviceDate'].includes(n)?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>':n==='time'?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>':triangle('down');
 function picker(label,n,v,choices){
  if(['date','startDate','endDate','serviceDate'].includes(n)||/^contract(?:Start|End)\d+$/.test(n))return '<div class="wallet-picker" data-picker-name="'+n+'"><span>'+label+'</span><div class="wallet-date-input"><input type="text" name="'+n+'" value="'+esc(v)+'" placeholder="YYYY-MM-DD" aria-label="'+label+'" data-direct-date pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" autocomplete="off"><button type="button" data-picker-toggle aria-expanded="false" aria-label="Open '+label.toLowerCase()+' calendar">'+pickerIcon(n)+'</button></div><div class="wallet-picker-options" hidden></div></div>';
- return '<div class="wallet-picker" data-picker-name="'+n+'"><span>'+label+'</span><input type="hidden" name="'+n+'" value="'+esc(v)+'"><button type="button" class="wallet-picker-button" data-picker-toggle aria-expanded="false" aria-label="'+label+'"><span>'+esc(v||'Select '+label.toLowerCase())+'</span>'+pickerIcon(n)+'</button><div class="wallet-picker-options" hidden>'+ (choices?choices.map(c=>'<button type="button" class="wallet-choice" aria-selected="'+(c===v)+'" data-choice="'+esc(c)+'">'+esc(c)+'</button>').join(''):'')+'</div></div>';
+ return '<div class="wallet-picker" data-picker-name="'+n+'"><span>'+label+'</span><input type="hidden" name="'+n+'" value="'+esc(v)+'"><button type="button" class="wallet-picker-button" data-picker-toggle aria-expanded="false" aria-label="'+label+'"><span>'+esc(v?pickerNameLabel(n,v):'Select '+label.toLowerCase())+'</span>'+pickerIcon(n)+'</button><div class="wallet-picker-options" hidden>'+ (choices?choices.map(c=>'<button type="button" class="wallet-choice" aria-selected="'+(c===v)+'" data-choice="'+esc(c)+'">'+esc(pickerNameLabel(n,c))+'</button>').join(''):'')+(n==='category'?'<button type="button" class="wallet-choice" data-rename-option>Rename</button>':'')+'</div></div>';
 }
 function fillDate(p,y,m){
  p.dataset.year=y;p.dataset.month=m;const first=new Date(y,m,1),count=new Date(y,m+1,0).getDate();
@@ -1012,7 +1081,7 @@ function showFloating(p,anchor){
  positionFloating(p,anchor);
 }
 function closePickers(){dialog.querySelectorAll('.wallet-picker-options').forEach(p=>{hideFloating(p);p.parentElement.querySelector('[data-picker-toggle]')?.setAttribute('aria-expanded','false');});}
-function choosePicker(w,value){const input=pickerInput(w);input.value=value;input.setCustomValidity('');const span=w.querySelector('.wallet-picker-button span');if(span)span.textContent=value||'Select '+w.dataset.pickerName;w.querySelectorAll('.wallet-choice').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.choice===value)));closePickers();w.querySelector('[data-picker-toggle]').focus();}
+function choosePicker(w,value){const input=pickerInput(w);input.value=value;input.setCustomValidity('');const span=w.querySelector('.wallet-picker-button span');if(span)span.textContent=value?pickerNameLabel(w.dataset.pickerName,value):'Select '+w.dataset.pickerName;w.querySelectorAll('.wallet-choice').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.choice===value)));closePickers();w.querySelector('[data-picker-toggle]').focus();}
 function suggestInput(input){
  const values=[...document.getElementById(input.dataset.suggestions)?.options||[]].map(o=>o.value);
  const found=values.filter(v=>v.toLowerCase().includes(input.value.toLowerCase())&&v!==input.value);
@@ -1044,7 +1113,7 @@ function renderItemSummary(key,index,series=false,weeklyMonth=false){
  const field=(label,value,full=false)=>value!==null&&value!==undefined&&value!==''?'<div'+(full?' class="field-full"':'')+'><small>'+esc(label)+'</small><span>'+esc(value)+'</span></div>':'';
  const weekly=weeklyMonth||series&&isWeeklyBill(ref),monthMembers=weekly?info.members.filter(e=>monthKey(dateOf(e.item))===monthKey(dateOf(x))&&scheduledBill(e)):[];
  const date=weekly?displayDate(weeklyDueDate(ref)):series&&!isSavingsContribution(ref)?(info.end?displayDate(info.end):displayDate(info.start)):displayDate(dateOf(x)),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
- const fields=field('Category',category)+field('Group',x.group)+field('Type',category==='Expense'?(baseBill(ref)?'Main':'Extra'):'')+
+ const fields=field('Category',categoryLabel(category))+field('Group',x.group)+field('Type',category==='Expense'?(baseBill(ref)?'Main':'Extra'):'')+
  field(series&&!weekly&&!isSavingsContribution(ref)?'End date':'Date',date)+field('Status',weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref))+field('Amount',amount==null?'':money(amount))+
  field('Label',x.subject,true)+noteSummary(ref)+field('Recurring',series||weekly?recurrenceLabel(x,importedBase(ref)?'Monthly':'Recurring'):'',true)+field('Saving',x.savingsAccount)+field('Amount to use',x.savingsAccount?money(savingsPart(x)):'');
  return '<div class="wallet-row"><h2>'+esc(nameOf(x))+'</h2><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="recurrence-fields summary-fields">'+fields+'</div>'+(info.recurring?'<div class="wallet-actions" style="justify-content:center"><button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button></div>':'');
@@ -1072,7 +1141,7 @@ function entryTab(form,tab){
 function entryOptions(form,n,values){
  const w=form.querySelector('[data-picker-name="'+n+'"]'),input=pickerInput(w),p=w.querySelector('.wallet-picker-options');
  const allValues=[...new Set([...values,input.value].map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- p.innerHTML=allValues.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v)+'" aria-selected="'+(input.value===v)+'">'+esc(v)+'</button>').join('')+'<button type="button" class="wallet-choice" data-add-option>Add new</button>';
+ p.innerHTML=allValues.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v)+'" aria-selected="'+(input.value===v)+'">'+esc(v)+'</button>').join('')+'<button type="button" class="wallet-choice" data-add-option>Add new</button>'+(values.includes(input.value)&&input.value?'<button type="button" class="wallet-choice" data-rename-option>Rename</button>':'');
 }
 function entryChoiceChanged(form,n){
  if(n==='category'){if(form.elements.category.value==='Savings'&&form.dataset.newEntry==='true'){form.elements.frequency.value='Monthly';form.elements.interval.value='1';}for(const k of ['group','name']){const w=form.querySelector('[data-picker-name="'+k+'"]');pickerInput(w).value='';w.querySelector('.wallet-picker-button span').textContent=k==='name'?'Select item':'Select group';}}
@@ -1201,7 +1270,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
  '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This and future payments</button><button type="button" data-scope-cancel>Cancel</button></div></div></form>';
  const form=dialog.querySelector('form');
  const savingPicker=form.querySelector('[data-picker-name="savingsAccount"]');const emptySaving=savingPicker.querySelector('[data-choice=""]');if(emptySaving)emptySaving.textContent='Clear selection';if(!form.elements.savingsAccount.value)savingPicker.querySelector('.wallet-picker-button span').textContent='Select account';
- form.noValidate=true;form.dataset.newEntry=String(!e);
+ form.noValidate=true;form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
  form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;
  form.dataset.scheduleSignature=recurringFormSignature(form);
  form.addEventListener('input',ev=>{if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
@@ -1374,7 +1443,7 @@ function taskEditor(index,taskIndex=null){
  '<div id="taskChecklist" class="wallet-form">'+inputField('Label','subject',t.subject||'')+'<label><span><input type="checkbox" name="done" '+(t.done?'checked':'')+'> Completed</span></label>' +picker('Deadline','date',t.deadline||'')+'</div>'+
  textField('Note','text',t.text||'')+inputField('Contact','contact',t.contact||'')+inputField('Website','website',t.website||'')+
  '<label>Picture<input name="picture" type="file" accept="image/*"></label>'+(t.image?'<img alt="Saved picture" style="max-width:100%;border-radius:12px" src="'+esc(t.image.startsWith('data:image/jpeg;base64,')?t.image:'')+'"><label><span><input name="removePicture" type="checkbox"> Remove picture</span></label>':'')+
- '<label><span><input type="checkbox" name="linkBudget" '+(budgetReady(b)?'checked ':'')+(paid?'disabled':'')+'> Add to budget</span></label><div id="taskBudget" class="wallet-form">'+selectField('Category','budgetCategory',['Expense','Income','Savings','IOU'].map(c=>[c,c]),b.category||'Expense')+inputField('Group','budgetGroup',b.group||'','text','list="taskGroups"')+'<datalist id="taskGroups"></datalist>'+inputField('Item','budgetName',b.name||'','text','list="taskNames"')+'<datalist id="taskNames"></datalist>'+inputField('Amount (RM)','budgetAmount',b.amount??'','number','step="any"')+inputField('Payment month','budgetMonth',b.month||'','month')+(paid?'<p class="muted">Already paid. Budget record is protected.</p>':'')+'</div>'+
+ '<label><span><input type="checkbox" name="linkBudget" '+(budgetReady(b)?'checked ':'')+(paid?'disabled':'')+'> Add to budget</span></label><div id="taskBudget" class="wallet-form">'+selectField('Category','budgetCategory',['Expense','Income','Savings','IOU'].map(c=>[c,categoryLabel(c)]),b.category||'Expense')+inputField('Group','budgetGroup',b.group||'','text','list="taskGroups"')+'<datalist id="taskGroups"></datalist>'+inputField('Item','budgetName',b.name||'','text','list="taskNames"')+'<datalist id="taskNames"></datalist>'+inputField('Amount (RM)','budgetAmount',b.amount??'','number','step="any"')+inputField('Payment month','budgetMonth',b.month||'','month')+(paid?'<p class="muted">Already paid. Budget record is protected.</p>':'')+'</div>'+
  '<p class="muted" role="status"></p><div class="wallet-actions">'+(taskIndex!==null?'<button type="button" data-task-delete="'+index+':'+taskIndex+'">Delete</button>':'')+'<button type="submit">Save</button></div></form>');
  const form=dialog.querySelector('form'),sync=()=>{
   const checklist=form.querySelector('#taskChecklist'),budget=form.querySelector('#taskBudget');
@@ -1547,8 +1616,9 @@ dialog.addEventListener('click',e=>{
  else if(d.formTab){const form=b.closest('#walletEntry');if(form)entryTab(form,d.formTab);}
  else if(d.saveScope){const form=b.closest('#walletEntry');if(form){form.dataset.saveScope=d.saveScope;closePickers();form.requestSubmit();}}
  else if(b.hasAttribute('data-scope-cancel')){closePickers();b.closest('#walletEntry')?.querySelector('[data-save-entry]')?.focus({preventScroll:true});}
+ else if(w&&b.hasAttribute('data-rename-option')){renamePickerValue(w);}
  else if(w&&b.hasAttribute('data-add-option')){const p=w.querySelector('.wallet-picker-options');p.innerHTML='<input data-new-option placeholder="New '+(w.dataset.pickerName==='name'?'item':'group')+'"><button type="button" class="wallet-choice" data-add-value>Add</button>';p.querySelector('input').focus();}
- else if(w&&b.hasAttribute('data-add-value')){const value=w.querySelector('[data-new-option]').value.trim();if(value){choosePicker(w,value);entryChoiceChanged(w.closest('#walletEntry'),w.dataset.pickerName);}}
+ else if(w&&b.hasAttribute('data-add-value')){const value=w.querySelector('[data-new-option]').value.trim();if(value){const form=w.closest('#walletEntry'),kind=w.dataset.pickerName,context={category:form.elements.category.value,group:form.elements.group.value};const choices=nameChoices(walletData,kind,context),existing=choices.find(v=>sameName(v.label,value));if(existing){alert(existing.label+' already exists. Select the existing name.');const p=w.querySelector('.wallet-picker-options');p.innerHTML=choices.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v.value)+'">'+esc(v.label)+'</button>').join('');p.querySelectorAll('[data-choice]').forEach(b=>{if(b.dataset.choice===existing.value)b.focus();});return;}choosePicker(w,value);entryChoiceChanged(form,kind);}}
  else if(b.hasAttribute('data-suggest-value')){const p=b.closest('[data-suggestion-popup]'),input=p.previousElementSibling;input.value=b.dataset.suggestValue;closePickers();input.dispatchEvent(new Event('input',{bubbles:true}));closePickers();}
  else if(b.hasAttribute('data-close')){closePickers();dialog.close();}
  else if(d.delete){const [k,i]=d.delete.split(':');trashEntry(k,Number(i));}
