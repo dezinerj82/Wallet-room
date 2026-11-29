@@ -169,6 +169,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
 .calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
 .wallet-dialog { position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:min(90vw,30em); max-height:85dvh; padding:var(--card); font:inherit; box-shadow:0 6px 24px #194b5920; overflow:auto; }
+.wallet-dialog:has(.item-summary-fields) { width:min(90vw,calc(520 * var(--unit))); }
 .wallet-dialog:has(form) { width:min(90vw,42em); }
 .wallet-dialog:has(#walletEntry) { width:min(94vw,50em); }
 .wallet-dialog button.selected { box-shadow:inset 0 0 0 3px var(--button-outline); }
@@ -227,6 +228,11 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
+.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--gap)/2); }
+.wallet-form .item-summary-fields > div:nth-child(2) { text-align:center; }
+.wallet-form .item-summary-fields > div:nth-child(3) { text-align:right; }
+.wallet-form .item-summary-actions { justify-content:flex-start; }
+.wallet-form .item-deduction small { font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form [role=status]:empty { display:none; }
 .wallet-form [data-form-error]:not(:empty) { color:#c94f4f; opacity:.85; font-size:inherit; }
 .wallet-form .entry-footer { margin-top:auto; }
@@ -1162,14 +1168,15 @@ function renderMainBill(date){
 function recurrenceLabel(x,fallback='None'){const f=x.frequency||fallback,n=Number(x.interval)||1;return ['Weekly','Monthly','Yearly'].includes(f)?'Every '+n+' '+({Weekly:'week',Monthly:'month',Yearly:'year'}[f])+(n===1?'':'s'):f;}
 function showItemSummary(key,index,series=false,weeklyMonth=false){openDetail('item',key,index,series,weeklyMonth);}
 function renderItemSummary(key,index,series=false,weeklyMonth=false){
- const x=list(key)[index];if(!x)return;const ref={key,index,item:x},info=isSavingsContribution(ref)?contributionSeries(ref):seriesInfo(ref),category=categoryOf(ref);
- const field=(label,value,full=false)=>value!==null&&value!==undefined&&value!==''?'<div'+(full?' class="field-full"':'')+'><small>'+esc(label)+'</small><span>'+paidText(value,label==='Status'&&value==='Paid')+'</span></div>':'';
+ const x=list(key)[index];if(!x)return;const ref={key,index,item:x},info=isSavingsContribution(ref)?contributionSeries(ref):seriesInfo(ref);
  const weekly=weeklyMonth||series&&isWeeklyBill(ref),monthMembers=weekly?info.members.filter(e=>monthKey(dateOf(e.item))===monthKey(dateOf(x))&&scheduledBill(e)):[];
- const date=weekly?displayDate(weeklyDueDate(ref)):series&&!isSavingsContribution(ref)?(info.end?displayDate(info.end):displayDate(info.start)):displayDate(dateOf(x)),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
- const fields=field('Category',categoryLabel(category))+field('Group',x.group)+field('Type',category==='Expense'?(baseBill(ref)?'Main':'Extra'):'')+
- field(series&&!weekly&&!isSavingsContribution(ref)?'End date':'Date',date)+field('Status',weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref))+field('Amount',amount==null?'':money(amount))+
- field('Label',x.subject,true)+field('Last service date',category==='Expense'&&validDate(x.serviceDate)?displayDate(x.serviceDate):'')+noteSummary(ref)+field('Recurring',series||weekly?recurrenceLabel(x,importedBase(ref)?'Monthly':'Recurring'):'',true)+field('Saving',x.savingsAccount)+field('Amount to use',x.savingsAccount?money(savingsPart(x)):'');
- return '<div class="wallet-row"><h2>'+esc(nameOf(x))+'</h2><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="recurrence-fields summary-fields">'+fields+'</div>'+(info.recurring?'<div class="wallet-actions" style="justify-content:center"><button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button></div>':'');
+ const date=weekly?weeklyDueDate(ref):series&&!isSavingsContribution(ref)?(info.end||info.start):dateOf(x),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
+ const status=weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref),paid=status==='Paid';
+ const field=(label,value)=>'<div><small>'+esc(label)+'</small><span>'+paidText(value||'—',paid)+'</span></div>';
+ const fields=field('Label',x.subject)+field('Amount',amount==null?'':money(amount))+field('Status',status);
+ const deduction=x.savingsAccount==='Rainny day'&&savingsPart(x)>0?'<div class="item-deduction"><small>Deducted</small> <span>'+esc('RM'+Math.round(savingsPart(x)))+'</span> <small>from</small> <span>'+esc(x.savingsAccount)+'</span></div>':'';
+ const actions=(info.recurring?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
+ return '<div class="wallet-row"><h2>'+esc(nameOf(x))+'</h2><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'<div class="recurrence-fields summary-fields item-summary-fields">'+fields+'</div>'+deduction+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
 }
 function showSeries(key,index){
  const e={key,index,item:list(key)[index]};if(!e.item)return;const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
