@@ -119,6 +119,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-row[data-payment-row] > .entry-row { flex:1; margin-bottom:0; }
 .wallet-row[data-payment-row] > button[data-pay] { flex:none; font-size:.85em; white-space:nowrap; }
 .wallet-row[data-paid-row="true"] > button[data-pay] { background:#e5e5e5; color:#666; }
+#clearMonthForm .wallet-row[data-paid-row="false"] > button[data-pay] { background:#efdddd; }
+#clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
+#clearMonthForm .wallet-row[data-payment-row] { padding:5px 7px; }
+#clearMonthForm .clear-paid-part { display:block; color:#666; background:#eee; border-radius:7px; width:fit-content; padding:2px 5px; }
 .wallet-row[data-paid-row="true"] .marker.extra-bill { --marker:#e5e5e5; }
 .record-date-group { margin-bottom:1em; }
 .record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:5px 7px; font-weight:600; }
@@ -747,20 +751,49 @@ function renderMonthGroup(key,index,ym){
  const e={key,index,item:list(key)[index]};if(!e.item)return '';const members=monthlyEntries(all(),ym).find(x=>seriesKey(x.e)===seriesKey(e))?.members||[e];
  return dialogHead(nameOf(e.item))+'<p class="muted">'+esc(tableDate(ym+'-01'))+'</p>'+members.map(x=>'<button class="entry-row" data-entry="'+x.key+':'+x.index+'"><span>'+esc(x.item.originMonth?tableDate(x.item.originMonth+'-01'):displayDate(dateOf(x.item)))+'</span><span>'+esc(statusLabel(x))+'</span>'+accounting(amountOf(x.item))+'</button>').join('')+'<div class="wallet-row"><strong>Total</strong>'+accounting(members.reduce((n,x)=>n+Number(amountOf(x.item)||0),0))+'</div>';
 }
+function clearBillEntries(ym,entries=all()){
+ return sortItems(entries.filter(e=>dueBill(e)&&monthKey(dateOf(e.item))===ym));
+}
+function clearBillGroups(bills){
+ const groups=new Map();
+ for(const e of bills){
+  const key=isWeeklyBill(e)?'weekly:'+seriesKey(e):e.key+':'+e.index;
+  if(!groups.has(key))groups.set(key,{e,members:[],amount:0,paidAmount:0,unpaidAmount:0});
+  const g=groups.get(key),amount=Number(amountOf(e.item)||0);
+  g.members.push(e);g.amount+=amount;if(isPaid(e))g.paidAmount+=amount;else g.unpaidAmount+=amount;
+ }
+ return [...groups.values()];
+}
+function clearBillTotals(bills){
+ return bills.reduce((v,e)=>{v[isPaid(e)?'paid':'unpaid']+=Number(amountOf(e.item)||0);return v;},{paid:0,unpaid:0});
+}
+function renderClearBillRows(bills){
+ const groups=clearBillGroups(bills),totals=clearBillTotals(bills);
+ return groups.map(g=>{
+  const paid=g.members.every(isPaid),mixed=g.members.some(isPaid)&&!paid,refs=g.members.map(e=>e.key+':'+e.index).join(',');
+  const label=nameOf(g.e.item)+(g.e.item.originMonth?' '+tableDate(g.e.item.originMonth+'-01'):'');
+  return '<div class="wallet-row" data-payment-row data-paid-row="'+paid+'"><span>'+esc(label)+(mixed?'<small class="clear-paid-part">'+esc(money(g.paidAmount)+' Paid')+'</small>':'')+'</span>'+accounting(g.amount)+'<button type="button" data-pay="'+esc(refs)+'" aria-pressed="'+paid+'" aria-label="'+esc((paid?'Mark unpaid: ':'Mark paid: ')+label)+'">'+(paid?'Paid':'Unpaid')+'</button></div>';
+ }).join('')+'<div class="wallet-row"><span>Paid</span>'+accounting(totals.paid)+'</div><div class="wallet-row"><span>Unpaid</span>'+accounting(totals.unpaid)+'</div>';
+}
+function refreshClearBill(){
+ const form=dialog.querySelector('#clearMonthForm');if(!dialog.open||!form)return;
+ const ym=form.dataset.month;
+ if(ym!==currentMonth()){dialog.close();return;}
+ form.querySelector('[data-clear-bill-rows]').innerHTML=renderClearBillRows(clearBillEntries(ym));
+}
 function clearMonth(){
  const ym=currentMonth();
- const bills=sortItems(all().filter(e=>dueBill(e)&&monthKey(dateOf(e.item))===ym));
- openDialog(dialogHead('Clear Bill — '+tableDate(ym+'-01'))+'<form id="clearMonthForm" class="wallet-form">'+bills.map((e,i)=>'<div class="wallet-row"><span>'+esc(nameOf(e.item))+' '+esc(e.item.originMonth?tableDate(e.item.originMonth+'-01'):'')+'</span>'+accounting(amountOf(e.item))+'<select required name="bill'+i+'" aria-label="'+esc(nameOf(e.item))+'"><option value="Paid"'+(isPaid(e)?' selected':'')+'>Paid</option><option value="Unpaid"'+(!isPaid(e)?' selected':'')+'>Unpaid</option></select></div>').join('')+'<p class="muted" role="status"></p><div class="wallet-actions"><button type="submit">Clear Bill</button></div></form>');
+ openDialog(dialogHead('Clear Bill — '+tableDate(ym+'-01'))+'<form id="clearMonthForm" class="wallet-form" data-month="'+esc(ym)+'"><div class="wallet-form" data-clear-bill-rows>'+renderClearBillRows(clearBillEntries(ym))+'</div><p class="muted" role="status"></p><div class="wallet-actions"><button type="submit">Clear Bill</button></div></form>');
  const form=dialog.querySelector('form');form.onsubmit=async ev=>{
-  ev.preventDefault();if(saving)return;
-  const choices=bills.map((e,i)=>form.elements['bill'+i].value);if(choices.some(x=>!x))return;
-  const total=kind=>bills.reduce((n,e,i)=>n+(choices[i]===kind?Number(amountOf(e.item)||0):0),0);
-  if(!confirm('Paid: '+money(total('Paid'))+'\nUnpaid: '+money(total('Unpaid'))+'\nConfirm to clear bills? Unpaid bills move to next month.'))return;
+  ev.preventDefault();if(saving||reconnecting)return;
+  if(currentMonth()!==ym){showError(Error('Month already changed.'));return;}
+  const bills=clearBillEntries(ym),totals=clearBillTotals(bills);
+  if(!confirm('Paid: '+money(totals.paid)+'\nUnpaid: '+money(totals.unpaid)+'\nConfirm to clear bills? Unpaid bills move to next month.'))return;
   try{await commitWallet(data=>{
    data.settings??={};if(data.settings.budgetMonth&&data.settings.budgetMonth!==ym)throw Error('Month already changed.');
    const next=shiftMonth(ym,1);
-   bills.forEach((e,i)=>{
-    const x=data[e.key][e.index];if(choices[i]==='Paid'){x.paid=true;x.status='Paid';x.clearedOn=today();}
+   bills.forEach(e=>{
+    const x=data[e.key][e.index];if(!x||(e.item.id?x.id!==e.item.id:JSON.stringify(x)!==JSON.stringify(e.item))||!dueBill({key:e.key,index:e.index,item:x}))throw Error('Payment changed. Refresh and try again.');if(isPaid(e)){x.paid=true;x.status='Paid';x.clearedOn=x.clearedOn||today();}
     else{
      const copy={...x,id:crypto.randomUUID(),paid:false,status:'Unpaid',recurring:false,originMonth:x.originMonth||ym,carryOf:x.carryOf||x.id||e.key+':'+e.index,date:next+'-'+String(Math.min(Number(dateOf(x).slice(8,10))||28,Number(lastDay(next).slice(8,10)))).padStart(2,'0')};
      delete copy.seriesId;delete copy.startDate;delete copy.endDate;delete copy.clearedOn;delete x.clearedOn;
@@ -916,7 +949,7 @@ function setView(view){
  }else if(view==='Trash'){
  walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions">'+(list('trash').length?'<span class="muted">Select an item to restore.</span>':'')+'<button type="button" data-restore-selected disabled>Restore</button><button type="button" data-empty-trash'+(list('trash').length?'':' disabled')+'>Empty Trash</button></div></div><div class="wallet-scroll">'+(list('trash').map((t,i)=>'<button type="button" class="entry-row trash-summary" data-select-trash="'+i+'" aria-pressed="false"><span>'+esc(nameOf(t.item))+'</span><span>'+esc(trashNote(t.item))+'</span><span>'+esc(tableDate(dateOf(t.item))||'No date')+'</span></button>').join('')||'<p class="muted">Trash is empty.</p>')+'</div>';
  }else if(view==='Calendar'){renderCalendar(entries);}
- refreshDetailWindows();
+ refreshClearBill();refreshDetailWindows();
 }
 
 function renderCalendar(entries){
@@ -1507,6 +1540,7 @@ mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-hi
 dialog.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(dialog);}
+ else if(d.pay){togglePayment(d.pay);}
  else if(d.renewRule){handleRenewal(d.renewRule,d.renewAction);}
  else if(b.hasAttribute('data-contract-add')){const form=b.closest('#walletEntry');if(form){if(!readContracts(form).length){form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;}form.querySelector('#contractRows').insertAdjacentHTML('beforeend',contractRow());syncEntryForm(form);}}
  else if(b.hasAttribute('data-contract-remove')){const form=b.closest('#walletEntry');if(form){closePickers();b.closest('[data-contract-row]').remove();syncEntryForm(form);}}
