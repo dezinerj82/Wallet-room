@@ -162,7 +162,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-event::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; }
 .calendar-event span { overflow:hidden; text-overflow:ellipsis; min-width:0; }
 .calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; }
-.calendar-event:is(:hover,:active,:focus-visible) > span { text-decoration:underline; }
+.calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; }
+.calendar-event[data-paid-row="true"] { color:#a3abae; }
+.calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
+.calendar-event[data-paid-row="true"] > small { text-decoration:line-through; }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
 .calendar-cell[data-add-date] { cursor:pointer; }
@@ -229,10 +232,17 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
-.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); }
+.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
 .wallet-form .item-summary-fields > div { text-align:left; }
+.wallet-form .item-summary-fields > div:nth-child(3n+2) { text-align:center; }
+.wallet-form .item-summary-fields > div:nth-child(3n) { text-align:right; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
-.wallet-form .item-deduction small { font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
+.wallet-form .item-summary-fields .item-deduction { color:#94adb5; font-size:calc(52 / 3 * var(--unit)); }
+.wallet-form:has(.item-summary-fields) > .wallet-row:first-child { margin-bottom:var(--gap); justify-content:flex-end; }
+.wallet-form:has(.item-summary-fields) > .item-summary-actions { margin-top:var(--gap); }
+.wallet-form .item-summary-heading { display:flex; flex-direction:column; gap:calc(var(--gap)/4); }
+.wallet-form .item-summary-heading > p { margin:0; }
+.wallet-form #notesField textarea { overflow-y:hidden; resize:none; }
 .wallet-form [role=status]:empty { display:none; }
 .wallet-form [data-form-error]:not(:empty) { color:#c94f4f; opacity:.85; font-size:inherit; }
 .wallet-form .entry-footer { margin-top:auto; }
@@ -407,14 +417,19 @@ async function renamePickerValue(w){
 }
 function noteIdentity(e){return seriesKey(e);}
 function noteText(x){return String(x?.notes??x?.note??'').trim();}
+function knownCreationDate(value){
+ if(typeof value!=='string'||!value||!/^\d{4}-\d{2}-\d{2}/.test(value)||!validDate(value.slice(0,10)))return '';
+ return value;
+}
 function collectNotes(data){
  data.settings??={};data.settings.noteArchive??=[];
- const archive=data.settings.noteArchive,seen=new Set(archive.map(n=>JSON.stringify([n.key,n.id])));
+ const archive=data.settings.noteArchive,seen=new Map(archive.map(n=>[JSON.stringify([n.key,n.id]),n]));
  const add=(key,item)=>{
   if(!item||!nameOf(item)||!noteText(item))return;
-  const identity=noteIdentity({key,item}),text=noteText(item),createdAt=typeof item.noteCreatedAt==='string'?item.noteCreatedAt:'',id=item.noteId||'legacy:'+text;
-  const token=JSON.stringify([identity,id]);if(seen.has(token))return;seen.add(token);
-  archive.push({key:identity,id,text,createdAt});
+  const identity=noteIdentity({key,item}),text=noteText(item),createdAt=knownCreationDate(item.noteCreatedAt)||knownCreationDate(item.createdAt),id=item.noteId||'legacy:'+text;
+  const token=JSON.stringify([identity,id]),existing=seen.get(token);
+  if(existing){if(!existing.createdAt&&createdAt)existing.createdAt=createdAt;return;}
+  const record={key:identity,id,text,createdAt,paymentDate:item.notePaymentDate||''};archive.push(record);seen.set(token,record);
  };
  for(const r of data.settings.revisedOccurrences||[]){if(r.item)add(categoryDest(r.item.category||'Expense'),r.item);}
  for(const t of data.trash||[]){if(t.key==='task')continue;for(const item of t.items||[t.item])add(t.key,item);for(const l of t.linked||[])add(l.key,l.item);}
@@ -423,25 +438,41 @@ function collectNotes(data){
 }
 function notesFor(e,data=walletData){
  const key=typeof e==='string'?e:noteIdentity(e);
- return (data?.settings?.noteArchive||[]).map((n,i)=>({...n,order:i})).filter(n=>n.key===key).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.order-a.order);
+ return (data?.settings?.noteArchive||[]).map((n,i)=>({...n,order:i})).filter(n=>n.key===key&&String(n.text||'').trim()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.order-a.order);
 }
 function latestNote(e){return notesFor(e)[0]?.text||noteText(e.item);}
+function ownItemNote(e,data=walletData){
+ if(!e?.item)return null;
+ const x=e.item,key=noteIdentity(e),date=dateOf(x),id=x.noteId||'legacy:'+noteText(x);
+ if(x.notePaymentDate&&x.notePaymentDate!==date)return null;
+ const prior=(data?.settings?.noteArchive||[]).find(n=>n.key===key&&n.id===id);
+ if(prior?.paymentDate&&prior.paymentDate!==date)return null;
+ if(prior)return prior;
+ if(!noteText(x))return null;
+ return {key,id,text:noteText(x),createdAt:knownCreationDate(x.noteCreatedAt)||knownCreationDate(x.createdAt),paymentDate:date};
+}
 function writeItemNote(data,key,item,value,previous){
- const text=String(value||'').trim(),identity=noteIdentity({key,item});
- item.notes=text;
- if(!text){delete item.noteId;delete item.noteCreatedAt;return;}
- const last=notesFor(identity,data)[0],prior=previous&&notesFor(previous,data)[0];
- const same=last?.text===text?last:prior?.text===text?prior:null;
- item.noteId=same?.id||crypto.randomUUID();item.noteCreatedAt=same?same.createdAt:new Date().toISOString();
- const archive=data.settings.noteArchive??=[];
- if(!archive.some(n=>n.key===identity&&n.id===item.noteId))archive.push({key:identity,id:item.noteId,text,createdAt:item.noteCreatedAt});
+ data.settings??={};const archive=data.settings.noteArchive??=[];
+ const text=String(value||'').trim(),identity=noteIdentity({key,item}),now=new Date().toISOString(),date=dateOf(item);
+ const prior=previous?ownItemNote(previous,data):null;
+ item.createdAt=knownCreationDate(item.createdAt)||(!previous?now:'');
+ item.notes=text;delete item.note;
+ if(!text&&!prior){delete item.noteId;delete item.noteCreatedAt;delete item.notePaymentDate;return;}
+ // A legacy note copied to multiple recurring rows has no reliably identifiable owner.
+ // Do not overwrite the shared historical entry when editing one of those payments.
+ const shared=prior&&!prior.paymentDate&&previous&&['items','projects','records','savings','iou'].some(k=>(data[k]||[]).some(x=>x.id!==previous.item.id&&noteIdentity({key:k,item:x})===prior.key&&(x.noteId||'legacy:'+noteText(x))===prior.id));
+ const reusable=prior&&!shared;
+ const id=reusable?prior.id:crypto.randomUUID(),createdAt=prior?prior.createdAt:(knownCreationDate(item.createdAt)||now);
+ item.noteId=id;item.noteCreatedAt=createdAt;item.notePaymentDate=date;
+ if(reusable){const old=archive.find(n=>n.key===prior.key&&n.id===prior.id);if(old){Object.assign(old,{key:identity,id,text,createdAt,paymentDate:date});return;}}
+ archive.push({key:identity,id,text,createdAt,paymentDate:date});
 }
 function notePreview(e){return '';}
 function noteSummary(e){
  if(!latestNote(e))return '';
  return '<div class="wallet-actions item-summary-actions"><button type="button" data-note-history="'+esc(noteIdentity(e))+'">Note</button></div>';
 }
-function showNoteHistory(identity){openDetail('notes',null,null,identity);}
+function showNoteHistory(identity,parent=null){const win=openDetail('notes',null,null,identity);if(win&&parent?.open)win.noteParent=parent;}
 function noteCreationDate(value){
  if(!value)return '';
  if(validDate(value))return displayDate(value);
@@ -597,6 +628,7 @@ function expandRecurring(data,until){
    if(ids.has(id)||suppressed.has(id)||protectedDates.has(r.seriesId+':'+d))return;
    ids.add(id);
    const x={...r.template,id,seriesId:r.seriesId,ruleId:r.id,scheduledDate:d,date:d,amount:amount==null||amount===''?null:Number(amount),recurring:true,frequency:r.frequency,interval,weekdays:r.weekdays||{},startDate:r.date,endDate:r.endDate||''};
+   if(r.template.notePaymentDate&&r.template.notePaymentDate!==d){delete x.noteId;delete x.noteCreatedAt;delete x.notePaymentDate;delete x.notes;delete x.note;delete x.createdAt;}
    if(['Expense','Savings'].includes(x.category)){x.status='Unpaid';x.paid=false;}else{delete x.status;delete x.paid;}
    if(x.category==='Savings'){x.kind='contribution';data.savings.push(x);}else data.items.push(x);
   };
@@ -665,6 +697,7 @@ function newRule(data,x,id){
  data.settings??={};data.settings.recurringRules??=[];
  const template={...x};for(const k of ['id','ruleId','seriesId','scheduledDate','status','paid','source','originMonth','carryOf','carriedTo','clearedOn','frequency','weekdays','startDate','endDate'])delete template[k];
  const date=x.frequency==='Weekly'?weeklyMonthStart(x.date):x.date;
+ if(template.noteId&&x.frequency==='Weekly'&&validDate(x.date)){let d=date;while(monthKey(d)===monthKey(date)&&!Object.hasOwn(x.weekdays||{},new Date(d+'T12:00:00').getDay()))d=datePlus(d,1);if(monthKey(d)===monthKey(date)){template.notePaymentDate=d;const n=(data.settings.noteArchive||[]).find(n=>n.id===template.noteId&&n.key===noteIdentity({key:categoryDest(x.category),item:x}));if(n)n.paymentDate=d;}}
  data.settings.recurringRules.push({id:crypto.randomUUID(),seriesId:id||crypto.randomUUID(),date,fullWeekMonth:x.frequency==='Weekly',paymentDay:x.frequency==='Weekly'?Number(x.date.slice(8,10)):undefined,endDate:x.endDate||defaultRecurringEnd(date,x.frequency,x.interval||1,x.weekdays||{}),frequency:x.frequency,interval:Number(x.interval)||1,weekdays:x.weekdays||{},template});
 }
 function renewalEnd(rule){
@@ -751,6 +784,7 @@ function openWindow(){
  }
  dialog.dataset.pinned='false';installWindowPin(dialog);
  if(!dialog.open)dialog.show();raiseWindow(dialog);
+ fitNoteBox(dialog.querySelector('form'));
  if(dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}
 }
 const openDialog=html=>{dialog.innerHTML='<div class="wallet-form">'+html+'</div>';openWindow();};
@@ -774,7 +808,9 @@ function dismissOutsideWindows(target,editor,windows,blocked,confirmDiscard){
   if(editor.querySelector('form')&&!confirmDiscard())return false;
   editor.close();
  }
- for(const win of [...windows])if(win.open&&win.dataset.pinned!=='true'&&!win.contains(target))win.close();
+ const open=[...windows].filter(w=>w.open),protectedParents=new Set();
+ for(const win of open)if(win.detailSpec?.kind==='notes'&&win.noteParent?.open&&(win.contains(target)||win.dataset.pinned!=='true'))protectedParents.add(win.noteParent);
+ for(const win of open)if(win.dataset.pinned!=='true'&&!win.contains(target)&&!protectedParents.has(win))win.close();
  return true;
 }
 document.addEventListener('click',e=>{
@@ -812,7 +848,7 @@ function closeDetailWindows(){for(const win of [...detailWindows.values()]){win.
 function openDetail(kind,key,index,...args){
  const ref=key?detailRef(key,index):null;if(key&&!ref)return;
  const id=detailKey(kind,ref,args);let win=detailWindows.get(id);
- if(win?.open){raiseWindow(win);refreshDetail(win);return;}
+ if(win?.open){raiseWindow(win);refreshDetail(win);return win;}
  if(win){detailWindows.delete(id);win.remove();}
  win=document.createElement('dialog');win.className='wallet-dialog';win.dataset.detailWindow='';win.dataset.pinned='false';win.detailSpec={kind,ref,args,name:key?nameOf(list(key)[index]):'Main bill'};
  detailWindows.set(id,win);document.body.append(win);win.show();raiseWindow(win);refreshDetail(win);
@@ -827,7 +863,7 @@ function openDetail(kind,key,index,...args){
  win.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)positionDetail(win,e.clientX-drag.x,e.clientY-drag.y);});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,()=>{drag=null;});
  win.addEventListener('close',()=>{if(detailWindows.get(id)===win)detailWindows.delete(id);win.remove();});
- win.addEventListener('click',e=>handleDetailClick(win,e));
+ win.addEventListener('click',e=>handleDetailClick(win,e));return win;
 }
 function prepareDetailEdit(){
  if(saving||reconnecting)return false;
@@ -835,7 +871,7 @@ function prepareDetailEdit(){
  return true;
 }
 function handleDetailClick(win,e){
- const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}
+ const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory,win);return;}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.hasAttribute('data-close')){win.close();return;}
  if(saving)return;
@@ -1177,9 +1213,9 @@ function renderItemSummary(key,index,series=false,weeklyMonth=false){
  const status=weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref),paid=status==='Paid';
  const field=value=>'<div><span>'+esc(value||'—')+'</span></div>';
  const fields=field(x.subject)+field(amount==null?'':money(amount))+field(status);
- const deduction=x.savingsAccount==='Rainny day'&&savingsPart(x)>0?'<div class="item-deduction"><small>Deducted</small> <span>'+esc('RM'+Math.round(savingsPart(x)))+'</span> <small>from</small> <span>'+esc(x.savingsAccount)+'</span></div>':'';
+ const deduction=x.savingsAccount==='Rainny day'&&savingsPart(x)>0?['Deducted',money(savingsPart(x)),x.savingsAccount].map(v=>'<div class="item-deduction">'+esc(v)+'</div>').join(''):'';
  const actions=(info.recurring?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
- return '<div class="wallet-row"><h2>'+esc(nameOf(x))+'</h2><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'<div class="recurrence-fields summary-fields item-summary-fields">'+fields+'</div>'+deduction+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
+ return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="item-summary-heading"><h2>'+esc(nameOf(x))+'</h2>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'</div><div class="recurrence-fields summary-fields item-summary-fields">'+fields+deduction+'</div>'+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
 }
 function showSeries(key,index){
  const e={key,index,item:list(key)[index]};if(!e.item)return;const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
@@ -1228,9 +1264,13 @@ const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<inp
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
 const selectField=(label,n,opts,v)=>'<label>'+esc(label)+'<select name="'+n+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select></label>';
 const listOptions=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).map(v=>'<option value="'+esc(v)+'"></option>').join('');
+function fitNoteBox(form){
+ const el=form?.querySelector('#notesField textarea');if(!el||!el.getClientRects().length)return;
+ el.style.height='auto';el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px';
+}
 function entryTab(form,tab){
  closePickers();const scope=form.querySelector('[data-scope-popup]');if(scope)scope.hidden=true;form.querySelectorAll('[data-form-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.formTab===tab);b.setAttribute('aria-pressed',String(b.dataset.formTab===tab));});
- form.querySelectorAll('[data-form-panel]').forEach(p=>p.hidden=p.dataset.formPanel!==tab);
+ form.querySelectorAll('[data-form-panel]').forEach(p=>p.hidden=p.dataset.formPanel!==tab);if(tab==='basic')fitNoteBox(form);
 }
 function entryOptions(form,n,values){
  const w=form.querySelector('[data-picker-name="'+n+'"]'),input=pickerInput(w),p=w.querySelector('.wallet-picker-options');
@@ -1267,6 +1307,8 @@ function entryScopePrompt(form){
 }
 function syncEntryForm(form){
  const c=form.elements.category.value;
+ const datePicker=form.querySelector('[data-picker-name="date"]'),dateLabel=c==='My Space'?'Date':'Payment date';
+ datePicker.querySelector('span').textContent=dateLabel;form.elements.date.setAttribute('aria-label',dateLabel);datePicker.querySelector('[data-picker-toggle]').setAttribute('aria-label','Open '+dateLabel.toLowerCase()+' calendar');
  syncContractForm(form);const frequency=form.elements.frequency.value;
  const financial=['Expense','Income','Savings','IOU'].includes(c);
  const toggle=(id,visible)=>{const el=form.querySelector('#'+id);el.hidden=!visible;el.querySelectorAll('input,select,textarea').forEach(i=>i.disabled=!visible);};
@@ -1350,10 +1392,10 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
  picker('Category','category',c,[...new Set(['Expense','Income','Savings','IOU','My Space',c])])+
  picker('Group','group',x.group||'',[])+picker('Item','name',nameOf(x),[])+
  '<div id="subjectField">'+inputField('Label','subject',x.subject||'')+'</div>'+
- '<div id="amountField">'+inputField('Amount','amount',amountOf(x)??'','number','step="any"')+'</div>'+picker('Date','date',weeklyEdit&&ref&&isWeeklyBill(ref)?weeklyDueDate(ref):dateOf(x))+
+ '<div id="amountField">'+inputField('Amount','amount',amountOf(x)??'','number','step="any"')+'</div>'+picker(c==='My Space'?'Date':'Payment date','date',weeklyEdit&&ref&&isWeeklyBill(ref)?weeklyDueDate(ref):dateOf(x))+
  '<div id="statusSpace">'+selectField('Status','spaceStatus',[['In Progress','In progress'],['Completed','Completed'],['Cancelled','Cancelled']],spaceStatus)+'</div>'+
  '<div id="spaceFields" class="field-full recurrence-fields">'+inputField('Contact','contact',x.contact||'')+inputField('Website','website',x.website||'')+(e?'':'<div class="field-full" id="projectSuggestions"></div>')+'</div>'+
- '<div class="field-full" id="notesField">'+textField('Note','notes',ref?latestNote(ref):'')+'</div></div>'+
+ '<div class="field-full" id="notesField">'+textField('Note','notes',ref?(ownItemNote(ref)?.text||''):'')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="advanced" hidden>'+
  '<div id="recurrenceField">'+selectField('Recurring','frequency',[['None','None'],['Yearly','Years'],['Monthly','Months'],['Weekly','Weeks']],frequency)+'</div><div id="intervalField">'+inputField('Every (months)','interval',x.interval||1,'number','min="1" max="1200" step="1"')+'</div><div id="endField">'+picker('End date','endDate',info.end||x.endDate||'')+'</div>'+
  '<div id="weeklyField" class="field-full">'+[1,2,3,4,5,6,0].map(i=>'<label><span><input type="checkbox" name="week'+i+'" '+(Object.hasOwn(x.weekdays||{},i)?'checked':'')+'> '+weekdays[i]+'</span><input type="number" name="price'+i+'" aria-label="'+weekdays[i]+' amount" placeholder="Amount" min="0" step="any" value="'+esc(x.weekdays?.[i]??'')+'"></label>').join('')+'</div>'+
@@ -1368,7 +1410,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false){
  form.noValidate=true;form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
  form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;
  form.dataset.scheduleSignature=recurringFormSignature(form);
- form.addEventListener('input',ev=>{if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
+ form.addEventListener('input',ev=>{if(ev.target.name==='notes')fitNoteBox(form);if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
  form.elements.frequency.onchange=()=>{syncEntryForm(form);syncDefaultEnd(form);};
  form.elements.subject.oninput=()=>refreshSuggestions(form);
  form.elements.reminderValue.oninput=()=>{form.dataset.reminderEdited='true';};
