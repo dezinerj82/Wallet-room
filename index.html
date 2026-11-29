@@ -35,7 +35,7 @@ h1 { font-size:var(--title); font-weight:600; line-height:1.2; }
 h2 { font-size:var(--subtitle); font-weight:500; }
 button { font:inherit; color:inherit; border:0; border-radius:9999px; padding:var(--pill); background:var(--orange); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:var(--pill); }
 button:disabled { cursor:default; opacity:.65; }
-button:not(:disabled):not(.entry-row):is(:hover,:active,:focus-visible),.wallet-nav button[aria-selected="true"],#mainPage button.selected { box-shadow:inset 0 0 0 3px var(--button-outline); }
+button:not(:disabled):not(.entry-row):not(.calendar-event):is(:hover,:active,:focus-visible),.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); box-shadow:none; }
 button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 #loginCard { --unit:min(100vw / 1024, 100dvh / 768, 1px); --title:calc(32 * var(--unit)); background:transparent; padding:var(--card); width:calc(530 * var(--unit)); min-height:calc(390 * var(--unit)); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:calc(32 * var(--unit)); text-align:center; }
 #login { font-size:calc(18 * var(--unit)); min-height:calc(56 * var(--unit)); padding:calc(14 * var(--unit)) calc(28 * var(--unit)); gap:calc(18 * var(--unit)); width:100%; }
@@ -77,8 +77,9 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-nav { display:flex; align-items:center; gap:var(--pill); }
 .wallet-nav button { background:var(--orange); white-space:nowrap; font-size:calc(52 / 3 * var(--unit)); }
 .wallet-nav #clearBill { background:#c9b5f5; margin-left:auto; }
+.wallet-nav #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
-.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--orange); }
+.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
 .wallet-workspace { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:var(--gap); flex:1; min-height:0; align-items:stretch; overflow:hidden; }
 .wallet-workspace:not([data-view="2 Months"]) { grid-template-columns:minmax(0,1fr); }
 .wallet-months { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); min-height:0; }
@@ -141,10 +142,11 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:#e8eeee; }
 .calendar-cell { background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--system-text); }
 .calendar-cell .calendar-day { font-size:inherit; }
-.calendar-event { font-size:calc(52 / 3 * var(--unit)); display:flex; justify-content:flex-start; gap:.35em; background:#edf5f6; border-radius:9999px; padding:0 4px; margin-top:.3em; width:fit-content; max-width:100%; text-align:left; white-space:nowrap; overflow:hidden; }
+.calendar-event { font-size:calc(52 / 3 * var(--unit)); display:grid; grid-template-columns:calc(6.6667 * var(--unit)) minmax(0,1fr) auto; align-items:center; gap:.35em; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; text-align:left; white-space:nowrap; overflow:hidden; }
+.calendar-event::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; }
 .calendar-event span { overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.calendar-event small { flex:none; font-size:calc(12 * var(--unit)); }
-.calendar-event .note-preview { flex:0 1 auto; }
+.calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; }
+.calendar-event:is(:hover,:active,:focus-visible) > span { text-decoration:underline; }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
 .calendar-cell[data-add-date] { cursor:pointer; }
@@ -154,7 +156,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog:has(.item-summary-fields) { width:min(90vw,calc(520 * var(--unit))); }
 .wallet-dialog:has(form) { width:min(90vw,42em); }
 .wallet-dialog:has(#walletEntry) { width:min(94vw,50em); }
-.wallet-dialog button.selected { box-shadow:inset 0 0 0 3px var(--button-outline); }
+.wallet-dialog button.selected { background:var(--button-outline); box-shadow:none; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child { flex-wrap:wrap; cursor:move; touch-action:none; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:auto; justify-content:flex-end; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child h2 { user-select:none; }
@@ -173,7 +175,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-picker-button svg.wallet-field-icon { width:calc(24 * var(--unit)); height:calc(24 * var(--unit)); fill:none; stroke-width:2.5; stroke-linecap:round; }
 .wallet-picker-options { position:fixed; inset:auto; margin:0; z-index:110; background:white; color:var(--teal); font:inherit; border:1px solid #8ebacb; border-radius:var(--radius); padding:var(--card); box-shadow:0 5px 15px #194b5920; min-width:0; overflow:auto; max-height:70dvh; display:flex; flex-direction:column; gap:var(--pill); }
 .wallet-dialog button.wallet-choice { background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--row-padding); text-align:left; }
-.wallet-dialog button.wallet-choice:hover,.wallet-dialog button.wallet-choice[aria-selected="true"] { background:var(--cream); }
+.wallet-dialog button.wallet-choice:is(:hover,:active,[aria-selected="true"]) { background:var(--button-outline); }
 .wallet-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--pill); text-align:center; }
 .wallet-dialog .wallet-date-grid button { padding:0; min-width:0; width:fit-content; justify-self:center; font-size:calc(14.6667 * var(--unit)); background:transparent; }
 .wallet-dialog .wallet-date-grid button[aria-current="date"] { font-weight:700; text-decoration:underline; }
@@ -192,7 +194,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-picker-options .wallet-row { gap:var(--pill); align-items:center; }
 .wallet-picker-options .wallet-actions { margin-top:var(--compact-gap); }
 .wallet-form .record-grid { flex:none; }
-.calendar-event.extra { background:var(--extra-bill); }
+.calendar-event.extra::before { background:var(--extra-bill); }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-content:start; }
 .wallet-form #weeklyField { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
 .wallet-form #weeklyField input[type=checkbox] { accent-color:var(--orange); }
@@ -1054,11 +1056,11 @@ function renderCalendar(entries){
  walletContent.classList.add('wallet-card','wallet-panel');const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
  const controls='<div class="wallet-row">'+title('Calendar')+'<div class="wallet-actions">'+['Month','Week'].map(v=>'<button data-cal="'+v+'" class="'+(calendarMode===v?'selected':'')+'">'+v+'</button>').join('')+'</div></div><div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(calendarMode==='Month'?calendarDate.toLocaleDateString('en-US',{month:'long',year:'numeric'}):displayDate(dayKey(calendarDate)))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
  const groups=calendarBillGroups(entries);
- const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" title="'+esc(nameOf(g.e.item))+'" '+(g.weekly?'data-weekly-summary="'+g.e.key+':'+g.e.index+'"':'data-entry="'+g.e.key+':'+g.e.index+'"')+'><span>'+paidText(nameOf(g.e.item),paid)+'</span>'+(g.amount!=null?'<small>'+paidText(money(g.amount),paid)+'</small>':'')+'</button>';};
+ const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" title="'+esc(nameOf(g.e.item))+'" '+(g.weekly?'data-weekly-summary="'+g.e.key+':'+g.e.index+'"':'data-entry="'+g.e.key+':'+g.e.index+'"')+'><span>'+paidText(nameOf(g.e.item),paid)+'</span>'+'<small>'+paidText(money(g.amount),paid)+'</small></button>';};
  const eventsForDate=(d,h=null,month=false)=>{
   const date=dayKey(d),es=groups.filter(g=>g.date===date);
   const defaults=es.filter(g=>g.main);
-  const paid=defaults.length>0&&defaults.every(g=>g.members.every(isPaid)),bill=(month||h===null)&&defaults.length?'<button class="calendar-event" data-paid-row="'+paid+'" data-main-bill="'+date+'">'+paidText('Main bill',paid)+'</button>':'';
+  const paid=defaults.length>0&&defaults.every(g=>g.members.every(isPaid)),bill=(month||h===null)&&defaults.length?'<button class="calendar-event" data-paid-row="'+paid+'" data-main-bill="'+date+'"><span>'+paidText('Main bill',paid)+'</span><small>'+esc(money(defaults.reduce((sum,g)=>sum+Number(g.amount||0),0)))+'</small></button>':'';
   return bill+es.filter(g=>!g.main&&(month||(h===null?g.weekly||!g.e.item.time:!g.weekly&&parseInt(g.e.item.time,10)===h))).map(event).join('');
  };
  let body='';
