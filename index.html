@@ -95,10 +95,12 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-stat .accounting { width:100%; }
 .entry-row .accounting { text-align:right; }
 .muted { opacity:.5; font-size:.82em; }
-.space-grid { display:flex; flex-direction:column; align-content:start; }
-.space-grid .entry-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,auto); gap:var(--gap); align-items:center; }
-.space-grid .entry-row > :not(.accounting) { width:fit-content; max-width:100%; justify-self:start; }
-.space-grid .entry-row > :last-child { text-align:right; white-space:nowrap; justify-self:end; }
+.space-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); align-content:start; align-items:stretch; }
+.space-grid .entry-row { display:flex; flex-direction:column; gap:calc(var(--gap)/2); align-items:stretch; justify-content:flex-start; padding:var(--card); border:1px solid var(--accent); border-radius:var(--radius); background:var(--paper); }
+.space-grid .entry-row > :not(.accounting) { min-width:0; max-width:100%; text-align:left; overflow-wrap:anywhere; }
+.space-grid .entry-row > :last-child { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:calc(var(--gap)/2); font-size:.82em; text-decoration:none; }
+@media(max-width:1400px) { .space-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:1100px) { .space-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .record-grid .record-summary { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr)); gap:5px; align-items:center; }
 .record-summary > :not(.accounting) { width:fit-content; max-width:100%; justify-self:center; }
 .record-summary > :not(:first-child) { text-align:center; overflow-wrap:anywhere; }
@@ -228,7 +230,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
  .wallet-nav button { font-size:calc(16 * var(--unit)); }
  .wallet-workspace { grid-template-columns:minmax(0,1fr); }
  .wallet-side { display:none; }
- .space-grid { grid-template-columns:1fr; }
+ .space-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
  .record-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
@@ -920,7 +922,11 @@ const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arr
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="'+(n<0?'M3 18 L15 4 L27 18 Z':'M3 4 L15 18 L27 4 Z')+'"/></svg></button>').join('')+'</div>';
 const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'">'+title(heading)+'<div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
 const row=(e,second,extra=false)=>'<button type="button" class="entry-row" data-entry="'+e.key+':'+e.index+'"><span'+(extra?' class="marker extra-bill"':'')+'>'+esc(nameOf(e.item))+notePreview(e)+'</span>'+(second!=null?'<small>'+esc(second)+'</small>':accounting(amountOf(e.item)))+'</button>';
-const spaceRow=e=>'<button type="button" class="entry-row"'+dragAttr(e)+' data-entry="'+e.key+':'+e.index+'"><span>'+esc(nameOf(e.item))+notePreview(e)+'</span><span>'+esc(e.item.subject||'')+'</span><small>'+esc(tableDate(dateOf(e.item)||e.item.createdAt))+'</small></button>';
+function spaceRow(e){
+ const tasks=normalizedTasks(e.item),checklist=tasks.filter(t=>t.kind==='Checklist'),done=checklist.filter(t=>t.done).length;
+ const progress=checklist.length?done+'/'+checklist.length+' done':'',date=dateOf(e.item)||e.item.createdAt||'';
+ return '<button type="button" class="entry-row"'+dragAttr(e)+' data-entry="'+e.key+':'+e.index+'"><span>'+esc(nameOf(e.item))+'</span>'+notePreview(e)+'<span><small>'+esc(progress)+'</small><small>'+esc(tableDate(date))+'</small></span></button>';
+}
 function accountRows(data,name){return (data.savings||[]).filter(x=>nameOf(x)===name);}
 function accountRepresentative(rows,ym){return ordered(rows.filter(e=>!excluded(e))).filter(e=>dateOf(e.item)&&monthKey(dateOf(e.item))<=ym).at(-1)||ordered(rows).filter(e=>!dateOf(e.item)).at(-1)||ordered(rows)[0];}
 function renameSavings(data,seed,updated){
