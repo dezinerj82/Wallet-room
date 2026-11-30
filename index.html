@@ -116,7 +116,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .space-grid .entry-row:is(:hover,:active,:focus-visible) .space-title { background:var(--button-outline); -webkit-box-decoration-break:clone; box-decoration-break:clone; }
 .space-grid .entry-row > :last-child { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:calc(var(--gap)/2); font-size:.82em; text-decoration:none; }
 .record-grid .record-summary { display:grid; grid-template-columns:minmax(0,1fr) repeat(3,minmax(0,1fr)); gap:var(--compact-gap); align-items:center; }
-.record-summary > * { width:fit-content; max-width:100%; justify-self:start; text-align:left; overflow-wrap:anywhere; }
+.record-summary > :not(.accounting) { width:fit-content; max-width:100%; justify-self:start; text-align:left; overflow-wrap:anywhere; }
 .record-summary small { font-size:inherit; }
 .entry-row.trash-summary { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
 .trash-summary > span { width:fit-content; max-width:100%; min-width:0; text-align:left; justify-self:start; }
