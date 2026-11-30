@@ -24,6 +24,9 @@
  --field-padding:calc(16 * var(--unit));
  --system-text:calc(13.3333 * var(--unit));
 }
+@media (max-width:768px) {
+ :root { --unit:calc(.75 * min(100vw / 412, 100dvh / 891, 1px)); }
+}
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
 body { margin:0; min-height:100dvh; padding:var(--page); display:grid; place-items:center; background:var(--paper); color:var(--teal); font-family:'Google Sans',Arial,sans-serif; font-size:var(--normal); line-height:1.3; }
@@ -264,6 +267,16 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 @keyframes walletSaving { from { transform:translateX(-100%); } to { transform:translateX(285%); } }
 @media(prefers-reduced-motion:reduce){.wallet-form .save-progress > span{animation:none;width:100%;}}
 .wallet-form .wallet-choice[data-add-option] { background:var(--orange); justify-content:center; border-radius:9999px; }
+@media(max-width:600px){.wallet-form .recurrence-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }.wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }.wallet-dialog:has(#walletEntry) { width:94vw; }} 
+@media (max-width:768px) {
+ #loginCard { width:min(100%,calc(530 * 4 / 3 * var(--unit))); min-height:calc(390 * 4 / 3 * var(--unit)); }
+ #mainPage { height:calc(891 * var(--unit) - 2 * var(--page)); max-width:100%; align-self:center; }
+ .wallet-header h1 { font-size:var(--subtitle); }
+ .wallet-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .wallet-nav { flex-wrap:wrap; }
+ .wallet-workspace { grid-template-columns:minmax(0,1fr); }
+ .wallet-side { display:none; }
+}
 @media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
