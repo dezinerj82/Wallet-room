@@ -165,7 +165,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-event { --cell-overflow:ellipsis; font-size:calc(52 / 3 * var(--calendar-unit)); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
 .calendar-event > span::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--calendar-unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .calendar-event span,.cell-text { display:inline-block; max-width:100%; overflow:clip visible; text-overflow:var(--cell-overflow,clip); white-space:nowrap; min-width:0; vertical-align:bottom; text-decoration:inherit; }
-.calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; }
+.calendar-event small { font-size:inherit; text-align:right; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; }
 .calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--calendar-unit) + .35em); padding-right:.35em; }
 .calendar-event[data-paid-row="true"] { color:#a3abae; }
 .calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
