@@ -67,7 +67,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:repeat(var(--popup-columns,3),minmax(0,1fr)); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
 .wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
+.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:normal; overflow:hidden; overflow-wrap:anywhere; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
 .wallet-stat > .marker { font-weight:700; }
@@ -121,7 +121,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .entry-row.trash-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
 .trash-summary > span { width:fit-content; max-width:100%; min-width:0; text-align:left; justify-self:start; }
 .trash-summary > span:first-child { width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.trash-summary > span:nth-child(2),.trash-summary > button { font-size:.82em; white-space:nowrap; min-width:0; max-width:100%; }
+.trash-summary > span:nth-child(2),.trash-summary > button { font-size:.82em; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .record-grid { display:grid; grid-template-columns:repeat(var(--record-columns,2),minmax(0,1fr)); gap:var(--gap); flex:1; min-height:0; }
 .record-grid.invisible-columns > .wallet-panel { background:none; border:0; padding:var(--card); }
 .record-grid.invisible-columns > .wallet-panel > h3 { font-size:calc(24 * var(--unit)); }
@@ -236,8 +236,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
-.wallet-form .item-summary-fields { grid-template-columns:minmax(0,max-content) minmax(max-content,1fr) minmax(0,max-content); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
-.wallet-form .item-summary-fields > div { text-align:right; min-width:0; }
+.wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
+.wallet-form .item-summary-fields > div { text-align:right; min-width:0; max-width:100%; overflow:hidden; }
 .wallet-form .item-summary-fields > div:nth-child(3n+2),.wallet-form .item-summary-fields > div:nth-child(3n+2) .cell-text { text-align:right; width:100%; }
 .wallet-form .item-summary-fields > div:nth-child(3n+1),.wallet-form .item-summary-fields > div:nth-child(3n+1) .cell-text,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child .cell-text { text-align:left; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
@@ -267,7 +267,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 @keyframes walletSaving { from { transform:translateX(-100%); } to { transform:translateX(285%); } }
 @media(prefers-reduced-motion:reduce){.wallet-form .save-progress > span{animation:none;width:100%;}}
 .wallet-form .wallet-choice[data-add-option] { background:var(--orange); justify-content:center; border-radius:9999px; }
-@media(max-width:600px){.wallet-form .recurrence-fields { grid-template-columns:repeat(2,minmax(0,1fr)); }.wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }.wallet-dialog:has(#walletEntry) { width:94vw; }} 
+@media(max-width:600px){.wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); }.wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }.wallet-dialog:has(#walletEntry) { width:94vw; }} 
 @media (max-width:768px) {
  #loginCard { width:min(100%,calc(530 * 4 / 3 * var(--unit))); min-height:calc(390 * 4 / 3 * var(--unit)); }
  #mainPage { height:calc(891 * var(--unit) - 2 * var(--page)); max-width:100%; align-self:center; }
@@ -1018,7 +1018,7 @@ const triangle=dir=>'<svg viewBox="0 0 30 22" aria-hidden="true"><path d="'+({up
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'"><svg viewBox="0 0 30 22" aria-hidden="true"><path d="'+(n<0?'M3 18 L15 4 L27 18 Z':'M3 4 L15 18 L27 4 Z')+'"/></svg></button>').join('')+'</div>';
 const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'">'+title(heading)+'<div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
-const row=(e,second,extra=false,showNote=true)=>{const paid=isPaid(e);return '<button type="button" class="entry-row" data-paid-row="'+paid+'" data-entry="'+e.key+':'+e.index+'"><span><span class="cell-text'+(extra?' marker extra-bill':'')+'">'+paidText(nameOf(e.item),paid)+(showNote?notePreview(e):'')+'</span></span>'+(second!=null?'<small><span class="cell-text">'+paidText(second,paid)+'</span></small>':accounting(amountOf(e.item),false,paid))+'</button>';};
+const row=(e,second,extra=false,showNote=true)=>{const paid=isPaid(e);return '<button type="button" class="entry-row" data-paid-row="'+paid+'" data-entry="'+e.key+':'+e.index+'"><span><span class="cell-text'+(extra?' marker extra-bill':'')+'">'+paidText(nameOf(e.item),paid)+(showNote?notePreview(e):'')+'</span></span>'+(second!=null?'<small><span class="cell-text">'+paidText(second,paid)+'</span></small>':(accounting(amountOf(e.item),false,paid)||'<span class="accounting"></span>'))+'</button>';};
 function projectCreatedDate(item){
  const value=String(item.createdAt||'');
  if(!value||!/^\d{4}-\d{2}-\d{2}/.test(value)||!validDate(value.slice(0,10)))return '';
@@ -1085,7 +1085,7 @@ function recordRows(items,entries,compact=false,side='active'){
   const group=recordsMode==='By Event'?categoryOf(e):dateGroup;
   const amount=info.recurring&&chosen.item.frequency==='Weekly'?seriesMonthAmount({...info,members},chosen):amountOf(chosen.item);
   const inactive=isInactive(chosen),attrs=' data-inactive-record="'+inactive+'" data-paid-record="'+isPaid(chosen)+'" data-series="'+chosen.key+':'+chosen.index+'"',startDate=isSpace(chosen)?projectCreatedDate(chosen.item):tableDate(info.recurring?info.start:chosen.item.startDate||dateOf(chosen.item)),endDate=tableDate(isSpace(chosen)?dateOf(chosen.item):info.recurring?info.end:chosen.item.endDate||'');
-  const html=compact?'<button type="button" class="entry-row"'+attrs+'><span>'+esc(nameOf(e.item))+'</span>'+accounting(amount)+'</button>':'<button type="button" class="entry-row record-summary"'+(recordsMode==='By Event'?dragAttr(e):'')+attrs+'><span><span class="cell-text">'+esc(nameOf(e.item))+notePreview(chosen)+'</span></span><small><span class="cell-text">'+esc(startDate||'')+'</span></small><small><span class="cell-text">'+esc(endDate||'')+'</span></small>'+(accounting(amount)||'<span class="accounting"></span>')+'</button>';
+  const html=compact?'<button type="button" class="entry-row"'+attrs+'><span>'+esc(nameOf(e.item))+'</span>'+(accounting(amount)||'<span class="accounting"></span>')+'</button>':'<button type="button" class="entry-row record-summary"'+(recordsMode==='By Event'?dragAttr(e):'')+attrs+'><span><span class="cell-text">'+esc(nameOf(e.item))+notePreview(chosen)+'</span></span><small><span class="cell-text">'+esc(startDate||'')+'</span></small><small><span class="cell-text">'+esc(endDate||'')+'</span></small>'+(accounting(amount)||'<span class="accounting"></span>')+'</button>';
   if(!groups.has(group))groups.set(group,[]);groups.get(group).push(html);
  }
  const rows=[...groups];if(recordsMode==='By Event'){const rank=new Map(recordCategoryOrder(entries).map((name,i)=>[name,i]));rows.sort((a,b)=>(rank.get(a[0])??Infinity)-(rank.get(b[0])??Infinity));}if(compact)return rows.flatMap(([,rs])=>rs).join('');if(recordsMode==='By Event')return rows.map(([k,rs])=>recordCategoryGroup(k,rs,side)).join('');if(recordsMode==='By Date'){const rank=k=>k==='No date'?0:k==='Recurring'?1:2;rows.sort((a,b)=>rank(a[0])-rank(b[0])||a[0].localeCompare(b[0]));}
