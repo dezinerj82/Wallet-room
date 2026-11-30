@@ -218,8 +218,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .record-grid { flex:none; }
 .calendar-event.extra > span::before { background:var(--extra-bill); }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-content:start; }
-.wallet-form #weeklyField { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
-.wallet-form #weeklyField input[type=checkbox] { accent-color:var(--orange); }
+.wallet-form #weeklyField { --checkbox-accent:var(--orange); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
+.wallet-form input[type=checkbox] { accent-color:var(--checkbox-accent,auto); width:calc(52 / 3 * var(--unit)); height:calc(52 / 3 * var(--unit)); margin:calc(4 * var(--unit)) calc(4 * var(--unit)) calc(4 * var(--unit)) calc(16 / 3 * var(--unit)); }
 .wallet-form #weeklyField input[type=number] { padding-inline:calc(10 * var(--unit)); }
 .wallet-form input[type=number] { appearance:textfield; -moz-appearance:textfield; }
 .wallet-form input[type=number]::-webkit-inner-spin-button,.wallet-form input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
