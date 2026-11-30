@@ -88,7 +88,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side { display:grid; grid-template-rows:1fr 1fr; gap:var(--gap); min-height:0; }
 .wallet-view { min-height:0; overflow:hidden; }
 .wallet-card h3 { font-size:calc(24 * var(--unit)); font-weight:500; }
-.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3 { font-size:var(--subtitle); }
+.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:calc(52 / 3 * var(--unit)); }
 .calendar-heading { font-size:var(--subtitle); font-weight:500; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:calc(var(--gap)/2); }
