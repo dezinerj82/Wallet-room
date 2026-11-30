@@ -173,7 +173,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
 .calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
 .wallet-dialog { position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:min(90vw,30em); max-height:85dvh; padding:var(--card); font:inherit; box-shadow:0 6px 24px #194b5920; overflow:auto; }
-.wallet-dialog:has(.item-summary-fields) { width:min(90vw,calc(520 * var(--unit))); }
+.wallet-dialog:has(.item-summary-fields),.wallet-dialog:has(.note-history-content) { width:min(90vw,calc(520 * var(--unit))); }
 .wallet-dialog:has(form) { width:min(90vw,42em); }
 .wallet-dialog:has(#walletEntry) { width:min(94vw,50em); }
 .wallet-dialog button.selected { background:var(--button-outline); box-shadow:none; }
@@ -239,10 +239,17 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .item-summary-fields > div:nth-child(3n) { text-align:right; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
 .wallet-form .item-summary-fields .item-deduction { color:#94adb5; font-size:calc(52 / 3 * var(--unit)); }
-.wallet-form:has(.item-summary-fields) > .wallet-row:first-child { margin-bottom:var(--gap); justify-content:flex-end; }
+.wallet-form:has(.item-summary-fields,.note-history-content) > .wallet-row:first-child { margin-bottom:var(--gap); justify-content:flex-end; flex-shrink:0; }
 .wallet-form:has(.item-summary-fields) > .item-summary-actions { margin-top:var(--gap); }
 .wallet-form .item-summary-heading { display:flex; flex-direction:column; gap:calc(var(--gap)/4); }
 .wallet-form .item-summary-heading > p { margin:0; }
+.wallet-dialog:has(.note-history-content) { overflow:hidden; }
+.wallet-form:has(.note-history-content) { max-height:calc(85dvh - 2 * var(--card) - 2px); }
+.wallet-form:has(.note-history-content) > h2 { flex-shrink:0; overflow-wrap:anywhere; }
+.wallet-form .note-history-content { display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; padding-right:var(--compact-gap); }
+.wallet-form .note-history-content > div { display:flex; flex-direction:column; flex-shrink:0; gap:calc(var(--gap)/4); }
+.wallet-form .note-history-content .muted { opacity:1; color:#94adb5; }
+.wallet-form .note-history-content .note-text { white-space:pre-wrap; overflow-wrap:anywhere; }
 .wallet-form #notesField textarea { overflow-y:hidden; resize:none; }
 .wallet-form [role=status]:empty { display:none; }
 .wallet-form [data-form-error]:not(:empty) { color:#c94f4f; opacity:.85; font-size:inherit; }
@@ -476,12 +483,12 @@ function noteSummary(e){
 function showNoteHistory(identity,parent=null){const win=openDetail('notes',null,null,identity);if(win&&parent?.open)win.noteParent=parent;}
 function noteCreationDate(value){
  if(!value)return '';
- if(validDate(value))return displayDate(value);
- const d=new Date(value);return Number.isNaN(d.getTime())?'':displayDate(dayKey(d));
+ if(validDate(value))return mainBillDate(value);
+ const d=new Date(value);return Number.isNaN(d.getTime())?'':mainBillDate(dayKey(d));
 }
 function renderNoteHistory(identity){
  let label='Note History';try{label=JSON.parse(identity)[2]||label;}catch{}
- return dialogHead(label)+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(n.text)+'</div></div>').join('');
+ return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-close>Close</button></div></div><h2>'+esc(label)+'</h2><div class="note-history-content">'+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div class="note-text">'+esc(n.text)+'</div></div>').join('')+'</div>';
 }
 const savingsKey=e=>String(e.item.accountId||'legacy:'+nameOf(e.item));
 const itemOrderKey=e=>isSpace(e)?String(e.item.id||seriesKey(e)):e.key==='savings'?'savings:'+savingsKey(e):seriesKey(e);
@@ -834,10 +841,11 @@ function refreshDetail(win){
   else if(d.kind==='savingsSchedule')html=renderSavingsSchedule(index);
   else if(d.kind==='iou')html=renderIOU(d.ref.key,index);
  }
- const opened=[...win.querySelectorAll('details')].map(x=>x.open);
+ const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0;
  win.innerHTML='<div class="wallet-form">'+(html||dialogHead(d.name)+'<p class="muted">Item no longer exists.</p>')+'</div>';
  installWindowPin(win);
  win.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i]);
+ const noteContent=win.querySelector('.note-history-content');if(noteContent)noteContent.scrollTop=noteScroll;
  const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);
 }
 function refreshDetailWindows(){for(const win of detailWindows.values())if(win.open)refreshDetail(win);}
