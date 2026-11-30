@@ -137,16 +137,16 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side .purple .wallet-scroll { grid-template-columns:minmax(0,8fr) minmax(0,2fr); }
 .wallet-side .orange .wallet-scroll { grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,2fr); }
 .wallet-months .wallet-scroll > .entry-row,.wallet-months .wallet-row[data-payment-row] > .entry-row { display:grid; grid-column:1/3; grid-template-columns:subgrid; gap:0; padding-right:0; align-items:center; }
-.wallet-months .wallet-scroll .entry-row > span:first-child { white-space:nowrap; overflow:hidden; max-width:100%; padding-right:calc(var(--gap)/2); }
-.wallet-months .wallet-scroll .entry-row > span:last-child { white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; }
+.wallet-months .wallet-scroll .entry-row > span:first-child { width:auto; justify-self:stretch; white-space:nowrap; overflow:hidden; max-width:100%; padding-right:calc(var(--gap)/2); }
+.wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row { color:#a3abae; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:first-child { text-decoration-line:underline line-through; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:last-child { text-decoration:line-through; }
-.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > .marker::before,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > .marker::after { content:none; }
-#mainPage .wallet-months button.month-payment-toggle { grid-column:3; justify-self:end; position:relative; width:min(100%,calc(42.6667 * var(--unit))); height:calc(24 * var(--unit)); padding:0; background:#e0e6e4; border-radius:9999px; }
+.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::before,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::after { content:none; }
+#mainPage .wallet-months button.month-payment-toggle { grid-column:3; justify-self:end; position:relative; width:calc(42.6667 * var(--unit)); height:calc(24 * var(--unit)); padding:0; background:#e0e6e4; border-radius:9999px; }
 #mainPage .wallet-months button.month-payment-toggle::after { content:""; position:absolute; width:calc(18.6667 * var(--unit)); height:calc(18.6667 * var(--unit)); top:calc(2.6667 * var(--unit)); left:calc(2.6667 * var(--unit)); background:var(--white); border-radius:50%; transition:transform .15s ease; }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"] { background:var(--orange); }
-#mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after { left:calc(100% - 21.3334 * var(--unit)); }
+#mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after { transform:translateX(calc(18.6667 * var(--unit))); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 .wallet-side .wallet-scroll > .entry-row { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; }
 .wallet-side .wallet-scroll > .entry-row > * { text-align:left; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; overflow-wrap:normal; padding-right:calc(var(--gap)/2); }
@@ -166,7 +166,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-event { font-size:calc(52 / 3 * var(--unit)); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
 .calendar-event > span::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .calendar-event span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
-.calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; min-width:0; }
+.calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; }
 .calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--unit) + .35em); padding-right:.35em; }
 .calendar-event[data-paid-row="true"] { color:#a3abae; }
 .calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
@@ -1113,7 +1113,7 @@ function setView(view){
  expandRecurring(walletData,horizon());const entries=all().filter(e=>nameOf(e.item));renderSummary(entries);
  if(view==='2 Months'){
  const ym=currentMonth();
- walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span'+(x.extra?' class="marker extra-bill"':'')+'>'+paidText(nameOf(x.e.item),paid)+'</span><span'+(x.extra?' class="marker extra-bill"':'')+'>'+esc(money(x.amount))+'</span></button>',x.members);}).join(''));}).join('');
+ walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span>'+(x.extra?'<span class="marker extra-bill">':'')+paidText(nameOf(x.e.item),paid)+(x.extra?'</span>':'')+'</span><span>'+(x.extra?'<span class="marker extra-bill">':'')+esc(money(x.amount))+(x.extra?'</span>':'')+'</span></button>',x.members);}).join(''));}).join('');
  walletSide.innerHTML=panel('My Space','purple',sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(e=>row(e,mainBillDate(String(e.item.createdAt||'').slice(0,10))||'Date unknown',false,false)).join(''))+panel('Records','orange',upcomingRecordRows(entries));
  }else if(view==='My Space'){
  walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML=title('My Space')+'<div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
@@ -1123,7 +1123,7 @@ function setView(view){
  }else if(view==='Trash'){
  walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions">'+(list('trash').length?'<span class="muted">Select an item to restore.</span>':'')+'<button type="button" data-restore-selected disabled>Restore</button><button type="button" data-empty-trash'+(list('trash').length?'':' disabled')+'>Empty Trash</button></div></div><div class="wallet-scroll">'+(list('trash').map((t,i)=>'<button type="button" class="entry-row trash-summary" data-select-trash="'+i+'" aria-pressed="false"><span>'+esc(nameOf(t.item))+'</span><span>'+esc(tableDate(dateOf(t.item))||'No date')+'</span></button>').join('')||'<p class="muted">Trash is empty.</p>')+'</div>';
  }else if(view==='Calendar'){renderCalendar(entries);}
- if(view==='2 Months')fitMonthCells();refreshClearBill();refreshDetailWindows();
+ refreshClearBill();refreshDetailWindows();
 }
 
 function renderCalendar(entries){
@@ -1143,7 +1143,6 @@ function renderCalendar(entries){
  walletContent.innerHTML=controls+'<div class="wallet-scroll">'+body+'</div>'+arrows;
  fitCalendarAmounts();
 }
-function fitMonthCells(){const cells=[...mainPage.querySelectorAll('.wallet-months .wallet-scroll .entry-row > span,.wallet-side .wallet-scroll > .entry-row > span,.wallet-side .wallet-scroll > .entry-row > small')];for(const el of cells)el.style.removeProperty('font-size');const range=document.createRange();const measures=cells.map(el=>{const s=getComputedStyle(el),size=parseFloat(s.fontSize),available=el.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight);range.selectNodeContents(el);return {el,size,available,needed:range.getBoundingClientRect().width};});for(const {el,size,available,needed} of measures){if(available>0&&needed>available)el.style.fontSize=(size*(available/needed)*.98)+'px';}}
 function fitCalendarAmounts(){const amounts=[...walletContent.querySelectorAll('[data-calendar-full]')];for(const el of amounts)el.textContent=el.dataset.calendarFull;const range=document.createRange();const compact=amounts.filter(el=>{if(!el.clientWidth)return false;range.selectNodeContents(el);return range.getBoundingClientRect().width>el.getBoundingClientRect().width+.1;});for(const el of compact)el.textContent=el.dataset.calendarCompact;}
 const pickerIcon=n=>['date','startDate','endDate','serviceDate'].includes(n)?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>':n==='time'?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>':triangle('down');
 function picker(label,n,v,choices){
@@ -1803,7 +1802,7 @@ dialog.addEventListener('pointermove',e=>{if(popupDrag&&e.pointerId===popupDrag.
 const stopPopupDrag=()=>{popupDrag=null;};
 dialog.addEventListener('pointerup',stopPopupDrag);dialog.addEventListener('pointercancel',stopPopupDrag);dialog.addEventListener('lostpointercapture',stopPopupDrag);
 dialog.addEventListener('close',()=>{closePickers();stopPopupDrag();dialog.style.removeProperty('left');dialog.style.removeProperty('top');dialog.style.removeProperty('right');dialog.style.removeProperty('bottom');dialog.style.removeProperty('margin');});
-window.addEventListener('resize',()=>{fitCalendarAmounts();if(viewName==='2 Months')fitMonthCells();closePickers();if(dialog.open&&dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}for(const win of detailWindows.values()){const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);}});
+window.addEventListener('resize',()=>{fitCalendarAmounts();closePickers();if(dialog.open&&dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}for(const win of detailWindows.values()){const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);}});
 let dragSource=null,dropTarget=null,dragPreview=null,dropAfter=false;
 function clearDropMark(){if(dropTarget)dropTarget.classList.remove('drag-before','drag-after');dropTarget=null;}
 function clearDragVisual(){clearDropMark();if(dragSource)dragSource.classList.remove('drag-source');dragSource=null;if(dragPreview)dragPreview.remove();dragPreview=null;}
@@ -1995,7 +1994,7 @@ function initialize(){
  setProgress(100);
  await new Promise(resolve=>setTimeout(resolve,220));
  checkSession(current);
- card.hidden=true; mainPage.hidden=false; logout.hidden=false; status.textContent='';fitMonthCells();
+ card.hidden=true; mainPage.hidden=false; logout.hidden=false; status.textContent='';fitCalendarAmounts();
  if(today()>lastDay(currentMonth()))alert('Please clear your bill');
  showRenewalAlerts();
  }catch(e){if(current===generation){ready=false;walletData=null;token=null;folderId=null;dataId=null;fail(e.message);}}
