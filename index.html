@@ -67,7 +67,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:repeat(var(--popup-columns,3),minmax(0,1fr)); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
 .wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(4,minmax(0,1fr)); }
-.wallet-dialog .main-bill-summary > *, .wallet-dialog .schedule-summary > *, .wallet-dialog .popup-data-row > *, .wallet-dialog .item-summary-fields .cell-text { text-align:inherit; min-width:0; max-width:100%; overflow-wrap:anywhere; } .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > * { text-align:right; justify-self:stretch; } .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { white-space:normal; overflow:visible; overflow-wrap:anywhere; }
+.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:normal; overflow:visible; overflow-wrap:anywhere; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
 .wallet-stat > .marker { font-weight:700; }
@@ -150,7 +150,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side .wallet-scroll > .entry-row { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; }
 .wallet-side .wallet-scroll > .entry-row > * { text-align:left; min-width:0; max-width:100%; white-space:nowrap; overflow:clip visible; overflow-wrap:normal; padding-right:calc(var(--gap)/2); }
 .wallet-side .wallet-scroll > .entry-row > :last-child { white-space:nowrap; padding-right:0; text-align:right; }
-#clearMonthForm .wallet-row > button[data-pay] { background:var(--rose); }
+#clearMonthForm .wallet-row > button[data-pay] { background:var(--rose); justify-self:start; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
 #clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); }
 #clearMonthForm .clear-paid-part { display:block; color:#666; background:#eee; border-radius:var(--small-radius); width:fit-content; padding:calc(2.6667 * var(--unit)) var(--compact-gap); }
@@ -239,7 +239,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .item-summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
 .wallet-form .item-summary-fields > div { text-align:right; min-width:0; }
 .wallet-form .item-summary-fields > div:nth-child(3n+2) { text-align:right; }
-.wallet-form .item-summary-fields > div:nth-child(3n),.wallet-dialog .main-bill-summary > :last-child,.wallet-dialog .schedule-summary > :last-child,.wallet-dialog .popup-data-row > :last-child { text-align:left; justify-self:start; }
+.wallet-form .item-summary-fields > div:nth-child(3n),.wallet-form .item-summary-fields > div:nth-child(3n) .cell-text,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :last-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :last-child .cell-text { text-align:left; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
 .wallet-form .item-summary-fields .item-deduction { color:#94adb5; font-size:calc(52 / 3 * var(--unit)); }
 .wallet-form:has(.item-summary-fields,.note-history-content) > .wallet-row:first-child { margin-bottom:var(--gap); justify-content:flex-end; flex-shrink:0; }
