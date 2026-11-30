@@ -69,6 +69,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog .main-bill-summary > *, .wallet-dialog .schedule-summary > * { text-align:left; justify-self:start; overflow-wrap:anywhere; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
+.wallet-stat > .marker { font-weight:700; }
 .wallet-stat strong { font-size:var(--subtitle); font-weight:500; color:var(--marker); }
 .wallet-stat[data-summary="available"] { --accent:#d5a268; --marker:#f3d29d; }
 .wallet-stat[data-savings-account] { --accent:#8ebacb; --marker:#bad9e5; cursor:pointer; }
