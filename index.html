@@ -161,8 +161,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-cell .calendar-day { font-size:inherit; grid-column:1/-1; }
 .calendar-event { font-size:calc(52 / 3 * var(--unit)); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
 .calendar-event > span::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
-.calendar-event span { overflow:hidden; text-overflow:ellipsis; min-width:0; }
-.calendar-event small { font-size:var(--system-text); text-align:right; white-space:normal; overflow-wrap:anywhere; min-width:0; }
+.calendar-event span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; min-width:0; }
 .calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--unit) + .35em); padding-right:.35em; }
 .calendar-event[data-paid-row="true"] { color:#a3abae; }
 .calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
@@ -1126,11 +1126,12 @@ function renderCalendar(entries){
  walletContent.classList.add('wallet-card','wallet-panel');const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
  const controls='<div class="wallet-row">'+title('Calendar')+'</div><div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(calendarDate.toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
  const groups=calendarBillGroups(entries);
- const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" title="'+esc(nameOf(g.e.item))+'" '+(g.weekly?'data-weekly-summary="'+g.e.key+':'+g.e.index+'"':'data-entry="'+g.e.key+':'+g.e.index+'"')+'><span>'+paidText(nameOf(g.e.item),paid)+'</span>'+'<small>'+paidText(money(g.amount),paid)+'</small></button>';};
+ const calendarMoney=x=>Math.abs(Number(x))>10000?'RM '+Math.round(Number(x)/1000).toLocaleString('en-MY')+'K':money(x);
+ const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" title="'+esc(nameOf(g.e.item))+'" '+(g.weekly?'data-weekly-summary="'+g.e.key+':'+g.e.index+'"':'data-entry="'+g.e.key+':'+g.e.index+'"')+'><span>'+paidText(nameOf(g.e.item),paid)+'</span>'+'<small>'+paidText(calendarMoney(g.amount),paid)+'</small></button>';};
  const eventsForDate=d=>{
   const date=dayKey(d),es=groups.filter(g=>g.date===date);
   const defaults=es.filter(g=>g.main);
-  const paid=defaults.length>0&&defaults.every(g=>g.members.every(isPaid)),bill=defaults.length?'<button class="calendar-event" data-paid-row="'+paid+'" data-main-bill="'+date+'"><span>'+paidText('Main bill',paid)+'</span><small>'+esc(money(defaults.reduce((sum,g)=>sum+Number(g.amount||0),0)))+'</small></button>':'';
+  const paid=defaults.length>0&&defaults.every(g=>g.members.every(isPaid)),bill=defaults.length?'<button class="calendar-event" data-paid-row="'+paid+'" data-main-bill="'+date+'"><span>'+paidText('Main bill',paid)+'</span><small>'+esc(calendarMoney(defaults.reduce((sum,g)=>sum+Number(g.amount||0),0)))+'</small></button>':'';
   return bill+es.filter(g=>!g.main).map(event).join('');
  };
  const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
