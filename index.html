@@ -137,12 +137,12 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side .purple .wallet-scroll { grid-template-columns:minmax(0,8fr) minmax(0,2fr); }
 .wallet-side .orange .wallet-scroll { grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,2fr); }
 .wallet-months .wallet-scroll > .entry-row,.wallet-months .wallet-row[data-payment-row] > .entry-row { display:grid; grid-column:1/3; grid-template-columns:subgrid; gap:0; padding-right:0; align-items:center; }
-.wallet-months .wallet-scroll .entry-row > span:first-child { width:auto; justify-self:stretch; white-space:nowrap; overflow:hidden; max-width:100%; padding-right:calc(var(--gap)/2); }
-.wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; }
+.wallet-months .wallet-scroll .entry-row > span:first-child { width:auto; justify-self:stretch; white-space:nowrap; overflow:hidden; max-width:100%; padding:0 calc(var(--gap)/2) 0 0; }
+.wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; padding:0; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row { color:#a3abae; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:first-child { text-decoration-line:underline line-through; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:last-child { text-decoration:line-through; }
-.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::before,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::after { content:none; }
+.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > .marker::before,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > .marker::after { content:none; }
 #mainPage .wallet-months button.month-payment-toggle { grid-column:3; justify-self:end; position:relative; width:calc(42.6667 * var(--unit)); height:calc(24 * var(--unit)); padding:0; background:#e0e6e4; border-radius:9999px; }
 #mainPage .wallet-months button.month-payment-toggle::after { content:""; position:absolute; width:calc(18.6667 * var(--unit)); height:calc(18.6667 * var(--unit)); top:calc(2.6667 * var(--unit)); left:calc(2.6667 * var(--unit)); background:var(--white); border-radius:50%; transition:transform .15s ease; }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"] { background:var(--orange); }
@@ -160,14 +160,14 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .record-date-group > .entry-row[data-category-toggle] > span { color:#8ebacb; font-size:1.1em; text-decoration:none; }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; }
 .entry-row .marker.extra-bill { --marker:var(--extra-bill); }
-.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:#e8eeee; }
-.calendar-cell { background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--system-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
+.calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1px; background:#e8eeee; zoom:calc(var(--unit) / .75px); --calendar-unit:.75px; --system-text:calc(13.3333 * var(--calendar-unit)); }
+.calendar-cell { background:#fff; min-height:calc(106.6667 * var(--calendar-unit)); padding:calc(8.5333 * var(--calendar-unit)); min-width:0; font-size:var(--system-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
 .calendar-cell .calendar-day { font-size:inherit; grid-column:1/-1; }
-.calendar-event { font-size:calc(52 / 3 * var(--unit)); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
-.calendar-event > span::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
+.calendar-event { font-size:calc(52 / 3 * var(--calendar-unit)); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
+.calendar-event > span::before { content:""; background:var(--orange); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--calendar-unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .calendar-event span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
 .calendar-event small { font-size:var(--system-text); text-align:right; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; }
-.calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--unit) + .35em); padding-right:.35em; }
+.calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--calendar-unit) + .35em); padding-right:.35em; }
 .calendar-event[data-paid-row="true"] { color:#a3abae; }
 .calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
 .calendar-event[data-paid-row="true"] > small { text-decoration:line-through; }
@@ -1113,7 +1113,7 @@ function setView(view){
  expandRecurring(walletData,horizon());const entries=all().filter(e=>nameOf(e.item));renderSummary(entries);
  if(view==='2 Months'){
  const ym=currentMonth();
- walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span>'+(x.extra?'<span class="marker extra-bill">':'')+paidText(nameOf(x.e.item),paid)+(x.extra?'</span>':'')+'</span><span>'+(x.extra?'<span class="marker extra-bill">':'')+esc(money(x.amount))+(x.extra?'</span>':'')+'</span></button>',x.members);}).join(''));}).join('');
+ walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' — '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span'+(x.extra?' class="marker extra-bill"':'')+'>'+paidText(nameOf(x.e.item),paid)+'</span><span'+(x.extra?' class="marker extra-bill"':'')+'>'+esc(money(x.amount))+'</span></button>',x.members);}).join(''));}).join('');
  walletSide.innerHTML=panel('My Space','purple',sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(e=>row(e,mainBillDate(String(e.item.createdAt||'').slice(0,10))||'Date unknown',false,false)).join(''))+panel('Records','orange',upcomingRecordRows(entries));
  }else if(view==='My Space'){
  walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML=title('My Space')+'<div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
