@@ -897,6 +897,12 @@ function prepareDetailEdit(){
  if(dialog.open&&dialog.querySelector('form')){if(!confirm('Close the current form without saving?'))return false;dialog.close();}
  return true;
 }
+function placeBelowPreview(parent,child){
+ if(!parent?.open||!child?.open)return;
+ const r=parent.getBoundingClientRect(),gap=parseFloat(getComputedStyle(parent.querySelector(':scope > .wallet-form')).rowGap)||0;
+ if(child===dialog)clampPopup(r.left,r.bottom+gap);
+ else positionDetail(child,r.left,r.bottom+gap);
+}
 function handleDetailClick(win,e){
  const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory,win);return;}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
@@ -906,10 +912,10 @@ function handleDetailClick(win,e){
  // Resolve fresh indexes at render time; every successful save refreshes these windows.
  if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);return;}
  if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));return;}
- if(d.schedule){const [k,i]=d.schedule.split(':');showSchedule(k,Number(i));return;}
- if(d.savingsSchedule!==undefined){openDetail('savingsSchedule','savings',Number(d.savingsSchedule));return;}
+ if(d.schedule){const [k,i]=d.schedule.split(':');placeBelowPreview(win,openDetail('schedule',k,Number(i)));return;}
+ if(d.savingsSchedule!==undefined){placeBelowPreview(win,openDetail('savingsSchedule','savings',Number(d.savingsSchedule)));return;}
  if(!prepareDetailEdit())return;
- if(d.edit){const [k,i]=d.edit.split(':');openEntry(k,Number(i),true,'',b.hasAttribute('data-weekly-edit'));}
+ if(d.edit){const [k,i]=d.edit.split(':');openEntry(k,Number(i),true,'',b.hasAttribute('data-weekly-edit'));placeBelowPreview(win,dialog);}
  else if(d.delete){const [k,i]=d.delete.split(':');trashEntry(k,Number(i));}
  else if(d.taskAdd!==undefined)taskEditor(Number(d.taskAdd));
  else if(d.taskEdit){const [p,i]=d.taskEdit.split(':');taskEditor(Number(p),Number(i));}
@@ -1813,7 +1819,7 @@ dialog.addEventListener('pointerdown',e=>{
 dialog.addEventListener('pointermove',e=>{if(popupDrag&&e.pointerId===popupDrag.id)clampPopup(e.clientX-popupDrag.x,e.clientY-popupDrag.y);});
 const stopPopupDrag=()=>{popupDrag=null;};
 dialog.addEventListener('pointerup',stopPopupDrag);dialog.addEventListener('pointercancel',stopPopupDrag);dialog.addEventListener('lostpointercapture',stopPopupDrag);
-dialog.addEventListener('close',()=>{closePickers();stopPopupDrag();dialog.style.removeProperty('left');dialog.style.removeProperty('top');dialog.style.removeProperty('right');dialog.style.removeProperty('bottom');dialog.style.removeProperty('margin');});
+dialog.addEventListener('close',()=>{if(dialog.open)return;closePickers();stopPopupDrag();dialog.style.removeProperty('left');dialog.style.removeProperty('top');dialog.style.removeProperty('right');dialog.style.removeProperty('bottom');dialog.style.removeProperty('margin');});
 window.addEventListener('resize',()=>{fitCalendarAmounts();closePickers();if(dialog.open&&dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}for(const win of detailWindows.values()){const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);}});
 let dragSource=null,dropTarget=null,dragPreview=null,dropAfter=false;
 function clearDropMark(){if(dropTarget)dropTarget.classList.remove('drag-before','drag-after');dropTarget=null;}
