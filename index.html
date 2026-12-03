@@ -517,10 +517,27 @@ function writeItemNote(data,key,item,value,previous){
 function updateNoteRecord(data,identity,id,text,remove=false){
  const note=(data.settings?.noteArchive||[]).find(n=>n.key===identity&&n.id===id&&!n.deleted);
  if(!note)throw Error('This note no longer exists.');
- if(remove)note.deleted=true;else{if(!String(text||'').trim())throw Error('Enter a note.');note.text=String(text).trim();}
+ if(remove)note.deleted=true;else{if(!String(text||'').trim())throw Error('Enter a note.');const match=String(text).trim().match(/^Last service date: (\d{4}-\d{2}-\d{2})$/);if(note.kind==='service'&&(!match||!validDate(match[1])))throw Error('Enter the service date as YYYY-MM-DD.');note.text=String(text).trim();if(match&&validDate(match[1]))for(const e of identityRows(data))if(e.item.serviceNoteId===id&&noteIdentity(e)===identity)e.item.serviceDate=match[1];}
  for(const e of identityRows(data)){const x=e.item;if(noteIdentity(e)!==identity||(x.noteId||'legacy:'+noteText(x))!==id)continue;
   if(remove){delete x.notes;delete x.note;delete x.noteId;delete x.noteCreatedAt;delete x.notePaymentDate;}else{x.noteId=id;x.notes=note.text;delete x.note;}
  }
+}
+function recordServiceDate(data,key,item,date,actual=false){
+ if(!validDate(date))return;
+ const identity=noteIdentity({key,item}),set=item.seriesId,archive=data.settings.noteArchive??=[];
+ const targets=identityRows(data).filter(e=>noteIdentity(e)===identity&&(set?e.item.seriesId===set||e.item===item:e.item===item||e.item.id===item.id)).map(e=>e.item);
+ if(set)for(const r of data.settings.recurringRules||[])if(r.seriesId===set&&r.template&&!targets.includes(r.template))targets.push(r.template);
+ if(!targets.includes(item))targets.push(item);
+ const previous=item.serviceDate||'',old=archive.find(n=>n.key===identity&&n.id===item.serviceNoteId&&!n.deleted)||archive.find(n=>n.key===identity&&!n.deleted&&n.text==='Last service date: '+previous);
+ if(actual&&validDate(previous)&&date<previous)return;
+ let note=old;
+ if(!note||actual&&previous!==date){note=appendBillNote(data,key,item,'Last service date: '+date,{kind:'service'});}
+ else {note.text='Last service date: '+date;note.kind='service';}
+ for(const x of targets){if(x!==item&&!x.serviceDate&&!x.serviceNoteId&&actual)continue;x.serviceDate=date;x.serviceNoteId=note.id;}
+}
+function recordDeduction(data,key,item){
+ const amount=savingsPart(item);if(amount<=0||!item.savingsAccount)return;
+ appendBillNote(data,key,item,'Deduction: '+money(amount)+' ('+item.savingsAccount+')');item.deductionNoteRecorded=true;
 }
 function notePreview(e){return '';}
 function noteSummary(e){
@@ -535,7 +552,7 @@ function noteCreationDate(value){
 }
 function renderNoteHistory(identity){
  let label='Note History';try{label=JSON.parse(identity)[2]||label;}catch{}
- return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-close>Close</button></div></div><h2>'+esc(label)+'</h2><div class="note-history-content">'+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div class="note-text">'+esc(n.text)+'</div></div>').join('')+'</div>';
+ return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-close>Close</button></div></div><h2>'+esc(label)+'</h2><div class="note-history-content">'+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div class="note-text" data-note-edit="'+esc(n.id)+'" role="button" tabindex="0">'+esc(n.text)+'</div></div>').join('')+'</div>';
 }
 const savingsKey=e=>String(e.item.accountId||'legacy:'+nameOf(e.item));
 const itemOrderKey=e=>isSpace(e)?String(e.item.id||seriesKey(e)):e.key==='savings'?'savings:'+savingsKey(e):seriesKey(e);
@@ -595,7 +612,8 @@ function applyPaymentStatus(data,members,paid,day){
  for(const e of members){const item=data[e.key]?.[e.index];if(!item||(e.item.id?item.id!==e.item.id:JSON.stringify(item)!==JSON.stringify(e.item))||!canPay({key:e.key,index:e.index,item}))throw Error('Payment changed. Refresh and try again.');
   const wasPaid=isPaid({item}),wasIou=!!(item.carryOf||item.originMonth||item.status==='Uncleared'||item.wasUncleared);if(wasIou)item.wasUncleared=true;
   item.paid=paid;item.status=paid?'Cleared':wasIou?'Uncleared':'Pending';if(paid)item.clearedOn=day;else delete item.clearedOn;
-  if(wasPaid&&!paid)appendBillNote(data,e.key,item,'Payment status was changed from Cleared to Unpaid.');
+  if(wasPaid&&!paid){appendBillNote(data,e.key,item,'Payment status was changed from Cleared to Unpaid.');item.deductionNoteRecorded=false;}
+  if(!wasPaid&&paid)recordDeduction(data,e.key,item);
  }
 }
 async function togglePayment(refs){
@@ -605,17 +623,17 @@ async function togglePayment(refs){
  const paid=!members.every(isPaid);
  try{await commitWallet(data=>applyPaymentStatus(data,members,paid,today()));setView(viewName);}catch(err){showError(err);}
 }
-function savingsBalance(entries,ym,account=null){
+function savingsBalance(entries,ym,account=null,projected=ym>currentMonth()){
  const accounts=new Map();
  for(const e of ordered(entries.filter(e=>e.key==='savings'&&!excluded(e)&&dateOf(e.item)&&monthKey(dateOf(e.item))<=ym))){
-  const id=nameOf(e.item);const a=accounts.get(id)||{snapshot:0,delta:0};
+  const id=e.item.accountId||nameOf(e.item);const a=accounts.get(id)||{snapshot:0,delta:0,name:nameOf(e.item)};
   if(isBalance(e))a.snapshot=Number(amountOf(e.item)||0);else a.delta+=Number(amountOf(e.item)||0);
   accounts.set(id,a);
  }
- for(const e of entries.filter(e=>dueBill(e)&&e.item.savingsAccount&&monthKey(dateOf(e.item))<=ym&&dateOf(e.item))){
-  const a=accounts.get(e.item.savingsAccount);if(a)a.delta-=savingsPart(e.item);
+ for(const e of entries.filter(e=>dueBill(e)&&e.item.savingsAccount&&monthKey(dateOf(e.item))<=ym&&dateOf(e.item)&&(projected||isPaid(e)))){
+  const a=accounts.get(e.item.savingsId)||[...accounts.values()].find(v=>v.name===e.item.savingsAccount);if(a)a.delta-=savingsPart(e.item);
  }
- return [...accounts.entries()].filter(([id])=>account===null||id===account).reduce((n,[,a])=>n+a.snapshot+a.delta,0);
+ return [...accounts.entries()].filter(([id,a])=>account===null||id===account||a.name===account).reduce((n,[,a])=>n+a.snapshot+a.delta,0);
 }
 function totals(entries,ym){
  const current=entries.filter(e=>!isSpace(e)&&e.key!=='records'&&!excluded(e)&&monthKey(dateOf(e.item))===ym);
@@ -947,11 +965,13 @@ function placeBelowPreview(parent,child){
  else positionDetail(child,r.left,r.bottom+gap);
 }
 function handleDetailClick(win,e){
+ const edit=e.target.closest('[data-note-edit]');if(edit&&!saving){const identity=win.detailSpec.args[0],n=notesFor(identity).find(a=>a.id===edit.dataset.noteEdit);if(!n)return;edit.outerHTML='<div class="wallet-form" data-note-editor="'+esc(n.id)+'"><textarea rows="3">'+esc(n.text)+'</textarea><div class="wallet-actions"><button type="button" data-note-save>Save</button><button type="button" data-note-remove>Delete</button><button type="button" data-note-cancel>Cancel</button></div></div>';return;}
  const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory,win);return;}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.hasAttribute('data-close')){win.close();return;}
  if(saving)return;
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);return;}
+ const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!confirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
  if(d.pay){togglePayment(d.pay);return;}
  if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
  // Resolve fresh indexes at render time; every successful save refreshes these windows.
@@ -1040,7 +1060,7 @@ function clearMonth(){
    data.settings??={};if(data.settings.budgetMonth&&data.settings.budgetMonth!==ym)throw Error('Month already changed.');
    const next=shiftMonth(ym,1);
    bills.forEach(e=>{
-    const x=data[e.key][e.index];if(!x||(e.item.id?x.id!==e.item.id:JSON.stringify(x)!==JSON.stringify(e.item))||!dueBill({key:e.key,index:e.index,item:x}))throw Error('Payment changed. Refresh and try again.');if(isPaid(e)){detachBill(data,x,false);}
+    const x=data[e.key][e.index];if(!x||(e.item.id?x.id!==e.item.id:JSON.stringify(x)!==JSON.stringify(e.item))||!dueBill({key:e.key,index:e.index,item:x}))throw Error('Payment changed. Refresh and try again.');if(isPaid(e)){if(x.serviceDate)recordServiceDate(data,e.key,x,dateOf(x),true);if(!x.deductionNoteRecorded)recordDeduction(data,e.key,x);detachBill(data,x,false);}
     else{
      const date=monthDate(next,dateOf(x).slice(8,10));detachBill(data,x,true,date);
      if(x.projectId&&x.projectTaskId){const p=(data.projects||[]).find(p=>p.id===x.projectId),t=p&&normalizedTasks(p).find(t=>t.id===x.projectTaskId);if(t&&t.budget){p.tasks=normalizedTasks(p);const task=p.tasks.find(a=>a.id===t.id);task.budget.month=next;p.history??=[];p.history.push({type:'Budget carried forward: '+nameOf(x),date:today(),originalMonth:ym,nextMonth:next,amount:amountOf(x)});}}
@@ -1553,6 +1573,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   try{
    await commitWallet(data=>{
     writeItemNote(data,dest,updated,v.notes,ref);
+    if(category==='Expense'&&validDate(updated.serviceDate)&&updated.serviceDate!==(x.serviceDate||'')){const corrected=updated.serviceDate;updated.serviceDate=x.serviceDate||'';recordServiceDate(data,dest,updated,corrected);}
     data[dest]??=[];
     if(dest==='savings'){saveSavingsContribution(data,updated,key,index,replace,v.scope);return;}
     if(debtMatch){adjustDebt(data,debtMatch.item,amount,date,debtMode,updated.paid);return;}
