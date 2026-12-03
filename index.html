@@ -355,6 +355,8 @@ const actualMonth=()=>today().slice(0,7);
 const shiftMonth=(ym,n)=>dayKey(new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7))-1+n,1)).slice(0,7);
 const lastDay=ym=>dayKey(new Date(Number(ym.slice(0,4)),Number(ym.slice(5,7)),0));
 const isBalance=e=>e.key==='savings'&&e.item.kind==='balance';
+const isBankDeposit=item=>item.category==='Expense'&&item.group==='Savings';
+const isBalanceForm=form=>form.elements.category.value==='Savings'&&form.dataset.legacyContribution!=='true';
 const importedBase=e=>e.key==='items'&&e.item.source?.file==='EXPENSE.xlsx'&&e.item.source?.column!==29&&e.item.recurring!==false&&!e.item.carryOf;
 const baseBill=e=>categoryOf(e)==='Expense'&&!isSpace(e)&&!e.item.serviceEvent&&!e.item.carryOf&&(typeof e.item.mainBill==='boolean'?e.item.mainBill:!e.item.serviceSchedule&&(importedBase(e)||e.item.recurring===true));
 const hasAmount=e=>amountOf(e.item)!=null&&amountOf(e.item)!==''&&Number.isFinite(Number(amountOf(e.item)))&&Number(amountOf(e.item))!==0;
@@ -385,6 +387,7 @@ function renameLinkedNames(data,kind,context,next){
  if(!old||old===next)return;
  const savings=cat==='Savings'&&kind==='name';
  if(savings&&(data.savings||[]).some(x=>nameOf(x)!==old&&sameName(nameOf(x),next)))throw Error('Both savings accounts already exist. Their balances need to be reviewed before linking.');
+ if(savings&&identityRows(data).some(e=>isBankDeposit(e.item)&&e.item.depositAccountId&&nameOf(e.item)===old))renameLinkedNames(data,'name',{category:'Expense',group:'Savings',name:old},next);
  const matches=(category,group,name)=>category===cat&&(kind==='group'?group===old:(savings||group===context.group)&&name===old);
  const movedKey=key=>{try{const [category,group,name]=JSON.parse(key);if(matches(category,group,name))return JSON.stringify([category,kind==='group'?next:group,kind==='name'?next:name]);}catch{}return key;};
  const update=(key,item)=>{
@@ -702,6 +705,7 @@ function savingsBalance(entries,ym,account=null,projected=ym>currentMonth()){
  for(const e of entries.filter(e=>dueBill(e)&&e.item.savingsAccount&&monthKey(dateOf(e.item))<=ym&&dateOf(e.item)&&(projected||isPaid(e)))){
   const a=e.item.savingsId?accounts.get(e.item.savingsId):[...accounts.values()].find(v=>v.name===e.item.savingsAccount);if(a)a.delta-=savingsPart(e.item);
  }
+ for(const e of entries.filter(e=>isBankDeposit(e.item)&&e.item.depositAccountId&&!excluded(e)&&isPaid(e)&&validDate(dateOf(e.item))&&monthKey(dateOf(e.item))<=ym)){const a=accounts.get(e.item.depositAccountId);if(a)a.delta+=Number(amountOf(e.item)||0);}
  return [...accounts.entries()].filter(([id,a])=>account===null||id===account||a.name===account).reduce((n,[,a])=>n+a.snapshot+a.delta,0);
 }
 function totals(entries,ym){
@@ -1508,8 +1512,10 @@ function entryTab(form,tab){
 }
 function entryOptions(form,n,values){
  const w=form.querySelector('[data-picker-name="'+n+'"]'),input=pickerInput(w),p=w.querySelector('.wallet-picker-options');
- const allValues=[...new Set([...values,input.value].map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
- p.innerHTML=allValues.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v)+'" aria-selected="'+(input.value===v)+'">'+esc(v)+'</button>').join('')+'<button type="button" class="wallet-choice" data-add-option>Add new</button>'+(values.includes(input.value)&&input.value?'<button type="button" class="wallet-choice" data-rename-option>Rename</button>':'');
+ const deposit=form.elements.category.value==='Expense'&&form.elements.group.value==='Savings',locked=n==='name'&&deposit;
+ const allValues=[...new Set([...(locked?values:[...values,input.value])].map(v=>String(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ if(locked){if(!allValues.includes(input.value)){input.value='';w.querySelector('.wallet-picker-button span').textContent='Select name';}p.innerHTML=allValues.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v)+'" aria-selected="'+(input.value===v)+'">'+esc(v)+'</button>').join('');return;}
+ p.innerHTML=allValues.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v)+'" aria-selected="'+(input.value===v)+'">'+esc(v)+'</button>').join('')+'<button type="button" class="wallet-choice" data-add-option>Add new</button>'+(values.includes(input.value)&&input.value&&!(n==='group'&&deposit)?'<button type="button" class="wallet-choice" data-rename-option>Rename</button>':'');
 }
 function entryChoiceChanged(form,n){
  if(n==='category'){if(form.elements.category.value==='Savings'&&form.dataset.newEntry==='true'){form.elements.frequency.value='Monthly';form.elements.interval.value='1';}for(const k of ['group','name']){const w=form.querySelector('[data-picker-name="'+k+'"]');pickerInput(w).value='';w.querySelector('.wallet-picker-button span').textContent=k==='name'?'Select item':'Select group';}}
@@ -1541,7 +1547,7 @@ function entryScopePrompt(form){
  closePickers();const p=form.querySelector('[data-scope-popup]'),anchor=form.querySelector('[data-save-entry]');showFloating(p,anchor);p.querySelector('[data-save-scope]').focus({preventScroll:true});
 }
 function syncEntryForm(form){
- const c=form.elements.category.value;
+ const c=form.elements.category.value,balance=isBalanceForm(form);
  const datePicker=form.querySelector('[data-picker-name="date"]'),dateLabel=c==='My Space'?'Date':'Payment date';
  datePicker.querySelector('span').textContent=dateLabel;form.elements.date.setAttribute('aria-label',dateLabel);datePicker.querySelector('[data-picker-toggle]').setAttribute('aria-label','Open '+dateLabel.toLowerCase()+' calendar');
  syncContractForm(form);const frequency=form.elements.frequency.value;
@@ -1550,7 +1556,8 @@ function syncEntryForm(form){
  toggle('subjectField',c==='Expense'||c==='My Space');
  toggle('mainField',c==='Expense');
  toggle('deductionField',c==='Expense');
- toggle('amountField',financial&&(!['Expense','Income','Savings'].includes(c)||frequency!=='Weekly'));
+ datePicker.hidden=balance;form.elements.date.disabled=balance;
+ toggle('amountField',financial&&(balance||!['Expense','Income','Savings'].includes(c)||frequency!=='Weekly'));
  toggle('statusSpace',c==='My Space');
  toggle('recurrenceField',c==='Expense'||c==='Income'||c==='Savings');
  form.elements.endDate.disabled=!['Expense','Income','Savings'].includes(c);
@@ -1561,10 +1568,10 @@ function syncEntryForm(form){
  form.querySelector('#intervalField label').firstChild.textContent='Every ('+({Weekly:'weeks',Monthly:'months',Yearly:'years'}[frequency]||'months')+')';
  toggle('notesField',true);
  toggle('spaceFields',c==='My Space');
- const advanced=form.querySelector('[data-form-tab="advanced"]');advanced.hidden=!['Expense','Income','Savings'].includes(c);if(advanced.hidden&&!form.querySelector('[data-form-panel="advanced"]').hidden)entryTab(form,'basic');
+ const advanced=form.querySelector('[data-form-tab="advanced"]');advanced.hidden=balance||!['Expense','Income','Savings'].includes(c);if(advanced.hidden&&!form.querySelector('[data-form-panel="advanced"]').hidden)entryTab(form,'basic');
  const group=form.elements.group.value,es=all().filter(e=>categoryOf(e)===c);
- entryOptions(form,'group',es.map(e=>e.item.group));
- entryOptions(form,'name',es.filter(e=>(e.item.group||'')===group).map(e=>nameOf(e.item)));
+ entryOptions(form,'group',[...es.map(e=>e.item.group),...(c==='Expense'?['Savings']:[])]);
+ entryOptions(form,'name',c==='Expense'&&group==='Savings'?list('savings').map(nameOf):es.filter(e=>(e.item.group||'')===group).map(e=>nameOf(e.item)));
  const account=form.elements.savingsAccount.value;form.elements.savingsAmount.disabled=c!=='Expense'||!account;const deduction=form.querySelector('#deductionField [data-picker-toggle]');deduction.querySelector('span').textContent=account||'Deduction';deduction.classList.toggle('selected',!!account);
  syncContractForm(form);refreshSuggestions(form);
 }
@@ -1680,7 +1687,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This and future payments</button><button type="button" data-scope-cancel>Cancel</button></div></div></form>';
  const form=dialog.querySelector('form');
  form.dataset.originalSavingsAccount=form.elements.savingsAccount.value;form.dataset.originalSavingsAmount=form.elements.savingsAmount.value;
- form.noValidate=true;form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
+ form.noValidate=true;form.dataset.legacyContribution=String(!!ref&&isSavingsContribution(ref));form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
  form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;
  form.dataset.scheduleSignature=e?recurringFormSignature(form):'';
  form.addEventListener('input',ev=>{if(ev.target.name==='notes')fitNoteBox(form);if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='serviceDate'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
@@ -1697,6 +1704,15 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   for(const input of form.querySelectorAll('[data-direct-date]'))if(!input.disabled){const message=validateDateInput(input,true);if(message){entryTab(form,input.closest('[data-form-panel]')?.dataset.formPanel||'basic');showError(Error(message));input.focus();return;}}
   syncDefaultEnd(form);
   const v=Object.fromEntries(new FormData(form)),category=v.category, dest=categoryDest(category),name=String(v.name||'').trim(),group=String(v.group||'').trim();
+  const balance=isBalanceForm(form),deposit=category==='Expense'&&group==='Savings';
+  if(balance){
+   const amount=v.amount===''||v.amount==null?NaN:Number(v.amount);
+   if(!group||!name||!Number.isFinite(amount)||amount<0){showError(Error('Enter type, name and balance.'));return;}
+   if(e){showError(Error('Create or update a savings account using Add Item.'));return;}
+   const mutation=data=>{data.savings??=[];const rows=accountRows(data,name),existingGroup=rows.find(a=>String(a.group||'').trim())?.group;if(existingGroup&&existingGroup!==group)throw Error('A savings account with this name already exists. Edit its group in Records.');const accountId=rows.find(a=>a.accountId)?.accountId||crypto.randomUUID();const old=savingsBalance(['items','projects','records','savings','iou'].flatMap(key=>(data[key]||[]).map(item=>({key,item}))),currentMonth(),accountId);const item={id:crypto.randomUUID(),accountId,category:'Savings',group,name,date:monthDate(currentMonth(),Number(today().slice(8,10))),amount:roundMoney(amount-old),kind:'adjustment',status:'Completed',notes:v.notes||''};for(const row of rows){row.accountId=accountId;row.group=group;}writeItemNote(data,'savings',item,v.notes);data.savings.push(item);};
+   if(entryPair?.preparing){form._preparedMutation=mutation;return;}await commitWallet(mutation);closeRefresh();return;
+  }
+  if(deposit&&(!list('savings').some(a=>nameOf(a)===name&&a.accountId)||!validDate(v.date))){showError(Error('Select an existing savings account and payment date.'));return;}
   const contracts=category==='Expense'?readContracts(form):[],contractChanged=JSON.stringify(contracts)!==JSON.stringify(x.contracts||[]);const hasContracts=contracts.length>0;
   if(hasContracts){v.frequency='Monthly';v.interval='1';v.endDate='';}
   if(hasContracts&&contracts.some(c=>!validDate(c.start)||!validDate(c.end)||c.end<c.start||c.amount===null||!Number.isFinite(c.amount)||c.amount<0)){entryTab(form,'contract');showError(Error('Check each contract start, end and amount.'));return;}
@@ -1737,6 +1753,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   else if(category==='IOU'){updated.notes=v.notes||'';updated.paid=!!(ref&&categoryOf(ref)==='IOU'&&isPaid(ref));updated.status=updated.paid?'Paid':'Unpaid';if(!updated.paid)delete updated.clearedOn;updated.debtId=x.debtId||crypto.randomUUID();}
   else{updated.notes=v.notes||'';delete updated.status;delete updated.paid;}
   if(['Expense','Income','Savings'].includes(category)&&!(x.reminderUnit==='Months'&&form.dataset.reminderEdited!=='true')){updated.reminderValue=v.reminderValue===''||v.reminderValue==null?null:Number(v.reminderValue);updated.reminderUnit='Days';updated.reminderDays=updated.reminderValue;}
+  if(deposit){updated.depositAccountId=list('savings').find(a=>nameOf(a)===name)?.accountId;if(amount!==null&&amount<0){showError(Error('Check the deposit amount.'));return;}}else delete updated.depositAccountId;
   if(category==='Expense'){updated.serviceDate=v.serviceDate||'';}else{delete updated.mainBill;delete updated.savingsAccount;delete updated.savingsAmount;delete updated.serviceDate;delete updated.serviceMonths;delete updated.serviceSchedule;}
   updated.recurring=recurring;updated.interval=interval;updated.frequency=recurring?v.frequency:'None';updated.endDate=recurring?v.endDate||'':'';updated.weekdays=week;
   if(hasContracts){updated.contracts=contracts;updated.recurring=true;updated.frequency='Monthly';updated.interval=1;updated.endDate=contractPlan.end;updated.weekdays={};updated.amount=contractTotal(contracts,validDate(date)?date:contractPaymentDate(contracts,date,currentMonth()));}else delete updated.contracts;
@@ -1753,6 +1770,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   }
   try{
    const mutation=data=>{
+    if(deposit&&!data.savings?.some(a=>a.accountId===updated.depositAccountId))throw Error('Savings account not found.');
     writeItemNote(data,dest,updated,v.notes,ref);
     if(category==='Expense'&&validDate(updated.serviceDate)&&updated.serviceDate!==(x.serviceDate||'')){const corrected=updated.serviceDate;updated.serviceDate=x.serviceDate||'';recordServiceDate(data,dest,updated,corrected);}
     data[dest]??=[];
