@@ -407,7 +407,13 @@ function renameLinkedNames(data,kind,context,next){
  for(const b of registry){const nextKey=movedKey(b.key);if(nextKey===b.key)retained.set(nextKey,b.id);}
  for(const b of registry){const nextKey=movedKey(b.key);if(!retained.has(nextKey))retained.set(nextKey,b.id);}
  data.settings.billIdentities=[...retained].map(([key,id])=>({key,id}));
- const seen=new Set();data.settings.noteArchive=(data.settings.noteArchive||[]).map(n=>{const key=movedKey(n.key),id=n.id;let noteId=id,token=JSON.stringify([key,id]);if(seen.has(token)&&key!==n.key){noteId=crypto.randomUUID();for(const e of identityRows(data))if(e.item.billId===original.get(n.key)&&e.item.noteId===id)e.item.noteId=noteId;token=JSON.stringify([key,noteId]);}seen.add(token);return {...n,key,id:noteId,billId:retained.get(key)||n.billId};});
+ const occupied=new Set((data.settings.noteArchive||[]).filter(n=>movedKey(n.key)===n.key).map(n=>JSON.stringify([n.key,n.id])));
+ const noteIdMoves=new Map();
+ data.settings.noteArchive=(data.settings.noteArchive||[]).map(n=>{const key=movedKey(n.key);let noteId=n.id,token=JSON.stringify([key,n.id]);
+  if(key!==n.key&&occupied.has(token)){noteId=crypto.randomUUID();noteIdMoves.set(JSON.stringify([n.key,n.id]),noteId);for(const e of identityRows(data))if(e.item.billId===original.get(n.key)){if(e.item.noteId===n.id||!e.item.noteId&&'legacy:'+noteText(e.item)===n.id)e.item.noteId=noteId;if(e.item.serviceNoteId===n.id)e.item.serviceNoteId=noteId;}token=JSON.stringify([key,noteId]);}
+  occupied.add(token);return {...n,key,id:noteId,billId:retained.get(key)||n.billId};});
+ for(const t of data.trash||[])if(t.key==='note'&&t.note){const oldKey=t.note.key,id=noteIdMoves.get(JSON.stringify([oldKey,t.note.id]))||t.note.id,key=movedKey(oldKey);t.note={...t.note,key,id,billId:retained.get(key)||t.note.billId};}
+ const released=registry.filter(b=>!data.settings.billIdentities.some(a=>a.id===b.id)).map(b=>b.id);data.settings.releasedBillIds=[...new Set([...(data.settings.releasedBillIds||[]),...released])];
  ensureBillIdentities(data);
  const order=data.settings.sortOrder?.budget;if(order)data.settings.sortOrder.budget=[...new Set(order.map(k=>savings&&k==='savings:legacy:'+old?'savings:legacy:'+next:movedKey(k)))];
  if(savings){
@@ -425,14 +431,76 @@ async function renamePickerValue(w){
  let next=entered.trim();
  if(existing){
   if(kind==='category'){alert('This category name already exists. Select '+existing.label+' from the category list.');return;}
-  if(!confirm(existing.label+' already exists. Link all records to this existing name?'))return;
-  next=existing.value;
+  if(context.category==='Savings'){alert('Both savings accounts already exist. Choose a different name.');return;}
+  if(context.category==='My Space'){if(!confirm(existing.label+' already exists. Link all records to this existing name?'))return;next=existing.value;}
+  else{showMergeChoice(form,kind,context,existing.value);return;}
  }
  if(!confirm('Apply this name to all linked records now? Other unsaved form changes will be discarded.'))return;
  const editKey=form.dataset.editKey,editIndex=Number(form.dataset.editIndex),weekly=form.dataset.weeklyEdit==='true',currentDate=form.elements.date.value;
  try{await commitWallet(data=>renameLinkedNames(data,kind,context,next));setView(viewName);
   if(editKey)openEntry(editKey,editIndex,true,'',weekly);else{openEntry(null,null,false,currentDate,false,context.category==='My Space');const fresh=dialog.querySelector('#walletEntry');if(context.category!=='My Space'){choosePicker(fresh.querySelector('[data-picker-name="category"]'),context.category);entryChoiceChanged(fresh,'category');}choosePicker(fresh.querySelector('[data-picker-name="group"]'),kind==='group'?next:context.group);entryChoiceChanged(fresh,'group');choosePicker(fresh.querySelector('[data-picker-name="name"]'),kind==='name'?next:context.name);syncEntryForm(fresh);}
  }catch(err){showError(err);}
+}
+function mergeMatches(e,kind,context,next){
+ const x=e.item;if(categoryOf(e)!==context.category)return false;
+ return kind==='group'?[context.group,next].includes(x.group||''):(x.group||'')===context.group&&[context.name,next].includes(nameOf(x));
+}
+function mergeIdentityMatches(identity,kind,context,next){
+ try{const [category,group,name]=JSON.parse(identity);return mergeMatches({key:categoryDest(category),item:{category,group,name}},kind,context,next);}catch{return false;}
+}
+function mergeReviewData(data,kind,context,next){
+ const payments=['items','records','iou'].flatMap(key=>(data[key]||[]).map((item,index)=>({key,item,index}))).filter(e=>mergeMatches(e,kind,context,next)&&!excluded(e));
+ const rules=(data.settings?.recurringRules||[]).filter(r=>r.template&&mergeMatches({key:categoryDest(r.template.category),item:r.template},kind,context,next));
+ const notes=(data.settings?.noteArchive||[]).filter(n=>!n.deleted&&mergeIdentityMatches(n.key,kind,context,next));
+ const trash=(data.trash||[]).filter(t=>t.key==='note'?mergeIdentityMatches(t.note?.key,kind,context,next):t.key!=='task'&&t.item&&mergeMatches({key:t.key,item:t.item},kind,context,next));
+ return {payments:ordered(payments),rules,notes,trash};
+}
+function showMergeChoice(form,kind,context,next){
+ closePickers();
+ const saved=form,restore=()=>{dialog.replaceChildren(saved);openWindow();};
+ openDialog(dialogHead(next+' already exists.')+'<div class="wallet-actions"><button type="button" data-change-merge-name>Change name</button><button type="button" data-merge-review>Merge</button></div>');
+ dialog.querySelector('[data-change-merge-name]').onclick=restore;
+ dialog.querySelector('[data-merge-review]').onclick=()=>showMergeReview(saved,kind,context,next);
+ dialog.querySelector('[data-close]').onclick=e=>{e.stopPropagation();restore();};
+}
+function showMergeReview(form,kind,context,next){
+ const model=mergeReviewData(walletData,kind,context,next),removed=new Map(),removedNotes=new Set(),removedRules=new Set();
+ const back=()=>{dialog.replaceChildren(form);openWindow();};
+ const row=(e,i)=>{const paid=isPaid(e),iou=isUncleared(e),style=paid?'color:#a3abae;text-decoration:line-through':iou?'color:#c94f4f':'';
+  const set=e.item.seriesId&&model.rules.some(r=>r.seriesId===e.item.seriesId)||e.item.recurring;
+  return '<div class="entry-row popup-data-row" style="--popup-tracks:minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr) max-content;'+style+'">'+popupCell(esc(nameOf(e.item)))+popupCell(esc(tableDate(dateOf(e.item))))+popupCell(accounting(amountOf(e.item)))+'<button type="button" data-merge-payment="'+i+'" data-merge-set="'+!!set+'">Delete</button></div>';};
+ const hidden=e=>removed.has(e)||removedRules.has(e.item.seriesId)||[...removed].some(([r,scope])=>scope==='future'&&r.key===e.key&&r.item.seriesId&&r.item.seriesId===e.item.seriesId&&(e.item.scheduledDate||dateOf(e.item))>=(r.item.scheduledDate||dateOf(r.item))&&!isPaid(e));
+ function render(){
+  const years=new Map();for(const e of model.payments){if(hidden(e))continue;const year=dateOf(e.item).slice(0,4)||'No date';if(!years.has(year))years.set(year,[]);years.get(year).push(row(e,model.payments.indexOf(e)));}
+  const sets=new Map();for(const r of model.rules)if(!sets.has(r.seriesId)||sets.get(r.seriesId).date<r.date)sets.set(r.seriesId,r);
+  const setRows=[...sets.values()].filter(r=>!removedRules.has(r.seriesId)).map(r=>'<div class="entry-row popup-data-row" style="--popup-tracks:repeat(2,minmax(0,1fr)) max-content">'+popupCell(esc(nameOf(r.template)))+popupCell(esc(recurrenceLabel(r)))+'<button type="button" data-merge-rule="'+esc(r.seriesId)+'">Delete</button></div>').join('');
+  const noteRows=model.notes.map((n,i)=>removedNotes.has(i)?'':'<div class="wallet-row"><div style="min-width:0;overflow-wrap:anywhere"><small class="muted">'+esc(noteCreationDate(n.createdAt))+'</small><div>'+esc(n.text)+'</div></div><div class="wallet-actions"><button type="button" data-merge-note="'+i+'">Delete</button></div></div>').join('');
+  const trashRows=model.trash.map(t=>'<div class="entry-row popup-data-row" style="--popup-tracks:repeat(2,minmax(0,1fr))">'+popupCell(esc(nameOf(t.item)||'Note'))+popupCell(esc(tableDate(dateOf(t.item))))+'</div>').join('');
+  dialog.innerHTML='<div class="wallet-form"><div class="wallet-row"><h2>Merge</h2><div class="wallet-actions"><button type="button" data-merge-save>Save</button><button type="button" data-merge-cancel>Cancel</button></div></div><h2>'+esc(next)+'</h2>'+[...years].map(([y,rs])=>'<div><strong>'+esc(y)+'</strong>'+rs.join('')+'</div>').join('')+(setRows?'<div><strong>Repeat</strong>'+setRows+'</div>':'')+(noteRows?'<div><strong>Note</strong>'+noteRows+'</div>':'')+(trashRows?'<div><strong>Trash</strong>'+trashRows+'</div>':'')+'</div>';
+  openWindow();dialog.dataset.pinned='true';updateWindowPin(dialog);
+  for(const b of dialog.querySelectorAll('[data-merge-payment]'))b.onclick=()=>{
+   const e=model.payments[Number(b.dataset.mergePayment)];if(!e)return;
+   if(b.dataset.mergeSet==='true'&&!isPaid(e)){const actions=document.createElement('div');actions.className='wallet-actions';actions.innerHTML='<button type="button" data-scope="one">This payment only</button><button type="button" data-scope="future">This and future payments</button><button type="button" data-scope="cancel">Cancel</button>';b.closest('.entry-row').after(actions);b.disabled=true;for(const x of actions.querySelectorAll('button'))x.onclick=()=>{if(x.dataset.scope!=='cancel')removed.set(e,x.dataset.scope);render();};}
+   else{removed.set(e,'one');render();}
+  };
+  for(const b of dialog.querySelectorAll('[data-merge-rule]'))b.onclick=()=>{removedRules.add(b.dataset.mergeRule);render();};
+  for(const b of dialog.querySelectorAll('[data-merge-note]'))b.onclick=()=>{removedNotes.add(Number(b.dataset.mergeNote));render();};
+  dialog.querySelector('[data-merge-cancel]').onclick=back;
+  dialog.querySelector('[data-merge-save]').onclick=async()=>{
+   if(saving)return;
+   try{await commitWallet(data=>{
+    for(const setId of removedRules){
+     const members=model.payments.filter(e=>e.item.seriesId===setId&&!isPaid(e));
+     if(members.length)moveBillToTrash(data,members[0].key,members[0].item,'future');
+     else {const rules=(data.settings.recurringRules||[]).filter(r=>r.seriesId===setId);if(rules.length){const r=rules[0],key=categoryDest(r.template.category);(data.trash??=[]).push({id:crypto.randomUUID(),key,item:{...r.template,date:r.date,recurring:true},items:[],rules,restoreFrom:r.generationFloor||r.date,independentSet:true,deletedAt:new Date().toISOString()});data.settings.recurringRules=data.settings.recurringRules.filter(r=>r.seriesId!==setId);}}
+    }
+    for(const [e,scope] of removed){if(removedRules.has(e.item.seriesId)&&!isPaid(e))continue;if(!(data[e.key]||[]).some(x=>x.id===e.item.id))continue;moveBillToTrash(data,e.key,e.item,scope);}
+    for(const i of removedNotes){const n=model.notes[i],note=(data.settings.noteArchive||[]).find(a=>a.key===n.key&&a.id===n.id);if(!note)continue;const [category,group,name]=JSON.parse(note.key);const copy={...note};updateNoteRecord(data,note.key,note.id,note.text,true);(data.trash??=[]).push({id:crypto.randomUUID(),key:'note',item:{category,group,name,date:noteCreationDate(note.createdAt),amount:null},note:copy,deletedAt:new Date().toISOString()});}
+    renameLinkedNames(data,kind,context,next);
+   });dialog.close();setView(viewName);}catch(err){showError(err);}
+  };
+ }
+ render();
 }
 // Bill ID is shared by every payment with the same Group / Type / Name.
 // Existing seriesId is the independent Set ID; existing id is the Payment ID.
@@ -771,9 +839,8 @@ function calendarBillGroups(entries){
 }
 function newRule(data,x,id){
  data.settings??={};data.settings.recurringRules??=[];
- const template={...x};for(const k of ['id','ruleId','seriesId','scheduledDate','status','paid','source','originMonth','carryOf','carriedTo','clearedOn','frequency','weekdays','startDate','endDate'])delete template[k];
+ const template={...x};for(const k of ['id','ruleId','seriesId','scheduledDate','status','paid','source','originMonth','carryOf','carriedTo','clearedOn','frequency','weekdays','startDate','endDate','historySetId','historyScheduledDate','wasUncleared','deductionNoteRecorded','notePaymentDate'])delete template[k];
  const date=x.frequency==='Weekly'?weeklyMonthStart(x.date):x.date;
- if(template.noteId&&x.frequency==='Weekly'&&validDate(x.date)){let d=date;while(monthKey(d)===monthKey(date)&&!Object.hasOwn(x.weekdays||{},new Date(d+'T12:00:00').getDay()))d=datePlus(d,1);if(monthKey(d)===monthKey(date)){template.notePaymentDate=d;const n=(data.settings.noteArchive||[]).find(n=>n.id===template.noteId&&n.key===noteIdentity({key:categoryDest(x.category),item:x}));if(n)n.paymentDate=d;}}
  data.settings.recurringRules.push({id:crypto.randomUUID(),seriesId:id||crypto.randomUUID(),date,fullWeekMonth:x.frequency==='Weekly',paymentDay:x.frequency==='Weekly'?Number(x.date.slice(8,10)):undefined,endDate:x.endDate||defaultRecurringEnd(x.date,x.frequency,x.interval||1,x.weekdays||{},x.serviceDate),frequency:x.frequency,interval:Number(x.interval)||1,weekdays:x.weekdays||{},template});
 }
 function renewalEnd(rule){
