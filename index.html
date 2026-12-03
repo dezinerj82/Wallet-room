@@ -530,7 +530,7 @@ function ensureBillIdentities(data){
  const accounts=new Map();
  for(const e of rows){if(e.key==='savings'&&nameOf(e.item)&&e.item.accountId)accounts.set(nameOf(e.item),e.item.accountId);}
  for(const e of rows){if(e.key==='savings'&&nameOf(e.item)){const name=nameOf(e.item);if(!accounts.has(name))accounts.set(name,crypto.randomUUID());e.item.accountId=accounts.get(name);} }
- for(const e of rows){const item=e.item;if(item.savingsAccount&&accounts.has(item.savingsAccount))item.savingsId=accounts.get(item.savingsAccount);else if(!item.savingsAccount)delete item.savingsId;}
+ for(const e of rows){const item=e.item;if(item.savingsAccount&&!item.savingsId&&accounts.has(item.savingsAccount))item.savingsId=accounts.get(item.savingsAccount);else if(!item.savingsAccount)delete item.savingsId;}
  return data;
 }
 function noteIdentity(e){return seriesKey(e);}
@@ -700,7 +700,7 @@ function savingsBalance(entries,ym,account=null,projected=ym>currentMonth()){
   accounts.set(id,a);
  }
  for(const e of entries.filter(e=>dueBill(e)&&e.item.savingsAccount&&monthKey(dateOf(e.item))<=ym&&dateOf(e.item)&&(projected||isPaid(e)))){
-  const a=accounts.get(e.item.savingsId)||[...accounts.values()].find(v=>v.name===e.item.savingsAccount);if(a)a.delta-=savingsPart(e.item);
+  const a=e.item.savingsId?accounts.get(e.item.savingsId):[...accounts.values()].find(v=>v.name===e.item.savingsAccount);if(a)a.delta-=savingsPart(e.item);
  }
  return [...accounts.entries()].filter(([id,a])=>account===null||id===account||a.name===account).reduce((n,[,a])=>n+a.snapshot+a.delta,0);
 }
@@ -1044,6 +1044,7 @@ function handleDetailClick(win,e){
  if(d.pay){togglePayment(d.pay);return;}
  if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
  // Resolve fresh indexes at render time; every successful save refreshes these windows.
+ if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}
  if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);return;}
  if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));return;}
  if(d.schedule){const [k,i]=d.schedule.split(':');placeBelowPreview(win,openDetail('schedule',k,Number(i)));return;}
@@ -1131,9 +1132,9 @@ function clearMonth(){
    data.settings??={};if(data.settings.budgetMonth&&data.settings.budgetMonth!==ym)throw Error('Month already changed.');
    const next=shiftMonth(ym,1);
    bills.forEach(e=>{
-    const x=data[e.key][e.index];if(!x||(e.item.id?x.id!==e.item.id:JSON.stringify(x)!==JSON.stringify(e.item))||!dueBill({key:e.key,index:e.index,item:x}))throw Error('Payment changed. Refresh and try again.');if(isPaid(e)){if(x.serviceDate)recordServiceDate(data,e.key,x,dateOf(x),true);if(!x.deductionNoteRecorded)recordDeduction(data,e.key,x);detachBill(data,x,false);}
+    const x=data[e.key][e.index];if(!x||(e.item.id?x.id!==e.item.id:JSON.stringify(x)!==JSON.stringify(e.item))||!dueBill({key:e.key,index:e.index,item:x}))throw Error('Payment changed. Refresh and try again.');const paymentDate=isWeeklyBill(e)?weeklyDueDate(e,ym,data):dateOf(x);if(isPaid(e)){if(x.serviceDate)recordServiceDate(data,e.key,x,paymentDate,true);if(!x.deductionNoteRecorded)recordDeduction(data,e.key,x);detachBill(data,x,false);x.date=paymentDate;}
     else{
-     const date=monthDate(next,dateOf(x).slice(8,10));detachBill(data,x,true,date);
+     const date=monthDate(next,paymentDate.slice(8,10));detachBill(data,x,true,date);
      if(x.projectId&&x.projectTaskId){const p=(data.projects||[]).find(p=>p.id===x.projectId),t=p&&normalizedTasks(p).find(t=>t.id===x.projectTaskId);if(t&&t.budget){p.tasks=normalizedTasks(p);const task=p.tasks.find(a=>a.id===t.id);task.budget.month=next;p.history??=[];p.history.push({type:'Budget carried forward: '+nameOf(x),date:today(),originalMonth:ym,nextMonth:next,amount:amountOf(x)});}}
     }
    });
@@ -1217,15 +1218,16 @@ function trashEntry(key,index){
  if(info.recurring){openDialog(dialogHead('Remove recurring payment')+'<p>'+esc(nameOf(e))+' '+esc(displayDate(dateOf(e)))+'</p><div class="wallet-actions"><button data-remove-scope="one">This payment only</button><button data-remove-scope="future">This and future payments</button></div>');dialog.querySelectorAll('[data-remove-scope]').forEach(b=>b.onclick=()=>perform(b.dataset.removeScope));}
  else perform('one');
 }
-function restoreTrash(index){
+function restoreTrash(index,confirmed=false){
  const t=list('trash')[index];if(!t||!['items','projects','records','savings','iou','task','note'].includes(t.key))return;
+ if(!confirmed&&['items','iou'].includes(t.key)){const rows=t.items?.length?t.items:[t.item],dates=rows.map(dateOf).filter(validDate).sort(),item=t.item;const matches=dates.length?duplicateRecurringMatches(categoryOf({key:t.key,item}),item.group||'',nameOf(item),dates[0],dates.at(-1)):[];if(matches.length){openDialog(dialogHead('Restore')+'<p>This bill already has a recurring schedule in this period. You can still restore it separately.</p><div class="wallet-actions">'+matches.map((e,i)=>'<button type="button" data-restore-review="'+i+'">'+esc(nameOf(e.item))+' '+esc(tableDate(dateOf(e.item)))+'</button>').join('')+'</div><div class="wallet-actions"><button type="button" data-confirm-restore>Restore</button></div>');dialog.dataset.pinned='true';updateWindowPin(dialog);for(const b of dialog.querySelectorAll('[data-restore-review]'))b.onclick=()=>{const e=matches[Number(b.dataset.restoreReview)];showItemSummary(e.key,e.index,true);};dialog.querySelector('[data-confirm-restore]').onclick=()=>restoreTrash(index,true);return;}}
  commitWallet(data=>{
  if(t.key==='note'){const note=(data.settings.noteArchive||[]).find(n=>n.key===t.note.key&&n.id===t.note.id);if(note)note.deleted=false;else(data.settings.noteArchive??=[]).push({...t.note,deleted:false});data.trash.splice(index,1);return;}
  if(['items','iou'].includes(t.key)||t.key==='savings'&&(t.contributionDeleted||t.independentSingle||t.independentSet)){restoreBillFromTrash(data,t);data.trash.splice(index,1);return;}
  if(t.key==='task'){const p=data.projects.find(x=>x.id===t.projectId);if(!p)throw Error('Restore the project first.');p.tasks=normalizedTasks(p);if(p.tasks.some(x=>x.id===t.item.id))throw Error('Subtask already exists.');const task={...t.item};delete task.name;delete task.date;p.tasks.push(task);if(p.status!=='Cancelled'){for(const l of t.linked||[]){data[l.key]??=[];if(!data[l.key].some(x=>x.id===l.item.id))data[l.key].push(l.item);}syncProjectBudget(data,p);}data.trash.splice(index,1);return;}data[t.key]??=[];const restore=t.items||[t.item];if(t.key==='savings'&&t.items&&!t.contributionDeleted&&accountRows(data,nameOf(t.item)).length)throw Error('A savings account with this name already exists.');if(restore.some(x=>x.id&&data[t.key].some(y=>y.id===x.id)))throw Error('This item already exists. Restore cancelled.');
  if(t.rules?.length){data.settings??={};const series=new Set(t.rules.map(r=>r.seriesId)),known=new Set(t.rules.map(r=>r.id));if((data.settings.recurringRules||[]).some(r=>series.has(r.seriesId)&&!known.has(r.id)))throw Error('Recurring schedule changed. Review it before restoring.');data.settings.recurringRules=(data.settings.recurringRules||[]).filter(r=>!series.has(r.seriesId)).concat(t.rules);}
  if(t.detached){const p=data.projects.find(x=>x.id===t.detached.projectId);if(p){p.tasks=normalizedTasks(p);const task=p.tasks.find(a=>a.id===t.detached.taskId);if(task){if(task.budget)throw Error('A new budget link already exists. Review the project first.');task.budget=t.detached.budget;}}}
- data[t.key].push(...restore);for(const link of t.detachedTasks||[]){const p=data.projects.find(x=>x.id===link.projectId),task=p?.tasks?.find(x=>x.id===link.taskId);if(task&&!task.budget)task.budget=link.budget;}if(t.key==='projects'&&t.item.status!=='Cancelled'){for(const l of t.linked||[]){data[l.key]??=[];if(!data[l.key].some(x=>x.id===l.item.id))data[l.key].push(l.item);}syncProjectBudget(data,data.projects.at(-1));}if(data.settings?.suppressedOccurrences){const ids=new Set(restore.map(x=>x.id));data.settings.suppressedOccurrences=data.settings.suppressedOccurrences.filter(id=>!ids.has(id));}data.trash.splice(index,1);}).then(()=>setView('Trash')).catch(showError);
+ data[t.key].push(...restore);for(const link of t.detachedTasks||[]){const p=data.projects.find(x=>x.id===link.projectId),task=p?.tasks?.find(x=>x.id===link.taskId);if(task&&!task.budget)task.budget=link.budget;}if(t.key==='projects'&&t.item.status!=='Cancelled'){for(const l of t.linked||[]){data[l.key]??=[];if(!data[l.key].some(x=>x.id===l.item.id))data[l.key].push(l.item);}syncProjectBudget(data,data.projects.at(-1));}if(data.settings?.suppressedOccurrences){const ids=new Set(restore.map(x=>x.id));data.settings.suppressedOccurrences=data.settings.suppressedOccurrences.filter(id=>!ids.has(id));}data.trash.splice(index,1);}).then(()=>{if(confirmed&&dialog.open)dialog.close();setView('Trash');}).catch(showError);
 }
 
 
@@ -1434,8 +1436,8 @@ function mainBillDate(date){
 function renderMainBill(date){
  const groups=calendarBillGroups(all()).filter(g=>g.main&&g.date===date);
  return dialogHead('Main bill')+'<p class="muted">'+esc(mainBillDate(date))+'</p>'+groups.map(g=>{
-  const paid=g.members.every(isPaid),st=g.weekly?(paid?'Paid':'Unpaid'):statusLabel(g.e);
-  return '<button type="button" class="entry-row main-bill-summary" data-paid-row="'+paid+'" '+(g.weekly?'data-weekly-summary':'data-entry')+'="'+g.e.key+':'+g.e.index+'">'+popupCell(paidText(nameOf(g.e.item),paid)+notePreview(g.e))+popupCell(accounting(g.amount,false,paid))+popupCell(paidText(st,paid))+'</button>';
+  const paid=g.members.every(isPaid),iou=g.members.length===1&&isUncleared(g.members[0]),style=paid?'color:#a3abae;text-decoration:line-through':iou?'color:#c94f4f':'';
+  return '<button type="button" class="entry-row main-bill-summary" data-paid-row="'+paid+'" style="'+style+'" '+calendarGroupAction(g)+'>'+popupCell(esc((iou?'> ':'')+nameOf(g.e.item)))+popupCell(accounting(g.amount,false,paid))+popupCell('')+'</button>';
  }).join('');
 }
 function recurrenceLabel(x,fallback='None'){const f=x.frequency||fallback,n=Number(x.interval)||1;return ['Weekly','Monthly','Yearly'].includes(f)?'Every '+n+' '+({Weekly:'week',Monthly:'month',Yearly:'year'}[f])+(n===1?'':'s'):f;}
@@ -1477,7 +1479,7 @@ function paymentScheduleGroups(entries,from=''){
 function renderGroupedSchedule(name,entries,fallback){
  const groups=paymentScheduleGroups(entries);
  if(!groups.length)return dialogHead(name)+'<p class="muted">No payments.</p>';
- const years=new Map(),seed=entries[0],scope=seed?.item.seriesId|| (seed?seriesKey(seed):name);
+ const years=new Map(),seed=entries[0],scope=seed?.item.seriesId||seed?.item.historySetId||(seed?sharedBillKey(seed):name);
  for(const g of groups){const y=g.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(g);}
  return dialogHead(name)+[...years].map(([year,rows])=>{
   const key='schedule:'+JSON.stringify([scope,year]),collapsed=!!walletData?.settings?.scheduleCollapsed?.[key];
@@ -1659,7 +1661,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  const accounts=[...new Set([...list('savings').map(nameOf).filter(Boolean),...(x.savingsAccount?[x.savingsAccount]:[])])];
  const spaceStatus=['Completed','Cancelled'].includes(x.status)?x.status:'In Progress';
  dialog.innerHTML='<form class="wallet-form" id="walletEntry" data-entry-editor'+(spaceForm?'':' style="--entry-columns:2"')+' data-recurring="'+info.recurring+'" data-legacy-reminder="'+(x.reminderUnit==='Months')+'">'+dialogHead(spaceForm?(e?'Edit My Space':'Add My Space'):(e?'Edit Item':'Add Item'),e?(key==='savings'?'contribution':key)+':'+index:'',e?'walletEntry':'')+
- '<div class="wallet-row"'+(spaceForm?' hidden':'')+'><div class="wallet-actions"><button type="button" data-form-tab="basic" class="selected" aria-pressed="true">Basic</button><button type="button" data-form-tab="advanced" aria-pressed="false">Advance</button><button type="button" data-form-tab="contract" aria-pressed="false">Contract</button></div><div class="wallet-actions"><button type="button" data-contract-add hidden>+ Add</button><label id="mainField" class="main-check"><input type="checkbox" name="mainBill" role="switch" '+(ref&&baseBill(ref)?'checked':'')+'><span>Main</span></label><div id="deductionField" class="wallet-picker" data-picker-name="savingsAccount"><input type="hidden" name="savingsAccount" value="'+esc(x.savingsAccount||'')+'"><input type="hidden" name="savingsAmount" value="'+esc(x.savingsAmount??'')+'"><button type="button" data-picker-toggle aria-expanded="false" aria-label="Deduction"><span>'+esc(x.savingsAccount||'Deduction')+'</span>'+pickerIcon('savingsAccount')+'</button><div class="wallet-picker-options" hidden>'+['',...accounts].map(a=>'<button type="button" class="wallet-choice" data-choice="'+esc(a)+'" aria-selected="'+(a===(x.savingsAccount||''))+'">'+esc(a||'Salary')+'</button>').join('')+'</div></div></div></div>'+
+ '<div class="wallet-row"'+(spaceForm?' hidden':'')+'><div class="wallet-actions"><button type="button" data-form-tab="basic" class="selected" aria-pressed="true">Main</button><button type="button" data-form-tab="advanced" aria-pressed="false">Advance</button><button type="button" data-form-tab="contract" aria-pressed="false">Contract</button></div><div class="wallet-actions"><button type="button" data-contract-add hidden>Add</button><label id="mainField" class="main-check"><input type="checkbox" name="mainBill" role="switch" '+(ref&&baseBill(ref)?'checked':'')+'><span>Main</span></label><div id="deductionField" class="wallet-picker" data-picker-name="savingsAccount"><input type="hidden" name="savingsAccount" value="'+esc(x.savingsAccount||'')+'"><input type="hidden" name="savingsAmount" value="'+esc(x.savingsAmount??'')+'"><button type="button" data-picker-toggle aria-expanded="false" aria-label="Deduction"><span>'+esc(x.savingsAccount||'Deduction')+'</span>'+pickerIcon('savingsAccount')+'</button><div class="wallet-picker-options" hidden>'+['',...accounts].map(a=>'<button type="button" class="wallet-choice" data-choice="'+esc(a)+'" aria-selected="'+(a===(x.savingsAccount||''))+'">'+esc(a||'Salary')+'</button>').join('')+'</div></div></div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="basic">'+
  (spaceForm?'<input type="hidden" name="category" value="My Space">':picker('Group','category',c,['Expense','Income','Savings','IOU']))+
  picker('Type','group',x.group||'',[])+picker('Name','name',nameOf(x),[])+
@@ -1724,7 +1726,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   if(recurring&&date&&!v.endDate&&(!e||!info.recurring||!dateOf(x)||v.scope==='future')&&!hasContracts)v.endDate=defaultRecurringEnd(date,v.frequency,interval,week,category==='Expense'?v.serviceDate:'');
   const updated={...x,id:x.id||crypto.randomUUID(),category,group,name,date,amount,createdAt:knownCreationDate(x.createdAt)||(!e?new Date().toISOString():'')};
   if(['Expense','My Space'].includes(category)){updated.subject=v.subject||'';updated.time='';}
-  if(category==='Expense'){updated.mainBill=!!v.mainBill;updated.paid=!!(ref&&categoryOf(ref)==='Expense'&&isPaid(ref));updated.status=updated.paid?'Cleared':ref&&isUncleared(ref)?'Uncleared':'Pending';if(!updated.paid)delete updated.clearedOn;updated.notes=v.notes||'';updated.savingsAccount=savingAccount;if(savingAccount&&savingAmount!==null)updated.savingsAmount=savingAmount;else delete updated.savingsAmount;}
+  if(category==='Expense'){updated.mainBill=!!v.mainBill;updated.paid=!!(ref&&categoryOf(ref)==='Expense'&&isPaid(ref));updated.status=updated.paid?'Cleared':ref&&isUncleared(ref)?'Uncleared':'Pending';if(!updated.paid)delete updated.clearedOn;updated.notes=v.notes||'';updated.savingsAccount=savingAccount;if(savingAccount!==x.savingsAccount||!updated.savingsId){updated.savingsId=(list('savings').find(a=>nameOf(a)===savingAccount)?.accountId)||undefined;}if(savingAccount&&savingAmount!==null)updated.savingsAmount=savingAmount;else delete updated.savingsAmount;}
   else if(category==='My Space'){
    updated.status=e&&key==='projects'&&['Completed','Cancelled'].includes(x.status)?x.status:v.spaceStatus||'In Progress';updated.createdAt=x.createdAt||(!e?today():'');
    updated.tasks=normalizedTasks(x);updated.notes=v.notes||'';
