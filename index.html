@@ -403,7 +403,12 @@ function renameLinkedNames(data,kind,context,next){
   for(const r of t.rules||[])update(categoryDest(r.template?.category),r.template);
   budget(t.detached?.budget);for(const d of t.detachedTasks||[])budget(d.budget);
  }
- const seen=new Set();data.settings.noteArchive=(data.settings.noteArchive||[]).map(n=>({...n,key:movedKey(n.key)})).filter(n=>{const id=JSON.stringify([n.key,n.id]);if(seen.has(id))return false;seen.add(id);return true;});
+ const registry=data.settings.billIdentities??=[],original=new Map(registry.map(b=>[b.key,b.id])),retained=new Map();
+ for(const b of registry){const nextKey=movedKey(b.key);if(nextKey===b.key)retained.set(nextKey,b.id);}
+ for(const b of registry){const nextKey=movedKey(b.key);if(!retained.has(nextKey))retained.set(nextKey,b.id);}
+ data.settings.billIdentities=[...retained].map(([key,id])=>({key,id}));
+ const seen=new Set();data.settings.noteArchive=(data.settings.noteArchive||[]).map(n=>{const key=movedKey(n.key),id=n.id;let noteId=id,token=JSON.stringify([key,id]);if(seen.has(token)&&key!==n.key){noteId=crypto.randomUUID();for(const e of identityRows(data))if(e.item.billId===original.get(n.key)&&e.item.noteId===id)e.item.noteId=noteId;token=JSON.stringify([key,noteId]);}seen.add(token);return {...n,key,id:noteId,billId:retained.get(key)||n.billId};});
+ ensureBillIdentities(data);
  const order=data.settings.sortOrder?.budget;if(order)data.settings.sortOrder.budget=[...new Set(order.map(k=>savings&&k==='savings:legacy:'+old?'savings:legacy:'+next:movedKey(k)))];
  if(savings){
   data.settings.savingsCardNames??={};
@@ -429,7 +434,43 @@ async function renamePickerValue(w){
   if(editKey)openEntry(editKey,editIndex,true,'',weekly);else{openEntry(null,null,false,currentDate,false,context.category==='My Space');const fresh=dialog.querySelector('#walletEntry');if(context.category!=='My Space'){choosePicker(fresh.querySelector('[data-picker-name="category"]'),context.category);entryChoiceChanged(fresh,'category');}choosePicker(fresh.querySelector('[data-picker-name="group"]'),kind==='group'?next:context.group);entryChoiceChanged(fresh,'group');choosePicker(fresh.querySelector('[data-picker-name="name"]'),kind==='name'?next:context.name);syncEntryForm(fresh);}
  }catch(err){showError(err);}
 }
+// Bill ID is shared by every payment with the same Group / Type / Name.
+// Existing seriesId is the independent Set ID; existing id is the Payment ID.
+function identityRows(data){
+ const rows=[],seen=new Set(),add=(key,item)=>{if(!item||typeof item!=='object'||seen.has(item))return;seen.add(item);rows.push({key,item});};
+ for(const key of ['items','projects','records','savings','iou'])for(const item of data[key]||[])add(key,item);
+ for(const r of data.settings?.recurringRules||[])add(categoryDest(r.template?.category),r.template);
+ for(const r of data.settings?.revisedOccurrences||[])if(r.item)add(categoryDest(r.item.category),r.item);
+ for(const t of data.trash||[]){if(t.key!=='task'){add(t.key,t.item);for(const item of t.items||[])add(t.key,item);}for(const l of t.linked||[])add(l.key,l.item);for(const r of t.rules||[])add(categoryDest(r.template?.category),r.template);}
+ return rows;
+}
+function billIdentityFor(data,key){
+ data.settings??={};const registry=data.settings.billIdentities??=[];
+ let entry=registry.find(b=>b.key===key);
+ if(!entry){entry={key,id:crypto.randomUUID()};registry.push(entry);}
+ return entry.id;
+}
+function ensureBillIdentities(data){
+ data.settings??={};
+ const registry=data.settings.billIdentities??=[],rows=identityRows(data);
+ const names=new Map(registry.map(b=>[b.key,b.id]));
+ const ensure=key=>{if(!names.has(key)){const id=crypto.randomUUID();names.set(key,id);registry.push({key,id});}return names.get(key);};
+ for(const e of rows){if(!nameOf(e.item)||isSpace(e))continue;e.item.billId=ensure(seriesKey(e));}
+ for(const n of data.settings.noteArchive||[]){if(n.key){try{const parts=JSON.parse(n.key);if(Array.isArray(parts)&&parts[0]!=='My Space')n.billId=ensure(n.key);}catch{}}}
+ // Account IDs are independent of account display names.
+ const accounts=new Map();
+ for(const e of rows){if(e.key==='savings'&&nameOf(e.item)&&e.item.accountId)accounts.set(nameOf(e.item),e.item.accountId);}
+ for(const e of rows){if(e.key==='savings'&&nameOf(e.item)){const name=nameOf(e.item);if(!accounts.has(name))accounts.set(name,crypto.randomUUID());e.item.accountId=accounts.get(name);} }
+ for(const e of rows){const item=e.item;if(item.savingsAccount&&accounts.has(item.savingsAccount))item.savingsId=accounts.get(item.savingsAccount);else if(!item.savingsAccount)delete item.savingsId;}
+ return data;
+}
 function noteIdentity(e){return seriesKey(e);}
+function sharedBillKey(e){return e.item.billId||seriesKey(e);}
+function appendBillNote(data,key,item,text,meta={}){
+ if(!String(text||'').trim())return null;
+ const identity=noteIdentity({key,item}),note={key:identity,billId:billIdentityFor(data,identity),id:crypto.randomUUID(),text:String(text).trim(),createdAt:new Date().toISOString(),...meta};
+ (data.settings.noteArchive??=[]).push(note);return note;
+}
 function noteText(x){return String(x?.notes??x?.note??'').trim();}
 function knownCreationDate(value){
  if(typeof value!=='string'||!value||!/^\d{4}-\d{2}-\d{2}/.test(value)||!validDate(value.slice(0,10)))return '';
@@ -443,7 +484,7 @@ function collectNotes(data){
   const identity=noteIdentity({key,item}),text=noteText(item),createdAt=knownCreationDate(item.noteCreatedAt)||knownCreationDate(item.createdAt),id=item.noteId||'legacy:'+text;
   const token=JSON.stringify([identity,id]),existing=seen.get(token);
   if(existing){if(!existing.createdAt&&createdAt)existing.createdAt=createdAt;return;}
-  const record={key:identity,id,text,createdAt,paymentDate:item.notePaymentDate||''};archive.push(record);seen.set(token,record);
+  const record={key:identity,id,text,createdAt,billId:item.billId};archive.push(record);seen.set(token,record);
  };
  for(const r of data.settings.revisedOccurrences||[]){if(r.item)add(categoryDest(r.item.category||'Expense'),r.item);}
  for(const t of data.trash||[]){if(t.key==='task')continue;for(const item of t.items||[t.item])add(t.key,item);for(const l of t.linked||[])add(l.key,l.item);}
@@ -452,34 +493,34 @@ function collectNotes(data){
 }
 function notesFor(e,data=walletData){
  const key=typeof e==='string'?e:noteIdentity(e);
- return (data?.settings?.noteArchive||[]).map((n,i)=>({...n,order:i})).filter(n=>n.key===key&&String(n.text||'').trim()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.order-a.order);
+ const billId=typeof e==='string'?data?.settings?.billIdentities?.find(b=>b.key===key)?.id:e.item.billId;
+ return (data?.settings?.noteArchive||[]).map((n,i)=>({...n,order:i})).filter(n=>!n.deleted&&(billId?n.billId===billId||!n.billId&&n.key===key:n.key===key)&&String(n.text||'').trim()).sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.order-a.order);
 }
-function latestNote(e){return notesFor(e)[0]?.text||noteText(e.item);}
+function latestNote(e){return notesFor(e)[0]?.text||'';}
 function ownItemNote(e,data=walletData){
  if(!e?.item)return null;
- const x=e.item,key=noteIdentity(e),date=dateOf(x),id=x.noteId||'legacy:'+noteText(x);
- if(x.notePaymentDate&&x.notePaymentDate!==date)return null;
+ const x=e.item,key=noteIdentity(e),id=x.noteId||'legacy:'+noteText(x);
  const prior=(data?.settings?.noteArchive||[]).find(n=>n.key===key&&n.id===id);
- if(prior?.paymentDate&&prior.paymentDate!==date)return null;
- if(prior)return prior;
- if(!noteText(x))return null;
- return {key,id,text:noteText(x),createdAt:knownCreationDate(x.noteCreatedAt)||knownCreationDate(x.createdAt),paymentDate:date};
+ return prior&&!prior.deleted?prior:null;
 }
 function writeItemNote(data,key,item,value,previous){
- data.settings??={};const archive=data.settings.noteArchive??=[];
- const text=String(value||'').trim(),identity=noteIdentity({key,item}),now=new Date().toISOString(),date=dateOf(item);
- const prior=previous?ownItemNote(previous,data):null;
+ data.settings??={};const text=String(value||'').trim(),identity=noteIdentity({key,item}),now=new Date().toISOString(),prior=previous?ownItemNote(previous,data):null;
  item.createdAt=knownCreationDate(item.createdAt)||(!previous?now:'');
- item.notes=text;delete item.note;
- if(!text&&!prior){delete item.noteId;delete item.noteCreatedAt;delete item.notePaymentDate;return;}
- // A legacy note copied to multiple recurring rows has no reliably identifiable owner.
- // Do not overwrite the shared historical entry when editing one of those payments.
- const shared=prior&&!prior.paymentDate&&previous&&['items','projects','records','savings','iou'].some(k=>(data[k]||[]).some(x=>x.id!==previous.item.id&&noteIdentity({key:k,item:x})===prior.key&&(x.noteId||'legacy:'+noteText(x))===prior.id));
- const reusable=prior&&!shared;
- const id=reusable?prior.id:crypto.randomUUID(),createdAt=prior?prior.createdAt:(knownCreationDate(item.createdAt)||now);
- item.noteId=id;item.noteCreatedAt=createdAt;item.notePaymentDate=date;
- if(reusable){const old=archive.find(n=>n.key===prior.key&&n.id===prior.id);if(old){Object.assign(old,{key:identity,id,text,createdAt,paymentDate:date});return;}}
- archive.push({key:identity,id,text,createdAt,paymentDate:date});
+ if(!isSpace({key,item}))item.billId=billIdentityFor(data,identity);
+ if(prior&&prior.key===identity&&text===prior.text){item.noteId=prior.id;item.notes=prior.text;item.noteCreatedAt=prior.createdAt;delete item.notePaymentDate;return;}
+ if(!text){delete item.noteId;delete item.noteCreatedAt;delete item.notePaymentDate;delete item.notes;delete item.note;return;}
+ // Editing an existing Note keeps its Note ID; new notes never overwrite an older one.
+ if(prior&&prior.key===identity){prior.text=text;item.noteId=prior.id;item.noteCreatedAt=prior.createdAt;}
+ else{const note=appendBillNote(data,key,item,text);item.noteId=note.id;item.noteCreatedAt=note.createdAt;}
+ item.notes=text;delete item.note;delete item.notePaymentDate;
+}
+function updateNoteRecord(data,identity,id,text,remove=false){
+ const note=(data.settings?.noteArchive||[]).find(n=>n.key===identity&&n.id===id&&!n.deleted);
+ if(!note)throw Error('This note no longer exists.');
+ if(remove)note.deleted=true;else{if(!String(text||'').trim())throw Error('Enter a note.');note.text=String(text).trim();}
+ for(const e of identityRows(data)){const x=e.item;if(noteIdentity(e)!==identity||(x.noteId||'legacy:'+noteText(x))!==id)continue;
+  if(remove){delete x.notes;delete x.note;delete x.noteId;delete x.noteCreatedAt;delete x.notePaymentDate;}else{x.noteId=id;x.notes=note.text;delete x.note;}
+ }
 }
 function notePreview(e){return '';}
 function noteSummary(e){
@@ -526,7 +567,7 @@ function monthlyEntries(entries,ym){
  const same=sortItems(entries.filter(e=>plannedBill(e)&&monthKey(dateOf(e.item))===ym));
  const result=[];
  for(const e of same){
-  const group=result.find(x=>seriesKey(x.e)===seriesKey(e));
+  const group=result.find(x=>sharedBillKey(x.e)===sharedBillKey(e));
   const extra=plannedBill(e)&&!plannedMain(e);
   const a=amountOf(e.item),n=a==null||a===''?null:Number(a);
   if(group){if(n!==null)group.amount=(group.amount??0)+n;group.extra||=extra;group.members.push(e);if(plannedMain(e)&&!plannedMain(group.e))group.e=e;}
@@ -554,7 +595,7 @@ function applyPaymentStatus(data,members,paid,day){
  for(const e of members){const item=data[e.key]?.[e.index];if(!item||(e.item.id?item.id!==e.item.id:JSON.stringify(item)!==JSON.stringify(e.item))||!canPay({key:e.key,index:e.index,item}))throw Error('Payment changed. Refresh and try again.');
   const wasPaid=isPaid({item}),wasIou=!!(item.carryOf||item.originMonth||item.status==='Uncleared'||item.wasUncleared);if(wasIou)item.wasUncleared=true;
   item.paid=paid;item.status=paid?'Cleared':wasIou?'Uncleared':'Pending';if(paid)item.clearedOn=day;else delete item.clearedOn;
-  if(wasPaid&&!paid){data.settings??={};const archive=data.settings.noteArchive??=[];archive.push({key:noteIdentity({key:e.key,item}),id:crypto.randomUUID(),text:'Payment status was changed from Cleared to Unpaid.',createdAt:new Date().toISOString()});}
+  if(wasPaid&&!paid)appendBillNote(data,e.key,item,'Payment status was changed from Cleared to Unpaid.');
  }
 }
 async function togglePayment(refs){
@@ -632,7 +673,7 @@ function weeklyExpansionStart(data,r,rules){
 function expandRecurring(data,until){
  data.settings??={};data.items??=[];data.savings??=[];
  const rules=data.settings.recurringRules||[],suppressed=new Set(data.settings.suppressedOccurrences||[]),existing=[...data.items,...data.savings];
- const ids=new Set(existing.flatMap(x=>[x.id,...(x.ruleId&&x.scheduledDate?['occ:'+x.ruleId+':'+x.scheduledDate]:[])])),protectedDates=new Set(existing.filter(x=>x.historySetId||x.seriesId&&(rawPaid(x)||rawExcluded(x))).map(x=>(x.historySetId||x.seriesId)+':'+(x.historyScheduledDate||x.scheduledDate||dateOf(x))));
+ const ids=new Set(existing.flatMap(x=>[x.id,...(x.ruleId&&x.scheduledDate?['occ:'+x.ruleId+':'+x.scheduledDate]:[])])),protectedDates=new Set([...(data.settings.consumedOccurrences||[]),...existing.filter(x=>x.historySetId||x.seriesId&&(rawPaid(x)||rawExcluded(x))).map(x=>(x.historySetId||x.seriesId)+':'+(x.historyScheduledDate||x.scheduledDate||dateOf(x)))]);
  for(const r of rules){
   if(!validDate(r.date)||!['Weekly','Monthly','Yearly'].includes(r.frequency))continue;
   const interval=Math.max(1,Math.min(1200,Math.trunc(Number(r.interval)||1))),limit=[until,r.frequency==='Weekly'?datePlus(r.date,6):r.date].sort().at(-1);
@@ -788,7 +829,7 @@ async function commitWallet(change){
   await navigator.locks.request('wallet-room-data:'+folderId,async()=>{
    const data=await readData(access,current,file);
    if(JSON.stringify(data)!==rawSignature)throw Error('Records changed elsewhere. Please sign in again.');
-   const draft=JSON.parse(JSON.stringify(walletData));draft.settings??={};draft.settings.budgetMonth??=currentMonth();collectNotes(draft);change(draft);expandRecurring(draft,horizon());collectNotes(draft);await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});walletData=draft;rawSignature=JSON.stringify(draft);
+   const draft=JSON.parse(JSON.stringify(walletData));draft.settings??={};draft.settings.budgetMonth??=currentMonth();ensureBillIdentities(draft);collectNotes(draft);change(draft);ensureBillIdentities(draft);expandRecurring(draft,horizon());ensureBillIdentities(draft);collectNotes(draft);await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});walletData=draft;rawSignature=JSON.stringify(draft);
   });
  }finally{saving=false;logout.disabled=reconnecting;saveProgress(false);refreshReconnect();refreshDetailWindows();}
 }
@@ -954,7 +995,7 @@ function clearBillEntries(ym,entries=all()){
 function clearBillGroups(bills){
  const groups=new Map();
  for(const e of bills){
-  const key=isWeeklyBill(e)?'weekly:'+seriesKey(e):e.key+':'+e.index;
+  const key=isWeeklyBill(e)?'weekly:'+(e.item.seriesId||seriesKey(e)):e.key+':'+e.index;
   if(!groups.has(key))groups.set(key,{e,members:[],amount:0,paidAmount:0,unpaidAmount:0});
   const g=groups.get(key),amount=Number(amountOf(e.item)||0);
   g.members.push(e);g.amount+=amount;if(isPaid(e))g.paidAmount+=amount;else g.unpaidAmount+=amount;
@@ -980,7 +1021,7 @@ function refreshClearBill(){
 }
 function detachBill(data,x,uncleared,newDate='',keepStatus=false){
  data.settings??={};const suppressed=data.settings.suppressedOccurrences??=[];
- if(x.seriesId){x.historySetId=x.seriesId;x.historyScheduledDate=x.scheduledDate||dateOf(x);}
+ if(x.seriesId){x.historySetId=x.seriesId;x.historyScheduledDate=x.scheduledDate||dateOf(x);const key=x.seriesId+':'+x.historyScheduledDate,consumed=data.settings.consumedOccurrences??=[];if(!consumed.includes(key))consumed.push(key);}
  if(x.ruleId&&x.id&&!suppressed.includes(x.id))suppressed.push(x.id);
  if(uncleared){x.originMonth=x.originMonth||monthKey(dateOf(x));x.carryOf=x.carryOf||x.id||crypto.randomUUID();x.wasUncleared=true;if(newDate)x.date=newDate;x.paid=false;x.status='Uncleared';delete x.clearedOn;}
  else if(!keepStatus){x.paid=true;x.status='Cleared';x.clearedOn=x.clearedOn||today();}
@@ -2013,7 +2054,7 @@ function initialize(){
  setProgress(55);
  const loaded=await ensureData(response.access_token,current,found);
  checkSession(current);
- dataId=loaded.file; walletData=loaded.data;rawSignature=JSON.stringify(loaded.data);collectNotes(walletData);expandRecurring(walletData,horizon()); savedNote=String(loaded.data.testNote??''); note.value=savedNote; ready=true;
+ dataId=loaded.file; walletData=loaded.data;rawSignature=JSON.stringify(loaded.data);ensureBillIdentities(walletData);collectNotes(walletData);expandRecurring(walletData,horizon());ensureBillIdentities(walletData); savedNote=String(loaded.data.testNote??''); note.value=savedNote; ready=true;
  if(document.fonts)await document.fonts.ready;
  checkSession(current);
  calendarDate=new Date(currentMonth()+'-01T12:00:00');
