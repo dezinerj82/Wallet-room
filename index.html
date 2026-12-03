@@ -66,7 +66,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--system-text) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:var(--popup-tracks); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
-.wallet-dialog .entry-row.schedule-summary { grid-template-columns:var(--popup-tracks); }
+.wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:calc(var(--gap) / 2); }
@@ -236,10 +236,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:calc(52 / 3 * var(--unit)); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
-.wallet-form .item-summary-fields { grid-template-columns:var(--popup-tracks); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
+.wallet-form .item-summary-fields { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:calc(var(--gap)/2); row-gap:calc(var(--gap)/2); }
 .wallet-form .item-summary-fields > div { text-align:right; min-width:0; max-width:100%; overflow:hidden; }
-.wallet-form .item-summary-fields > div:nth-child(3n+2),.wallet-form .item-summary-fields > div:nth-child(3n+2) .cell-text { text-align:right; width:100%; }
-.wallet-form .item-summary-fields > div:nth-child(3n+1),.wallet-form .item-summary-fields > div:nth-child(3n+1) .cell-text,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child .cell-text { text-align:left; }
+.wallet-form .item-summary-fields > div:nth-child(even),.wallet-form .item-summary-fields > div:nth-child(even) .cell-text { text-align:right; width:100%; }
+.wallet-form .item-summary-fields > div:nth-child(odd),.wallet-form .item-summary-fields > div:nth-child(odd) .cell-text,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child .cell-text { text-align:left; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
 .wallet-form .item-summary-fields .item-deduction { color:#94adb5; font-size:calc(52 / 3 * var(--unit)); }
 .wallet-form:has(.item-summary-fields,.note-history-content) > .wallet-row:first-child { margin-bottom:var(--gap); justify-content:flex-end; flex-shrink:0; }
@@ -723,15 +723,13 @@ function renewalEnd(rule){
   const occurs=d=>Math.floor(dayDiff(d)/7)%interval===0&&Object.hasOwn(rule.weekdays||{},new Date(d+'T12:00:00').getDay());
   for(let d=datePlus(old,1),i=0;i<=interval*7+7;i++,d=datePlus(d,1)){if(occurs(d)){next=d;break;}}
   if(!next)return '';
-  const limit=monthDate(shiftMonth(monthKey(next),12),next.slice(8,10));
-  for(let d=next;d<limit;d=datePlus(d,1))if(occurs(d))last=d;
+  return monthDate(shiftMonth(monthKey(next),12),next.slice(8,10));
  }else if(['Monthly','Yearly'].includes(rule.frequency)){
   const step=interval*(rule.frequency==='Yearly'?12:1),anchor=monthKey(rule.date);
   const distance=(Number(old.slice(0,4))-Number(rule.date.slice(0,4)))*12+Number(old.slice(5,7))-Number(rule.date.slice(5,7));
   let n=Math.max(0,Math.floor(distance/step)),d=monthDate(shiftMonth(anchor,n*step),rule.date.slice(8,10));
   while(d<=old){n++;d=monthDate(shiftMonth(anchor,n*step),rule.date.slice(8,10));}
-  next=d;const limit=monthDate(shiftMonth(monthKey(next),12),next.slice(8,10));
-  while(d<limit){last=d;n++;d=monthDate(shiftMonth(anchor,n*step),rule.date.slice(8,10));}
+  next=d;return monthDate(shiftMonth(monthKey(next),12),next.slice(8,10));
  }
  return last;
 }
@@ -739,7 +737,7 @@ function renewalCandidates(data,now=today()){
  const rules=data.settings?.recurringRules||[],latest=new Map();
  for(const r of rules){const p=latest.get(r.seriesId);if(!p||r.date>=p.date)latest.set(r.seriesId,r);}
  const dismissed=new Set(data.settings?.dismissedRenewals||[]);
- return [...latest.values()].filter(r=>r.template?.category==='Expense'&&!r.template.contracts?.length&&validDate(r.date)&&validDate(r.endDate)&&r.endDate>=r.date&&now<=r.endDate&&now>=monthDate(shiftMonth(monthKey(r.endDate),-1),r.endDate.slice(8,10))&&!dismissed.has(r.id+':'+r.endDate)&&renewalEnd(r)).sort((a,b)=>a.endDate.localeCompare(b.endDate));
+ return [...latest.values()].filter(r=>r.template?.category==='Expense'&&!r.template.contracts?.length&&validDate(r.date)&&validDate(r.endDate)&&r.endDate>=r.date&&now>=monthDate(shiftMonth(monthKey(r.endDate),-1),r.endDate.slice(8,10))&&!dismissed.has(r.id+':'+r.endDate)&&renewalEnd(r)).sort((a,b)=>a.endDate.localeCompare(b.endDate));
 }
 function showRenewalAlerts(){
  const rows=renewalCandidates(walletData);
@@ -1240,13 +1238,13 @@ function showItemSummary(key,index,series=false,weeklyMonth=false){openDetail('i
 function renderItemSummary(key,index,series=false,weeklyMonth=false){
  const x=list(key)[index];if(!x)return;const ref={key,index,item:x},info=isSavingsContribution(ref)?contributionSeries(ref):seriesInfo(ref);
  const weekly=weeklyMonth||series&&isWeeklyBill(ref),monthMembers=weekly?info.members.filter(e=>monthKey(dateOf(e.item))===monthKey(dateOf(x))&&scheduledBill(e)):[];
- const date=weekly?weeklyDueDate(ref):series&&!isSavingsContribution(ref)?(info.end||info.start):dateOf(x),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
+ const date=weekly?weeklyDueDate(ref):dateOf(x),amount=weekly?seriesMonthAmount(info,ref):amountOf(x);
  const status=weekly?(monthMembers.every(isPaid)?'Paid':'Unpaid'):series&&!isPaid(ref)?'In progress':statusLabel(ref),paid=status==='Paid';
  const field=(value,html=false)=>'<div><span class="cell-text">'+(html?value||'':esc(value||''))+'</span></div>';
- const fields=field(x.subject)+field(accounting(amount),true)+field(status);
- const deduction=x.savingsAccount==='Rainny day'&&savingsPart(x)>0?['Deducted',accounting(savingsPart(x)),x.savingsAccount].map((v,i)=>'<div class="item-deduction"><span class="cell-text">'+(i===1?v:esc(v))+'</span></div>').join(''):'';
+ const fields=field(x.subject)+field(accounting(amount),true)+(info.recurring?field('Repeat')+field(recurrenceLabel(x,'Monthly')):'')+(x.serviceDate?field('Last service date')+field(tableDate(x.serviceDate)):'');
+ const deduction=x.savingsAccount&&savingsPart(x)>0?field('Deduction')+field(money(savingsPart(x))+' ('+x.savingsAccount+')'):'';
  const actions=(info.recurring?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
- return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="item-summary-heading"><h2>'+esc(nameOf(x))+'</h2>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'</div><div class="recurrence-fields summary-fields item-summary-fields">'+fields+deduction+'</div>'+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
+ return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="item-summary-heading"><h2>'+esc(nameOf(x))+'</h2>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'</div><div class="recurrence-fields summary-fields item-summary-fields" style="'+(paid?'color:#a3abae;text-decoration:line-through':(x.carryOf||stateOf(ref)==='uncleared')?'color:#c94f4f':'')+'">'+fields+deduction+'</div>'+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
 }
 function showSeries(key,index){
  const e={key,index,item:list(key)[index]};if(!e.item)return;const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
@@ -1309,7 +1307,7 @@ function entryChoiceChanged(form,n){
 let contractFieldId=0;
 function contractRow(c={}){
  const id=++contractFieldId;
- return '<div class="recurrence-fields field-full" data-contract-row><div>'+inputField('Label','contractLabel'+id,c.label||'')+'</div>'+inputField('Amount','contractAmount'+id,c.amount??'','number','min="0" step="any"')+picker('Contract start','contractStart'+id,c.start||'')+picker('Contract end','contractEnd'+id,c.end||'')+'<div class="wallet-actions field-full"><button type="button" data-contract-remove aria-label="Remove contract"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></div>';
+ return '<div class="recurrence-fields field-full" data-contract-row><div>'+inputField('Contract name','contractLabel'+id,c.label||'')+'</div>'+inputField('Amount','contractAmount'+id,c.amount??'','number','min="0" step="any"')+picker('Contract start','contractStart'+id,c.start||'')+picker('Contract end','contractEnd'+id,c.end||'')+'<div class="wallet-actions field-full"><button type="button" data-contract-remove aria-label="Remove contract"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div></div>';
 }
 function readContracts(form){
  return [...form.querySelectorAll('[data-contract-row]')].map(row=>({label:row.querySelector('[name^=contractLabel]').value.trim(),start:row.querySelector('[name^=contractStart]').value,end:row.querySelector('[name^=contractEnd]').value,amount:row.querySelector('[name^=contractAmount]').value})).map(c=>({...c,amount:c.amount===''?null:Number(c.amount)}));
@@ -1360,25 +1358,12 @@ function syncEntryForm(form){
 function defaultRecurringEnd(date,frequency,interval=1,week={},serviceDate=''){
  if(!validDate(date)||!['Monthly','Yearly','Weekly'].includes(frequency))return '';
  const n=Number(interval);if(!Number.isInteger(n)||n<1||n>1200)return '';
- const service=validDate(serviceDate),base=service?serviceDate:date;
- const anniversary=monthDate(shiftMonth(monthKey(base),12),base.slice(8,10));
- if(!service)return anniversary;
- const target=[anniversary,date].sort().at(-1);
- if(frequency==='Weekly'){
-  const elapsed=Math.round((new Date(target+'T12:00:00')-new Date(base+'T12:00:00'))/86400000);
-  for(let i=elapsed;i<=elapsed+7*n+7;i++){const d=datePlus(base,i);if(Math.floor(i/7)%n===0&&Object.hasOwn(week,new Date(d+'T12:00:00').getDay()))return d;}
-  return target;
- }
- const step=n*(frequency==='Yearly'?12:1),months=(Number(target.slice(0,4))-Number(base.slice(0,4)))*12+Number(target.slice(5,7))-Number(base.slice(5,7));
- let offset=Math.ceil(months/step)*step;
- let end=monthDate(shiftMonth(monthKey(base),offset),base.slice(8,10));
- if(end<target)end=monthDate(shiftMonth(monthKey(base),offset+step),base.slice(8,10));
- return end;
+ return monthDate(shiftMonth(monthKey(date),12),date.slice(8,10));
 }
 function recurringFormSignature(form){
  const e=form.elements,week={};
  if(e.frequency.value==='Weekly')for(let i=0;i<7;i++)if(e['week'+i]?.checked)week[i]=e['price'+i]?.value||'';
- return JSON.stringify([normalizeDate(e.date.value),e.frequency.value,e.interval.value,Object.keys(week),e.category.value==='Expense'?normalizeDate(e.serviceDate.value):'']);
+ return JSON.stringify([normalizeDate(e.date.value),e.frequency.value,e.interval.value,Object.keys(week)]);
 }
 function syncDefaultEnd(form){
  const e=form.elements;
@@ -1416,15 +1401,15 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  dialog.innerHTML='<form class="wallet-form" id="walletEntry"'+(spaceForm?'':' style="--entry-columns:2"')+' data-recurring="'+info.recurring+'" data-legacy-reminder="'+(x.reminderUnit==='Months')+'">'+dialogHead(spaceForm?(e?'Edit My Space':'Add My Space'):(e?'Edit Item':'Add Item'),e?(key==='savings'?'contribution':key)+':'+index:'',e?'walletEntry':'')+
  '<div class="wallet-row"'+(spaceForm?' hidden':'')+'><div class="wallet-actions"><button type="button" data-form-tab="basic" class="selected" aria-pressed="true">Basic</button><button type="button" data-form-tab="advanced" aria-pressed="false">Advance</button><button type="button" data-form-tab="contract" aria-pressed="false">Contract</button></div><div class="wallet-actions"><button type="button" data-contract-add hidden>+ Add</button><label id="mainField" class="main-check"><input type="checkbox" name="mainBill" role="switch" '+(ref&&baseBill(ref)?'checked':'')+'><span>Main</span></label><div id="deductionField" class="wallet-picker" data-picker-name="savingsAccount"><input type="hidden" name="savingsAccount" value="'+esc(x.savingsAccount||'')+'"><input type="hidden" name="savingsAmount" value="'+esc(x.savingsAmount??'')+'"><button type="button" data-picker-toggle aria-expanded="false" aria-label="Deduction"><span>'+esc(x.savingsAccount||'Deduction')+'</span>'+pickerIcon('savingsAccount')+'</button><div class="wallet-picker-options" hidden>'+['',...accounts].map(a=>'<button type="button" class="wallet-choice" data-choice="'+esc(a)+'" aria-selected="'+(a===(x.savingsAccount||''))+'">'+esc(a||'Salary')+'</button>').join('')+'</div></div></div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="basic">'+
- (spaceForm?'<input type="hidden" name="category" value="My Space">':picker('Category','category',c,['Expense','Income','Savings','IOU']))+
- picker('Group','group',x.group||'',[])+picker('Item','name',nameOf(x),[])+
+ (spaceForm?'<input type="hidden" name="category" value="My Space">':picker('Group','category',c,['Expense','Income','Savings','IOU']))+
+ picker('Type','group',x.group||'',[])+picker('Name','name',nameOf(x),[])+
  '<div id="subjectField">'+inputField('Label','subject',x.subject||'')+'</div>'+
  '<div id="amountField">'+inputField('Amount','amount',amountOf(x)??'','number','step="any"')+'</div>'+picker(c==='My Space'?'Date':'Payment date','date',weeklyEdit&&ref&&isWeeklyBill(ref)?weeklyDueDate(ref):dateOf(x))+
  '<div id="statusSpace">'+selectField('Status','spaceStatus',[['In Progress','In progress'],['Completed','Completed'],['Cancelled','Cancelled']],spaceStatus)+'</div>'+
  '<div id="spaceFields" class="field-full recurrence-fields">'+inputField('Contact','contact',x.contact||'')+inputField('Website','website',x.website||'')+(e?'':'<div class="field-full" id="projectSuggestions"></div>')+'</div>'+
  '<div class="field-full" id="notesField">'+textField('Note','notes',ref?(ownItemNote(ref)?.text||''):'')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="advanced" hidden>'+
- '<div id="recurrenceField">'+selectField('Recurring','frequency',[['None','None'],['Yearly','Years'],['Monthly','Months'],['Weekly','Weeks']],frequency)+'</div><div id="intervalField">'+inputField('Every (months)','interval',x.interval||1,'number','min="1" max="1200" step="1"')+'</div><input type="hidden" name="endDate" value="'+esc(info.end||x.endDate||'')+'">'+
+ '<div id="recurrenceField">'+selectField('Repeat','frequency',[['None','None'],['Yearly','Years'],['Monthly','Months'],['Weekly','Weeks']],frequency)+'</div><div id="intervalField">'+inputField('Every (months)','interval',x.interval||1,'number','min="1" max="1200" step="1"')+'</div><input type="hidden" name="endDate" value="'+esc(info.end||x.endDate||'')+'">'+
  '<div id="weeklyField" class="field-full">'+[1,2,3,4,5,6,0].map(i=>'<label><span><input type="checkbox" name="week'+i+'" '+(Object.hasOwn(x.weekdays||{},i)?'checked':'')+'> '+weekdays[i]+'</span><input type="number" name="price'+i+'" aria-label="'+weekdays[i]+' amount" placeholder="Amount" min="0" step="any" value="'+esc(x.weekdays?.[i]??'')+'"></label>').join('')+'</div>'+
  '<div id="serviceDateField">'+picker('Last service date','serviceDate',x.serviceDate||'')+'</div><div id="reminderField">'+inputField('Reminder (days)','reminderValue',reminderDaysForForm(x),'number','min="0" step="1"')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="contract" hidden><div class="recurrence-fields field-full" id="contractRows">'+(x.contracts||[]).map(contractRow).join('')+'</div><div class="wallet-row field-full"><span>Total</span><strong id="contractTotal"></strong></div></div>'+
