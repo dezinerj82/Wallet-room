@@ -695,7 +695,7 @@ function expandRecurring(data,until){
  for(const r of rules){
   if(!validDate(r.date)||!['Weekly','Monthly','Yearly'].includes(r.frequency))continue;
   const interval=Math.max(1,Math.min(1200,Math.trunc(Number(r.interval)||1))),limit=[until,r.frequency==='Weekly'?datePlus(r.date,6):r.date].sort().at(-1);
-  const end=[limit,r.endDate||limit].sort()[0],start=weeklyExpansionStart(data,r,rules);
+  const end=[limit,r.endDate||limit].sort()[0],start=[weeklyExpansionStart(data,r,rules),r.generationFloor||''].sort().at(-1);
   if(end<start)continue;
   const emit=(d,amount)=>{
    if(d<start||d>end)return;
@@ -1070,6 +1070,55 @@ function clearMonth(){
   });calendarDate=new Date(shiftMonth(ym,1)+'-01T12:00:00');closeRefresh();}catch(err){showError(err);}
  };
 }
+function consumeOccurrence(data,x){
+ data.settings??={};
+ if(x.ruleId&&x.id){const suppressed=data.settings.suppressedOccurrences??=[];if(!suppressed.includes(x.id))suppressed.push(x.id);}
+ if(x.seriesId&&validDate(x.scheduledDate||dateOf(x))){const consumed=data.settings.consumedOccurrences??=[],k=x.seriesId+':'+(x.scheduledDate||dateOf(x));if(!consumed.includes(k))consumed.push(k);}
+}
+function moveBillToTrash(data,key,item,scope='one'){
+ const rows=data[key]||[],at=rows.findIndex(x=>x.id?x.id===item.id:JSON.stringify(x)===JSON.stringify(item));
+ if(at<0)throw Error('The payment no longer exists.');
+ const x=rows[at];data.trash??=[];data.settings??={};
+ const belongs=y=>x.seriesId?y.seriesId===x.seriesId:importedBase({key,item:x})&&importedBase({key,item:y})&&seriesKey({key,item:y})===seriesKey({key,item:x});
+ const from=x.scheduledDate||dateOf(x);
+ if(scope==='future'&&(x.recurring||x.seriesId||importedBase({key,item:x}))){
+  const removed=rows.filter(y=>belongs(y)&&(y.scheduledDate||dateOf(y))>=from&&!rawPaid(y)&&!rawExcluded(y));
+  if(!removed.length)throw Error('No unpaid payments to delete.');
+  const rules=(data.settings.recurringRules||[]).filter(r=>r.seriesId===x.seriesId&&(!r.endDate||r.endDate>=from));
+  const beforeRules=rules.map(r=>({...r,template:{...r.template}}));
+  const removedSet=new Set(removed);
+  const previouslyConsumed=(data.settings.consumedOccurrences||[]).filter(s=>x.seriesId&&s.startsWith(x.seriesId+':')).map(s=>s.slice(x.seriesId.length+1));
+  const previouslySuppressed=(data.settings.suppressedOccurrences||[]).flatMap(id=>rules.filter(r=>id.startsWith('occ:'+r.id+':')).map(r=>id.slice(('occ:'+r.id+':').length)));
+  const skipDates=[...new Set([...previouslyConsumed,...previouslySuppressed,...rows.filter(y=>belongs(y)&&(rawPaid(y)||rawExcluded(y))).map(y=>y.scheduledDate||dateOf(y))])].filter(d=>d>=from);
+  if(x.seriesId)data.settings.recurringRules=(data.settings.recurringRules||[]).flatMap(r=>r.seriesId!==x.seriesId?[r]:r.date>=from?[]:[{...r,endDate:r.endDate&&r.endDate<from?r.endDate:datePlus(from,-1)}]);
+  for(const y of removed)consumeOccurrence(data,y);
+  data[key]=rows.filter(y=>!removedSet.has(y));
+  data.trash.push({id:crypto.randomUUID(),key,item:{...x},items:removed,rules:beforeRules,restoreFrom:from,skipDates,independentSet:true,contributionDeleted:key==='savings',deletedAt:new Date().toISOString()});
+ }else{
+  consumeOccurrence(data,x);
+  let detached=null;
+  if(x.projectId&&x.projectTaskId){const p=(data.projects||[]).find(p=>p.id===x.projectId),t=p?.tasks?.find(t=>t.id===x.projectTaskId);if(t?.budget){detached={projectId:p.id,taskId:t.id,budget:t.budget};t.budget=null;}}
+  data.trash.push({id:crypto.randomUUID(),key,item:x,detached,independentSingle:true,deletedAt:new Date().toISOString()});
+  rows.splice(at,1);
+ }
+}
+function restoreBillFromTrash(data,t){
+ const originals=t.items||[t.item],restore=originals.map(x=>({...x}));
+ if(restore.some(x=>x.id&&(data[t.key]||[]).some(y=>y.id===x.id)))throw Error('This item already exists.');
+ data.settings??={};data[t.key]??=[];
+ if(t.independentSet||t.items&&t.rules?.length&&!t.accountDeleted){
+  const setId=crypto.randomUUID(),from=t.restoreFrom||restore.map(x=>x.scheduledDate||dateOf(x)).filter(Boolean).sort()[0],ruleMap=new Map();
+  for(const r of t.rules||[]){if(r.endDate&&r.endDate<from)continue;const id=crypto.randomUUID();ruleMap.set(r.id,id);(data.settings.recurringRules??=[]).push({...r,id,seriesId:setId,generationFloor:[from,r.generationFloor||''].sort().at(-1),template:{...r.template}});}
+  const skip=data.settings.consumedOccurrences??=[];
+  for(const date of t.skipDates||[])if(validDate(date))skip.push(setId+':'+date);
+  for(const x of restore){x.seriesId=setId;x.recurring=true;const newRuleId=ruleMap.get(x.ruleId);if(newRuleId)x.ruleId=newRuleId;else delete x.ruleId;delete x.historySetId;delete x.historyScheduledDate;}
+ }else for(const x of restore){
+  consumeOccurrence(data,x);for(const k of ['seriesId','ruleId','scheduledDate','startDate','endDate','historySetId','historyScheduledDate','paymentDay','contracts'])delete x[k];
+  x.recurring=false;x.frequency='None';x.interval=1;x.weekdays={};
+ }
+ if(t.detached){const p=(data.projects||[]).find(x=>x.id===t.detached.projectId),task=p?.tasks?.find(a=>a.id===t.detached.taskId);if(task){if(task.budget)throw Error('This task already has a budget link.');task.budget=t.detached.budget;}}
+ data[t.key].push(...restore);
+}
 function trashEntry(key,index){
  const contribution=key==='contribution';if(contribution)key='savings';
  const e=list(key)[index];if(!e)return;
@@ -1078,6 +1127,7 @@ function trashEntry(key,index){
  const ref={key,index,item:e},info=contribution?contributionSeries(ref):seriesInfo(ref);
  const perform=scope=>{if(!confirm('Move selected item(s) to Trash?'))return;commitWallet(data=>{
   data.trash??=[];data.settings??={};data.settings.suppressedOccurrences??=[];
+  if(key==='items'||key==='iou'||contribution){moveBillToTrash(data,key,e,scope);return;}
   if(scope==='future'&&['items','savings'].includes(key)&&info.recurring){
    const members=contribution?info.members:seriesFor(ref),from=dateOf(e),ids=new Set(members.filter(x=>dateOf(x.item)>=from&&!isPaid(x)).map(x=>x.item.id));
    const rules=(data.settings.recurringRules||[]).filter(r=>r.seriesId===e.seriesId);
@@ -1097,8 +1147,10 @@ function trashEntry(key,index){
  else perform('one');
 }
 function restoreTrash(index){
- const t=list('trash')[index];if(!t||!['items','projects','records','savings','iou','task'].includes(t.key))return;
+ const t=list('trash')[index];if(!t||!['items','projects','records','savings','iou','task','note'].includes(t.key))return;
  commitWallet(data=>{
+ if(t.key==='note'){const note=(data.settings.noteArchive||[]).find(n=>n.key===t.note.key&&n.id===t.note.id);if(note)note.deleted=false;else(data.settings.noteArchive??=[]).push({...t.note,deleted:false});data.trash.splice(index,1);return;}
+ if(['items','iou'].includes(t.key)||t.key==='savings'&&(t.contributionDeleted||t.independentSingle||t.independentSet)){restoreBillFromTrash(data,t);data.trash.splice(index,1);return;}
  if(t.key==='task'){const p=data.projects.find(x=>x.id===t.projectId);if(!p)throw Error('Restore the project first.');p.tasks=normalizedTasks(p);if(p.tasks.some(x=>x.id===t.item.id))throw Error('Subtask already exists.');const task={...t.item};delete task.name;delete task.date;p.tasks.push(task);if(p.status!=='Cancelled'){for(const l of t.linked||[]){data[l.key]??=[];if(!data[l.key].some(x=>x.id===l.item.id))data[l.key].push(l.item);}syncProjectBudget(data,p);}data.trash.splice(index,1);return;}data[t.key]??=[];const restore=t.items||[t.item];if(t.key==='savings'&&t.items&&!t.contributionDeleted&&accountRows(data,nameOf(t.item)).length)throw Error('A savings account with this name already exists.');if(restore.some(x=>x.id&&data[t.key].some(y=>y.id===x.id)))throw Error('This item already exists. Restore cancelled.');
  if(t.rules?.length){data.settings??={};const series=new Set(t.rules.map(r=>r.seriesId)),known=new Set(t.rules.map(r=>r.id));if((data.settings.recurringRules||[]).some(r=>series.has(r.seriesId)&&!known.has(r.id)))throw Error('Recurring schedule changed. Review it before restoring.');data.settings.recurringRules=(data.settings.recurringRules||[]).filter(r=>!series.has(r.seriesId)).concat(t.rules);}
  if(t.detached){const p=data.projects.find(x=>x.id===t.detached.projectId);if(p){p.tasks=normalizedTasks(p);const task=p.tasks.find(a=>a.id===t.detached.taskId);if(task){if(task.budget)throw Error('A new budget link already exists. Review the project first.');task.budget=t.detached.budget;}}}
@@ -1161,8 +1213,8 @@ function recordCategoryGroup(category,rows,side){
  return '<div class="record-date-group"><button type="button" class="entry-row" draggable="true" data-sort-id="'+esc(category)+'" data-sort-scope="category" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(categoryLabel(category))+'</strong><span aria-hidden="true">'+(collapsed?'▸':'▾')+'</span></button><div data-category-rows'+(collapsed?' hidden':'')+'>'+rows.join('')+'</div></div>';
 }
 function toggleRecordCategory(button){
- const key=button.dataset.categoryToggle,collapsed=!collapsedRecordCategories.has(key);
- if(collapsed)collapsedRecordCategories.add(key);else collapsedRecordCategories.delete(key);
+ const key=button.dataset.categoryToggle,collapsed=key.startsWith('trash:')?collapsedRecordCategories.has(key):!collapsedRecordCategories.has(key);
+ if(key.startsWith('trash:')){if(collapsed)collapsedRecordCategories.delete(key);else collapsedRecordCategories.add(key);}else if(collapsed)collapsedRecordCategories.add(key);else collapsedRecordCategories.delete(key);
  button.setAttribute('aria-expanded',String(!collapsed));button.lastElementChild.textContent=collapsed?'▸':'▾';button.nextElementSibling.hidden=collapsed;
 }
 function recordRows(items,entries,compact=false,side='master'){
@@ -1193,6 +1245,12 @@ function upcomingRecordRows(entries,from=today()){
  }
  return rows.join('');
 }
+function renderTrashRow(t,index){
+ const name=nameOf(t.item)||'Note',items=t.items||[],range=items.map(x=>tableDate(dateOf(x))).filter(Boolean).sort(),date=range.length>1?range[0]+' – '+range.at(-1):tableDate(dateOf(t.item)),key='trash:'+t.id,collapsed=!collapsedRecordCategories.has(key);
+ const base='<div class="entry-row trash-summary"><span title="'+esc(name)+'">'+esc(name)+'</span><span title="'+esc(date||'')+'">'+esc(date||'')+'</span><button type="button" data-restore-trash="'+index+'">Restore</button></div>';
+ if(!items.length||t.accountDeleted)return base;
+ return '<div class="record-date-group">'+base+'<button type="button" class="entry-row" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(items.length+' payments')+'</strong><span aria-hidden="true">'+(collapsed?'▸':'▾')+'</span></button><div'+(collapsed?' hidden':'')+'>'+ordered(items.map(item=>({item}))).map(e=>'<div class="entry-row trash-summary"><span>'+esc(tableDate(dateOf(e.item)))+'</span>'+accounting(amountOf(e.item))+'<span></span></div>').join('')+'</div></div>';
+}
 function trashNote(item){const note=String(item?.notes||item?.note||item?.text||'').trim().split(/\r?\n/)[0]||'';return note.match(/^.*?[.!?](?=\s|$)/)?.[0]||note;}
 function selectTrash(index){
  trashSelection=trashSelection===index?-1:index;
@@ -1217,7 +1275,7 @@ function setView(view){
  walletContent.innerHTML='<div class="wallet-row">'+title('Records')+'</div><div class="record-grid invisible-columns" style="--record-columns:1"><div class="wallet-scroll">'+recordRows(entries,entries,false,'master')+'</div></div>'+arrows;
  }else if(view==='Trash'){
  const trash=list('trash'),size=Math.ceil(trash.length/3);
- walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>'<div class="entry-row trash-summary"><span title="'+esc(nameOf(t.item))+'">'+esc(nameOf(t.item))+'</span><span>'+esc(tableDate(dateOf(t.item))||'')+'</span><button type="button" data-restore-trash="'+(col*size+i)+'">Restore</button></div>').join('')+'</div>').join('')+'</div>':'<p class="muted">Trash is empty.</p>');
+ walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<p class="muted">Trash is empty.</p>');
  }else if(view==='Calendar'){renderCalendar(entries);}
  refreshClearBill();refreshDetailWindows();
 }
