@@ -33,7 +33,7 @@ body { margin:0; min-height:100dvh; padding:var(--page); display:grid; place-ite
 h1,h2,h3,p { margin:0; }
 h1 { font-size:var(--title); font-weight:600; line-height:1.2; }
 h2 { font-size:var(--subtitle); font-weight:500; }
-button,.wallet-form input[type=file]::file-selector-button { font:inherit; color:inherit; border:0; border-radius:9999px; padding:var(--pill); background:var(--orange); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:var(--gap); }
+button,.wallet-form input[type=file]::file-selector-button { font:inherit; color:inherit; border:0; border-radius:9999px; padding:calc(16 / 3 * var(--unit) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); background:var(--orange); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:var(--gap); }
 button:disabled { cursor:default; opacity:.65; }
 button:not(:disabled):not(.entry-row):not(.calendar-event):is(:hover,:active,:focus-visible),.wallet-form input[type=file]:not(:disabled)::file-selector-button:hover,.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); box-shadow:none; }
 button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
@@ -60,7 +60,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--gap) / var(--button-render-scale)); }
-#mainPage button:not(.entry-row):not(.calendar-event),.wallet-dialog button:not(:where(.entry-row,.calendar-event,.wallet-date-input button,.wallet-arrow)) { padding:calc(16 / 3 * var(--unit) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); } .wallet-dialog button:where(.entry-row,.calendar-event,.wallet-date-input button,.wallet-arrow),.wallet-form input[type=file]::file-selector-button { padding:calc(var(--compact-gap) / var(--button-render-scale,1)) calc(12 * var(--unit) / var(--button-render-scale,1)); }
+ .wallet-dialog button:where(.wallet-date-input button) { padding:calc(var(--compact-gap) / var(--button-render-scale,1)) calc(12 * var(--unit) / var(--button-render-scale,1)); }
 .wallet-form input[type=file]::file-selector-button { margin-inline-end:calc(16 / 3 * var(--unit)); }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--gap); flex-wrap:wrap; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--gap) / var(--button-render-scale)); }
