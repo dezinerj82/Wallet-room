@@ -262,10 +262,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form .deduction-tab .wallet-picker { grid-column:span 2; }
 .wallet-form .scope-popup .wallet-actions { flex-direction:column; align-items:stretch; justify-content:flex-start; }
 .wallet-form .scope-popup .wallet-actions button { width:100%; }
-.wallet-form .save-progress { height:calc(7 * var(--unit)); background:var(--cream); border-radius:9999px; overflow:hidden; }
-.wallet-form .save-progress > span { display:block; height:100%; width:35%; background:#76d6b8; border-radius:inherit; animation:walletSaving 1.2s ease-in-out infinite alternate; }
-@keyframes walletSaving { from { transform:translateX(-100%); } to { transform:translateX(285%); } }
-@media(prefers-reduced-motion:reduce){.wallet-form .save-progress > span{animation:none;width:100%;}}
+button[data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
+button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
+@keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
+@media(prefers-reduced-motion:reduce){button[data-saving-fill]{animation:none;background-size:100% 100%;}}
 .wallet-form .wallet-choice[data-add-option] { background:var(--orange); justify-content:center; border-radius:9999px; }
 @media(max-width:600px){.wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); }.wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; }.wallet-dialog:has(#walletEntry) { width:94vw; }} 
 @media (max-width:768px) {
@@ -897,18 +897,20 @@ async function handleRenewal(id,action){
   closeRefresh();showRenewalAlerts();
  }catch(err){showError(err);}
 }
+let savingButton=null;
 function saveProgress(active){
- if(!dialog.open)return;
- const form=dialog.querySelector('.wallet-form');if(!form)return;
- let p=form.querySelector('[data-save-progress]');
  if(active){
+  const focused=document.activeElement?.closest('button'),form=dialog.open?dialog.querySelector('.wallet-form'):null;
+  savingButton=focused?.getClientRects().length&&!focused.disabled?focused:form?.querySelector('[data-save-entry],button[type=submit]')||null;
+  if(savingButton){savingButton.setAttribute('data-saving-fill','');savingButton.setAttribute('aria-busy','true');}
+  if(!form)return;
   closePickers();const status=form.querySelector('[role=status]:not(.reconnect-notice span)');if(status)status.textContent='';
-  if(!p){p=document.createElement('div');p.dataset.saveProgress='';p.innerHTML='<p class="muted" role="status" aria-live="polite">Saving…</p><div class="save-progress" role="progressbar" aria-label="Saving"><span></span></div>';const footer=form.querySelector('.entry-footer')||form.lastElementChild;if(footer)footer.before(p);else form.append(p);}
   dialog.setAttribute('aria-busy','true');
   for(const control of form.querySelectorAll('button,input,select,textarea'))if(!control.disabled){control.dataset.saveLocked='';control.disabled=true;}
  }else{
-  for(const control of form.querySelectorAll('[data-save-locked]')){control.disabled=false;delete control.dataset.saveLocked;}
-  if(p)p.remove();dialog.removeAttribute('aria-busy');
+  if(savingButton){savingButton.removeAttribute('data-saving-fill');savingButton.removeAttribute('aria-busy');savingButton=null;}
+  for(const control of dialog.querySelectorAll('[data-save-locked]')){control.disabled=false;delete control.dataset.saveLocked;}
+  dialog.removeAttribute('aria-busy');
  }
 }
 async function commitWallet(change){
