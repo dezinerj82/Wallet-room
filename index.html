@@ -177,7 +177,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
 .wallet-dialog { --popup-tracks:minmax(0,60fr) minmax(0,24fr) minmax(0,15fr); position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:max-content; max-width:90vw; height:fit-content; max-height:min(85dvh,calc(1224 * var(--unit))); padding:var(--card); font:inherit; box-shadow:0 calc(8 * var(--unit)) calc(32 * var(--unit)) #194b5920; overflow:auto; }
 .wallet-dialog:not(:has(form:not(#clearMonthForm))) { width:max-content; min-width:min(90vw,calc(1600 / 3 * var(--unit))); max-width:min(90vw,calc(2000 / 3 * var(--unit))); max-height:min(85dvh,calc(2000 / 3 * var(--unit))); }
-.wallet-dialog:has(form:not(#clearMonthForm)) { width:max-content; max-width:90vw; }
+.wallet-dialog:has(form:not(#clearMonthForm,#walletEntry)) { width:max-content; max-width:90vw; }
 .wallet-dialog:has(#walletEntry) { width:calc(960 * var(--unit)); max-width:94vw; }
 .wallet-dialog button.selected { background:var(--button-outline); box-shadow:none; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child { flex-wrap:wrap; cursor:move; touch-action:none; }
