@@ -78,8 +78,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-stat[data-summary="iou"] { --accent:#c88c9d; --marker:#edc5d0; border-right:var(--summary-last-divider,1px solid var(--accent)); }
 .wallet-nav { display:flex; align-items:center; gap:var(--gap); }
 .wallet-nav button { background:var(--orange); white-space:nowrap; --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--gap) / var(--button-render-scale)); }
-.wallet-nav #clearBill { background:#c9b5f5; margin-left:auto; }
-.wallet-nav #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
+#mainPage #clearBill { background:#c9b5f5; margin-left:var(--clear-bill-margin,auto); }
+#mainPage #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
 .wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
 .wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,2fr) minmax(0,1fr)); grid-template-rows:var(--workspace-rows,auto); gap:var(--gap); flex:1; min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
@@ -274,8 +274,8 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
  .wallet-header h1 { font-size:var(--subtitle); }
  .wallet-stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
  .wallet-nav { flex-wrap:wrap; }
- :root { --unit:calc(.75 * clamp(.769230769230769px, min(100vw / 412, 100dvh / 915), 1px)); --text-render-scale:1; --workspace-columns:minmax(0,1fr); --workspace-rows:auto auto; --workspace-overflow:auto; --months-columns:minmax(0,1fr); --workspace-align:start; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-size:10px; --summary-label-align:center; --summary-label-color-share:100%; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-radius:calc(20 / 3 * var(--unit)); --summary-label-max:100%; --summary-label-overflow:hidden; --summary-label-wrap:nowrap; --summary-marker-opacity:0; --summary-amount-size:max(10px,calc(52 / 3 * var(--unit))); --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
- .wallet-side { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto; }
+ :root { --unit:calc(.75 * clamp(.769230769230769px, min(100vw / 412, 100dvh / 915), 1px)); --text-render-scale:1; --workspace-columns:minmax(0,1fr); --workspace-rows:calc(1600 / 3 * var(--unit)) calc(800 / 3 * var(--unit)); --workspace-overflow:auto; --months-columns:repeat(2,minmax(0,1fr)); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-size:10px; --summary-label-align:center; --summary-label-color-share:100%; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-radius:calc(20 / 3 * var(--unit)); --summary-label-max:100%; --summary-label-overflow:hidden; --summary-label-wrap:nowrap; --summary-marker-opacity:0; --summary-amount-size:max(10px,calc(52 / 3 * var(--unit))); --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
+ .wallet-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); }
 }
 @media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
 </style>
@@ -326,6 +326,9 @@ function resetProgress(){progress.hidden=true;fill.style.width='0%';progress.set
 function fail(message){resetProgress();status.classList.add('error');status.textContent=message;login.disabled=false;}
 let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace'), walletSide=document.getElementById('walletSide');
+const mobileLayout=window.matchMedia('(width < 768px)');
+function placeClearBill(){const b=document.getElementById('clearBill');if(mobileLayout.matches){document.getElementById('addItem').after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(b);}}
+mobileLayout.addEventListener('change',placeClearBill);placeClearBill();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthLabel=d=>dayKey(d).slice(0,7);
 const dayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
