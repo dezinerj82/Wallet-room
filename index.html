@@ -483,7 +483,7 @@ function showMergeReview(form,kind,context,next){
   openWindow();dialog.dataset.pinned='true';updateWindowPin(dialog);
   for(const b of dialog.querySelectorAll('[data-merge-payment]'))b.onclick=()=>{
    const e=model.payments[Number(b.dataset.mergePayment)];if(!e)return;
-   if(b.dataset.mergeSet==='true'&&!isPaid(e)){const actions=document.createElement('div');actions.className='wallet-actions';actions.innerHTML='<button type="button" data-scope="one">This payment only</button><button type="button" data-scope="future">This and future payments</button><button type="button" data-scope="cancel">Cancel</button>';b.closest('.entry-row').after(actions);b.disabled=true;for(const x of actions.querySelectorAll('button'))x.onclick=()=>{if(x.dataset.scope!=='cancel')removed.set(e,x.dataset.scope);render();};}
+   if(b.dataset.mergeSet==='true'&&!isPaid(e)){const actions=document.createElement('div');actions.className='wallet-actions';actions.innerHTML='<button type="button" data-scope="one">This payment only</button><button type="button" data-scope="future">This payment onward</button><button type="button" data-scope="cancel">Cancel</button>';b.closest('.entry-row').after(actions);b.disabled=true;for(const x of actions.querySelectorAll('button'))x.onclick=()=>{if(x.dataset.scope!=='cancel')removed.set(e,x.dataset.scope);render();};}
    else{removed.set(e,'one');render();}
   };
   for(const b of dialog.querySelectorAll('[data-merge-rule]'))b.onclick=()=>{removedRules.add(b.dataset.mergeRule);render();};
@@ -1219,7 +1219,7 @@ function trashEntry(key,index){
    data.trash.push({id:crypto.randomUUID(),key,item:data[key][index],linked,detached,deletedAt:new Date().toISOString()});data[key].splice(index,1);
   }
  }).then(closeRefresh).catch(showError);};
- if(info.recurring){openDialog(dialogHead('Remove recurring payment')+'<p>'+esc(nameOf(e))+' '+esc(displayDate(dateOf(e)))+'</p><div class="wallet-actions"><button data-remove-scope="one">This payment only</button><button data-remove-scope="future">This and future payments</button></div>');dialog.querySelectorAll('[data-remove-scope]').forEach(b=>b.onclick=()=>perform(b.dataset.removeScope));}
+ if(info.recurring){openDialog(dialogHead('Remove recurring payment')+'<p>'+esc(nameOf(e))+' '+esc(displayDate(dateOf(e)))+'</p><div class="wallet-actions"><button data-remove-scope="one">This payment only</button><button data-remove-scope="future">This payment onward</button></div>');dialog.querySelectorAll('[data-remove-scope]').forEach(b=>b.onclick=()=>perform(b.dataset.removeScope));}
  else perform('one');
 }
 function restoreTrash(index,confirmed=false){
@@ -1685,7 +1685,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  '<div class="recurrence-fields form-tab" data-form-panel="contract" hidden><div class="recurrence-fields field-full" id="contractRows">'+(x.contracts?.length?x.contracts:[{}]).map(contractRow).join('')+'</div><div class="wallet-row field-full"><span>Total</span><strong id="contractTotal"></strong></div></div>'+
  '<p class="muted" role="status" data-form-error aria-live="polite"></p>'+
  (e?'':'<div class="wallet-actions entry-footer"><button type="button" data-close>Cancel</button><button type="submit" data-save-entry>Save</button></div>')+
- '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This and future payments</button><button type="button" data-scope-cancel>Cancel</button></div></div></form>';
+ '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This payment onward</button><button type="button" data-scope-cancel>Cancel</button></div></div></form>';
  const form=dialog.querySelector('form');
  form.dataset.originalSavingsAccount=form.elements.savingsAccount.value;form.dataset.originalSavingsAmount=form.elements.savingsAmount.value;
  form.noValidate=true;form.dataset.legacyContribution=String(!!ref&&isSavingsContribution(ref));form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
