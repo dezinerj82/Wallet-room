@@ -91,7 +91,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:calc(52 / 3 * var(--unit)); }
 .calendar-heading { font-size:var(--subtitle); font-weight:600; }
-.wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:calc(var(--gap)/2); }
+.wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:0; }
 .wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
 .wallet-scroll::-webkit-scrollbar { display:none; }
@@ -215,7 +215,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-time-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
 .wallet-time-grid input { text-align:center; }
 .wallet-picker-options .wallet-row { gap:var(--gap); align-items:center; }
-.wallet-picker-options .wallet-actions { margin-top:var(--compact-gap); }
+.wallet-picker-options .wallet-actions { margin-top:0; }
 .wallet-form .record-grid { flex:none; }
 .calendar-event.extra > span::before { background:var(--extra-bill); }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(var(--entry-columns,3),minmax(0,1fr)); gap:var(--gap); align-content:start; }
