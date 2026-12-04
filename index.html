@@ -210,8 +210,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-date-input svg { width:var(--normal); height:var(--normal); fill:#8ebacb; stroke:#8ebacb; stroke-width:4; stroke-linejoin:round; stroke-linecap:round; }
 .wallet-date-input svg.wallet-field-icon { fill:none; stroke-width:2.5; }
 .wallet-dialog .wallet-picker-options .wallet-choice { min-height:2em; }
-.wallet-form .reconnect-notice { display:flex; flex-wrap:wrap; align-items:center; gap:var(--gap); }
-.wallet-form .reconnect-notice span { font-size:var(--system-text); opacity:.5; }
+.wallet-form .reconnect-notice { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--gap); background:var(--cream); border-radius:var(--field-padding); padding:var(--field-padding); }
+.wallet-form .reconnect-notice span { font-size:calc(52 / 3 * var(--unit)); opacity:1; flex:1; min-width:0; overflow-wrap:anywhere; }
 .wallet-time-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
 .wallet-time-grid input { text-align:center; }
 .wallet-picker-options .wallet-row { gap:var(--gap); align-items:center; }
@@ -2138,8 +2138,8 @@ function refreshReconnect(){
   const form=dialog.querySelector('.wallet-form')||dialog,head=form.firstElementChild;
   if(head?.classList.contains('wallet-row'))head.after(banner);else form.prepend(banner);
  }
- banner.querySelector('span').textContent=reconnectNotice||'Google session expired. Your form is still here.';
- const b=banner.querySelector('button');b.textContent=reconnecting?'Connecting…':'Reconnect to Google';b.disabled=reconnecting||saving;
+ banner.querySelector('span').textContent=reconnectNotice||'Google disconnected. Your changes are safe here.';
+ const b=banner.querySelector('button');b.textContent=reconnecting?'Connecting…':'Reconnect';b.disabled=reconnecting||saving;
 }
 function markExpired(){
  if(!ready)return;tokenExpiresAt=0;clearTimeout(expiryTimer);refreshReconnect();
