@@ -19,7 +19,7 @@
  --pill:calc(13.3333 * var(--unit));
  --compact-gap:calc(6.6667 * var(--unit));
  --row-padding:calc(9.3333 * var(--unit));
- --button-padding:calc(12 * var(--unit));
+ --button-padding:calc(16 * var(--unit));
  --small-radius:calc(9.3333 * var(--unit));
  --field-padding:calc(16 * var(--unit));
  --system-text:calc(13.3333 * var(--unit));
@@ -59,11 +59,11 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .marker::after { inset:3px -.2em 2px; transform:rotate(1deg); opacity:.46; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
-.wallet-header button { color:var(--teal); --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(52 / 3 * var(--unit) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
-#mainPage button:not(.entry-row):not(.calendar-event),.wallet-dialog button,.wallet-form input[type=file]::file-selector-button { padding:calc(var(--compact-gap) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); }
+.wallet-header button { color:var(--teal); --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
+#mainPage button:not(.entry-row):not(.calendar-event),.wallet-dialog button:not(:where(.entry-row,.calendar-event,.wallet-date-input button,.wallet-arrow)) { padding:calc(16 / 3 * var(--unit) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); } .wallet-dialog button:where(.entry-row,.calendar-event,.wallet-date-input button,.wallet-arrow),.wallet-form input[type=file]::file-selector-button { padding:calc(var(--compact-gap) / var(--button-render-scale,1)) calc(12 * var(--unit) / var(--button-render-scale,1)); }
 .wallet-form input[type=file]::file-selector-button { margin-inline-end:calc(16 / 3 * var(--unit)); }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--pill); flex-wrap:wrap; }
-.wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--system-text) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
+.wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:var(--popup-tracks); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
 .wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -77,7 +77,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-stat[data-summary="income"] { --accent:#9bb887; --marker:#d0e1b9; }
 .wallet-stat[data-summary="iou"] { --accent:#c88c9d; --marker:#edc5d0; }
 .wallet-nav { display:flex; align-items:center; gap:var(--pill); }
-.wallet-nav button { background:var(--orange); white-space:nowrap; --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(52 / 3 * var(--unit) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
+.wallet-nav button { background:var(--orange); white-space:nowrap; --button-render-scale:var(--text-render-scale); zoom:var(--button-render-scale); font-size:calc(var(--normal) / var(--button-render-scale)); gap:calc(var(--pill) / var(--button-render-scale)); }
 .wallet-nav #clearBill { background:#c9b5f5; margin-left:auto; }
 .wallet-nav #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
@@ -96,7 +96,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
 .wallet-scroll::-webkit-scrollbar { display:none; }
 .scroll-buttons { display:flex; justify-content:center; gap:var(--pill); flex:none; }
-#mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow { background:transparent; padding:var(--compact-gap); flex:none; }
+#mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow { background:transparent; padding:var(--compact-gap); flex:none; } #mainPage .scroll-buttons button,#mainPage button.wallet-arrow { font-size:calc(52 / 3 * var(--unit)); }
 .scroll-buttons svg,.wallet-arrow svg,.wallet-picker-button svg,#deductionField [data-picker-toggle] svg { width:1.4em; height:1em; fill:#8ebacb; stroke:#8ebacb; stroke-width:4; stroke-linejoin:round; flex:none; }
 .entry-row { display:flex; align-items:center; justify-content:space-between; gap:calc(var(--gap)/2); padding:var(--row-padding); min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
 .entry-row > span:first-child { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.3em; text-decoration-thickness:2px; }
@@ -121,7 +121,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .entry-row.trash-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(var(--gap)/2); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
 .trash-summary > span { width:fit-content; max-width:100%; min-width:0; text-align:left; justify-self:start; }
 .trash-summary > span:first-child { width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.trash-summary > span:nth-child(2),.trash-summary > button { font-size:.82em; white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.trash-summary > span:nth-child(2) { font-size:.82em; } .trash-summary > span:nth-child(2),.trash-summary > button { white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .record-grid { display:grid; grid-template-columns:repeat(var(--record-columns,2),minmax(0,1fr)); gap:var(--gap); flex:1; min-height:0; }
 .record-grid.invisible-columns > .wallet-panel { background:none; border:0; padding:var(--card); }
 .record-grid.invisible-columns > .wallet-panel > h3 { font-size:calc(24 * var(--unit)); }
@@ -129,7 +129,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .record-grid.invisible-columns > .inactive .record-summary,.entry-row[data-inactive-record="true"] { background:transparent; color:var(--teal); }
 .wallet-row[data-payment-row] { gap:calc(var(--gap)/2); }
 .wallet-row[data-payment-row] > .entry-row { flex:1; margin-bottom:0; }
-.wallet-row[data-payment-row] > button[data-pay] { flex:none; font-size:.85em; white-space:nowrap; }
+.wallet-row[data-payment-row] > button[data-pay] { flex:none; font-size:var(--normal); white-space:nowrap; }
 .wallet-months .wallet-scroll,.wallet-side .wallet-scroll { display:grid; align-content:start; grid-auto-rows:max-content; gap:0; min-width:0; overflow-x:hidden; }
 .wallet-months .wallet-scroll { grid-template-columns:minmax(0,6fr) minmax(0,3fr) minmax(0,1fr); }
 .wallet-months .wallet-row[data-payment-row] { display:grid; grid-column:1/-1; grid-template-columns:subgrid; gap:0; }
@@ -197,7 +197,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form select { appearance:none; padding-right:var(--radius); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 4 L15 18 L27 4 Z' fill='%238ebacb' stroke='%238ebacb' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right var(--field-padding) center; background-size:1.4em 1em; }
 .wallet-picker-button svg.wallet-field-icon { width:calc(24 * var(--unit)); height:calc(24 * var(--unit)); fill:none; stroke-width:2.5; stroke-linecap:round; }
 .wallet-picker-options { position:fixed; inset:auto; margin:0; z-index:110; background:white; color:var(--teal); font:inherit; border:1px solid #8ebacb; border-radius:var(--radius); padding:var(--card); box-shadow:0 calc(20 / 3 * var(--unit)) calc(20 * var(--unit)) #194b5920; min-width:0; overflow:auto; max-height:min(70dvh,calc(1008 * var(--unit))); display:flex; flex-direction:column; gap:var(--pill); }
-.wallet-dialog button.wallet-choice { background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--row-padding); text-align:left; }
+.wallet-dialog button.wallet-choice { background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:calc(16 / 3 * var(--unit)) var(--button-padding); text-align:left; }
 .wallet-dialog button.wallet-choice:is(:hover,:active,[aria-selected="true"]) { background:var(--button-outline); }
 .wallet-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--pill); text-align:center; }
 .wallet-dialog .wallet-date-grid button { padding:0; min-width:0; width:fit-content; justify-self:center; font-size:calc(14.6667 * var(--unit)); background:transparent; }
@@ -225,10 +225,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-form input[type=number] { appearance:textfield; -moz-appearance:textfield; }
 .wallet-form input[type=number]::-webkit-inner-spin-button,.wallet-form input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .wallet-form [data-contract-row] > .wallet-row { align-items:flex-end; }
-.wallet-form button[data-contract-remove] { background:transparent; align-self:flex-end; margin-bottom:calc(var(--gap)/2); padding:var(--compact-gap); }
+.wallet-form button[data-contract-remove] { background:transparent; align-self:flex-end; margin-bottom:calc(var(--gap)/2); padding:calc(16 / 3 * var(--unit) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); }
 .wallet-form button[data-contract-remove] svg { width:1.4em; height:1.4em; stroke:#8ebacb; stroke-width:5; stroke-linecap:round; fill:none; }
 .wallet-form .field-full { grid-column:1/-1; }
-.wallet-form .main-check { position:relative; flex:none; align-self:center; margin-left:auto; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; border-radius:9999px; padding:var(--compact-gap) var(--field-padding); background:var(--orange); font-size:var(--system-text); cursor:pointer; box-shadow:0 calc(8 / 3 * var(--unit)) calc(16 / 3 * var(--unit)) #194b5938; }
+.wallet-form .main-check { position:relative; flex:none; align-self:center; margin-left:auto; display:inline-flex; flex-direction:row; align-items:center; justify-content:center; border-radius:9999px; padding:calc(16 / 3 * var(--unit)) var(--button-padding); background:var(--orange); font-size:var(--normal); cursor:pointer; box-shadow:0 calc(8 / 3 * var(--unit)) calc(16 / 3 * var(--unit)) #194b5938; }
 .wallet-form .main-check input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
 .wallet-form .main-check:has(input:checked) { box-shadow:inset 0 calc(8 / 3 * var(--unit)) calc(16 / 3 * var(--unit)) #194b5945; }
 .wallet-form .main-check:has(input:focus-visible) { outline:2px solid var(--teal); outline-offset:2px; }
