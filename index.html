@@ -940,6 +940,7 @@ function raiseWindow(win){win.style.zIndex=String(++windowLayer);}
 function updateWindowPin(win){
  const pin=win.querySelector('[data-window-pin]');if(!pin)return;
  const pinned=win.dataset.pinned==='true';
+ win.querySelectorAll(':scope > .wallet-form > .wallet-row:first-child .wallet-actions [data-close]').forEach(b=>{b.hidden=!pinned;});
  pin.setAttribute('aria-pressed',String(pinned));pin.setAttribute('aria-label',pinned?'Unpin window':'Pin window');pin.title=pinned?'Unpin window':'Pin window';pin.classList.toggle('selected',pinned);
  pin.querySelector('svg').setAttribute('fill',pinned?'currentColor':'none');
 }
@@ -962,6 +963,7 @@ function dismissOutsideWindows(target,editor,windows,blocked,confirmDiscard){
  return true;
 }
 document.addEventListener('click',e=>{
+ const scope=document.querySelector('[data-scope-popup]:not([hidden])');if(scope&&!scope.contains(e.target)){const save=scope.closest('form')?.querySelector('[data-save-entry]');closePickers();save?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return;}
  if(!dismissOutsideWindows(e.target,dialog,detailWindows.values(),saving||reconnecting,()=>confirm('Close the current form without saving?'))){e.preventDefault();e.stopImmediatePropagation();}
 },true);
 function detailRef(key,index){const item=list(key)[index];return item?{key,id:item.id||null,signature:item.id?'':JSON.stringify(item)}:null;}
@@ -1430,7 +1432,7 @@ dialog.addEventListener('change',e=>{
  }
 });
 dialog.addEventListener('input',e=>{if(e.target.matches('[data-direct-date]'))validateDateInput(e.target);});
-document.addEventListener('pointerdown',e=>{if(dialog.open&&!e.target.closest('.wallet-picker,.wallet-picker-options,input[data-suggestions]'))closePickers();},true);
+document.addEventListener('pointerdown',e=>{if(dialog.open&&!document.querySelector('[data-scope-popup]:not([hidden])')&&!e.target.closest('.wallet-picker,.wallet-picker-options,input[data-suggestions]'))closePickers();},true);
 dialog.addEventListener('scroll',e=>{if(!e.target.closest?.('.wallet-picker-options'))closePickers();},true);
 function showMainBill(date){openDetail('main',null,null,date);}
 function mainBillDate(date){
@@ -1632,7 +1634,7 @@ function openRelatedEntry(form,ref){
  if(!ref||entryPair||saving)return;
  closePickers();const rect=dialog.getBoundingClientRect(),draft=document.createElement('dialog');
  draft.className='wallet-dialog';draft.dataset.pinned='true';draft.dataset.relatedDraft='';form.id='walletEntryDraft';
- draft.append(form);document.body.append(draft);draft.show();positionDetail(draft,rect.left,rect.top);
+ draft.append(form);document.body.append(draft);draft.show();updateWindowPin(draft);positionDetail(draft,rect.left,rect.top);
  draft.addEventListener('click',e=>handleEditorClick(e,draft));draft.addEventListener('keydown',handleEditorKeydown);
  draft.addEventListener('cancel',e=>{e.preventDefault();closeRelatedDraft();});
  entryPair={draft,add:form,edit:null,preparing:false};
@@ -1684,8 +1686,8 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  '<div id="serviceDateField">'+picker('Last service date','serviceDate',x.serviceDate||'')+'</div><div id="reminderField">'+inputField('Reminder (days)','reminderValue',reminderDaysForForm(x),'number','min="0" step="1"')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="contract" hidden><div class="recurrence-fields field-full" id="contractRows">'+(x.contracts?.length?x.contracts:[{}]).map(contractRow).join('')+'</div><div class="wallet-row field-full"><span>Total</span><strong id="contractTotal"></strong></div></div>'+
  '<p class="muted" role="status" data-form-error aria-live="polite"></p>'+
- (e?'':'<div class="wallet-actions entry-footer"><button type="button" data-close>Cancel</button><button type="submit" data-save-entry>Save</button></div>')+
- '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This payment onward</button><button type="button" data-scope-cancel>Cancel</button></div></div></form>';
+ (e?'':'<div class="wallet-actions entry-footer"><button type="submit" data-save-entry>Save</button></div>')+
+ '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This payment onward</button></div></div></form>';
  const form=dialog.querySelector('form');
  form.dataset.originalSavingsAccount=form.elements.savingsAccount.value;form.dataset.originalSavingsAmount=form.elements.savingsAmount.value;
  form.noValidate=true;form.dataset.legacyContribution=String(!!ref&&isSavingsContribution(ref));form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
@@ -2049,7 +2051,6 @@ function handleEditorClick(e,win=dialog){
  else if(b.hasAttribute('data-contract-remove')){const form=b.closest('form[data-entry-editor]');if(form){closePickers();b.closest('[data-contract-row]').remove();syncEntryForm(form);syncDefaultEnd(form);}}
  else if(d.formTab){const form=b.closest('form[data-entry-editor]');if(form)entryTab(form,d.formTab);}
  else if(d.saveScope){const form=b.closest('form[data-entry-editor]');if(form){form.dataset.saveScope=d.saveScope;closePickers();form.requestSubmit();}}
- else if(b.hasAttribute('data-scope-cancel')){closePickers();b.closest('form[data-entry-editor]')?.querySelector('[data-save-entry]')?.focus({preventScroll:true});}
  else if(w&&b.hasAttribute('data-rename-option')){renamePickerValue(w);}
  else if(w&&b.hasAttribute('data-add-option')){const p=w.querySelector('.wallet-picker-options');p.innerHTML='<input data-new-option placeholder="New '+(w.dataset.pickerName==='name'?'item':'group')+'"><button type="button" class="wallet-choice" data-add-value>Add</button>';p.querySelector('input').focus();}
  else if(w&&b.hasAttribute('data-add-value')){const value=w.querySelector('[data-new-option]').value.trim();if(value){const form=w.closest('form[data-entry-editor]'),kind=w.dataset.pickerName,context={category:form.elements.category.value,group:form.elements.group.value};const choices=nameChoices(walletData,kind,context),existing=choices.find(v=>sameName(v.label,value));if(existing){alert(existing.label+' already exists. Select the existing name.');const p=w.querySelector('.wallet-picker-options');p.innerHTML=choices.map(v=>'<button type="button" class="wallet-choice" data-choice="'+esc(v.value)+'">'+esc(v.label)+'</button>').join('');p.querySelectorAll('[data-choice]').forEach(b=>{if(b.dataset.choice===existing.value)b.focus();});return;}choosePicker(w,value);entryChoiceChanged(form,kind);}}
