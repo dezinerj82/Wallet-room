@@ -953,10 +953,9 @@ function installWindowPin(win){
  updateWindowPin(win);
 }
 function toggleWindowPin(win){win.dataset.pinned=String(win.dataset.pinned!=='true');updateWindowPin(win);}
-function dismissOutsideWindows(target,editor,windows,blocked,confirmDiscard){
+function dismissOutsideWindows(target,editor,windows,blocked){
  if(blocked)return true;
  if(editor.open&&editor.dataset.pinned!=='true'&&!editor.contains(target)){
-  if(editor.querySelector('form')&&!confirmDiscard())return false;
   editor.close();
  }
  const open=[...windows].filter(w=>w.open),protectedParents=new Set();
@@ -966,7 +965,7 @@ function dismissOutsideWindows(target,editor,windows,blocked,confirmDiscard){
 }
 document.addEventListener('click',e=>{
  const scope=document.querySelector('[data-scope-popup]:not([hidden])');if(scope&&!scope.contains(e.target)){const save=scope.closest('form')?.querySelector('[data-save-entry]');closePickers();save?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return;}
- if(!dismissOutsideWindows(e.target,dialog,detailWindows.values(),saving||reconnecting,()=>confirm('Close the current form without saving?'))){e.preventDefault();e.stopImmediatePropagation();}
+ dismissOutsideWindows(e.target,dialog,detailWindows.values(),saving||reconnecting);
 },true);
 function detailRef(key,index){const item=list(key)[index];return item?{key,id:item.id||null,signature:item.id?'':JSON.stringify(item)}:null;}
 function detailIndex(ref){return ref?list(ref.key).findIndex(x=>ref.id?x.id===ref.id:JSON.stringify(x)===ref.signature):-1;}
@@ -1032,7 +1031,7 @@ function openDetail(kind,key,index,...args){
 }
 function prepareDetailEdit(){
  if(saving||reconnecting)return false;
- if(dialog.open&&dialog.querySelector('form')){if(!confirm('Close the current form without saving?'))return false;dialog.close();}
+ if(dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return false;dialog.close();}
  return true;
 }
 function placeBelowPreview(parent,child){
@@ -2042,7 +2041,7 @@ function editSavingsBalance(index){
 
 function openSavingsCard(account){if(saving)return;const rows=all().filter(e=>e.key==='savings'&&nameOf(e.item)===account);const chosen=accountRepresentative(rows,currentMonth());if(chosen)showSavings(chosen.index);}
 mainPage.addEventListener('keydown',e=>{const card=e.target.closest('[data-savings-account]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSavingsCard(card.dataset.savingsAccount);}});
-mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(!confirm('Close the current form without saving?'))return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
+mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
 function handleEditorClick(e,win=dialog){
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);}
@@ -2299,7 +2298,7 @@ function initialize(){
  login.disabled=false;
 }
 login.addEventListener('click',()=>{login.disabled=true;status.textContent='';setProgress(10);client.requestAccessToken({prompt:'select_account'});});
-logout.addEventListener('click',()=>{if(saving||reconnecting)return;if(dialog.open&&dialog.querySelector('form')&&!confirm('Close the current form without saving?'))return;if(dialog.open)dialog.close();if(ready&&note.value!==savedNote&&!confirm('Unsaved changes will be lost. Sign out?'))return;closeDetailWindows();collapsedRecordCategories.clear();clearTimeout(expiryTimer);tokenExpiresAt=0;accountIdentity=null;accountHint='';reconnectNotice='';const previous=token;ready=false;walletData=null;token=null;folderId=null;dataId=null;generation++;savedNote='';note.value='';note.disabled=true;test.hidden=true;login.hidden=false;login.disabled=false;logout.hidden=true;card.hidden=false;mainPage.hidden=true;refreshReconnect();resetProgress();status.textContent='';if(previous)google.accounts.oauth2.revoke(previous,()=>{});});
+logout.addEventListener('click',()=>{if(saving||reconnecting)return;if(dialog.open)dialog.close();if(ready&&note.value!==savedNote&&!confirm('Unsaved changes will be lost. Sign out?'))return;closeDetailWindows();collapsedRecordCategories.clear();clearTimeout(expiryTimer);tokenExpiresAt=0;accountIdentity=null;accountHint='';reconnectNotice='';const previous=token;ready=false;walletData=null;token=null;folderId=null;dataId=null;generation++;savedNote='';note.value='';note.disabled=true;test.hidden=true;login.hidden=false;login.disabled=false;logout.hidden=true;card.hidden=false;mainPage.hidden=true;refreshReconnect();resetProgress();status.textContent='';if(previous)google.accounts.oauth2.revoke(previous,()=>{});});
 window.addEventListener('load',initialize);
 </script>
 </body>
