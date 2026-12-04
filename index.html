@@ -32,7 +32,7 @@
 body { margin:0; min-height:100dvh; padding:var(--page); display:grid; place-items:center; background:var(--paper); color:var(--teal); font-family:'Google Sans',Arial,sans-serif; font-size:var(--normal); line-height:1.3; }
 h1,h2,h3,p { margin:0; }
 h1 { font-size:var(--title); font-weight:600; line-height:1.2; }
-h2 { font-size:var(--subtitle); font-weight:500; }
+h2 { font-size:var(--subtitle); font-weight:600; }
 button,.wallet-form input[type=file]::file-selector-button { font:inherit; color:inherit; border:0; border-radius:9999px; padding:calc(16 / 3 * var(--unit) / var(--button-render-scale,1)) calc(var(--button-padding) / var(--button-render-scale,1)); background:var(--orange); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:var(--gap); }
 button:disabled { cursor:default; opacity:.65; }
 button:not(:disabled):not(.entry-row):not(.calendar-event):is(:hover,:active,:focus-visible),.wallet-form input[type=file]:not(:disabled)::file-selector-button:hover,.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); box-shadow:none; }
@@ -70,7 +70,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--gap); }
 .wallet-stat { display:flex; flex-direction:column; gap:var(--gap); }
-.wallet-stat > .marker { font-weight:700; }
+.wallet-stat > .marker,h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.wallet-form .wallet-row > strong:not(#contractTotal) { font-weight:600; }
 .wallet-stat strong { font-size:var(--subtitle); font-weight:500; color:var(--marker); }
 .wallet-stat[data-summary="available"] { --accent:#d5a268; --marker:#f3d29d; }
 .wallet-stat[data-savings-account] { --accent:#8ebacb; --marker:#bad9e5; cursor:pointer; }
@@ -87,10 +87,10 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-months { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); min-height:0; }
 .wallet-side { display:grid; grid-template-rows:1fr 1fr; gap:var(--gap); min-height:0; }
 .wallet-view { min-height:0; overflow:hidden; }
-.wallet-card h3 { font-size:calc(24 * var(--unit)); font-weight:500; }
+.wallet-card h3 { font-size:calc(24 * var(--unit)); font-weight:600; }
 .wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:calc(52 / 3 * var(--unit)); }
-.calendar-heading { font-size:var(--subtitle); font-weight:500; }
+.calendar-heading { font-size:var(--subtitle); font-weight:600; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:calc(var(--gap)/2); }
 .wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
@@ -157,7 +157,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .record-date-group { margin-bottom:1em; }
 .record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:var(--compact-gap) var(--row-padding); font-weight:600; }
 .record-date-group > .entry-row[data-category-toggle] > span { color:#8ebacb; font-size:1.1em; text-decoration:none; }
-.record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; }
+.record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; font-weight:600; }
 .entry-row .marker.extra-bill { --marker:var(--extra-bill); }
 .calendar-grid { --calendar-unit:calc(var(--unit) / var(--text-render-scale)); --system-text:calc(13.3333 * var(--calendar-unit)); zoom:var(--text-render-scale); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:calc(4 / 3 * var(--calendar-unit)); background:#e8eeee; }
 .calendar-cell { background:#fff; min-height:calc(106.6667 * var(--calendar-unit)); padding:calc(8.5333 * var(--calendar-unit)); min-width:0; font-size:var(--system-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
@@ -203,7 +203,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-dialog .wallet-date-grid button { padding:0; min-width:0; width:fit-content; justify-self:center; font-size:calc(14.6667 * var(--unit)); background:transparent; }
 .wallet-dialog .wallet-date-grid button[aria-current="date"] { font-weight:700; text-decoration:underline; }
 .wallet-dialog .wallet-date-grid button:is(:hover,:active,:focus-visible) { box-shadow:none; text-decoration:underline; }
-.wallet-picker-options .wallet-row input[data-manual-month] { padding:calc(16 / 3 * var(--unit)) calc(8 / 3 * var(--unit)); text-align:center; width:10em; font-size:inherit; background:transparent; border:0; font-weight:500; }
+.wallet-picker-options .wallet-row input[data-manual-month] { padding:calc(16 / 3 * var(--unit)) calc(8 / 3 * var(--unit)); text-align:center; width:10em; font-size:inherit; background:transparent; border:0; font-weight:600; }
 .wallet-date-input { display:flex; align-items:center; gap:var(--gap); border:1px solid #d3e2e5; border-radius:var(--field-padding); background:var(--paper); }
 .wallet-form .wallet-date-input input { border:0; background:transparent; }
 .wallet-form .wallet-date-input button { background:transparent; flex:none; }
