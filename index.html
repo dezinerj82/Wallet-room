@@ -38,11 +38,8 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 #login { font-size:var(--small-heading); min-height:calc(56 * 4 / 3 * var(--unit)); padding:calc(14 * 4 / 3 * var(--unit)) calc(28 * 4 / 3 * var(--unit)); gap:calc(18 * 4 / 3 * var(--unit)); width:100%; }
 #loginActions { display:grid; grid-template-columns:max-content; justify-content:center; row-gap:calc(10 * 4 / 3 * var(--unit)); max-width:100%; }
 #login .google-mark { font-size:24px; font-weight:400; line-height:1; flex-shrink:0; }
-#progress { width:100%; height:calc(7 * 4 / 3 * var(--unit)); margin-top:calc(14 * 4 / 3 * var(--unit)); background:var(--cream); border-radius:9999px; overflow:hidden; }
-#progressFill { height:100%; width:0; border-radius:inherit; background:#76d6b8; transition:width .2s ease; }
 #status { color:var(--teal); font-size:var(--system-text); overflow-wrap:anywhere; max-width:100%; width:0; min-width:100%; min-height:calc(16 * 4 / 3 * var(--unit)); opacity:.5; }
 #status.error { color:#a64b50; }
-#progress[hidden] { display:block !important; visibility:hidden; }
 #status:empty { visibility:hidden; }
 #mainPage { width:100%; max-width:1392px; height:min(900px,calc(100dvh - 2 * var(--page))); min-width:0; display:flex; flex-direction:column; gap:var(--gap); align-self:center; min-height:0; }
 .wallet-card { --accent:#8ebacb; --marker:#bad9e5; background:var(--white); border:1px solid var(--accent); border-radius:var(--radius); padding:var(--card); min-width:0; min-height:0; }
@@ -277,7 +274,6 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
  :root { --popup-viewport-width:94vw; --record-row-min-width:calc(800 * var(--unit)); --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,400px); --month-payment-tracks:minmax(0,50fr) minmax(0,35fr) minmax(0,15fr); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-align:center; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
  .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .wallet-dialog:has(#walletEntry) { width:min(720px,94vw); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:calc(480 * var(--unit)); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
 }
-@media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -286,7 +282,6 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 <h1>Wallet Room</h1>
 <div id="loginActions">
 <button id="login" disabled><span class="google-mark" aria-hidden="true">G</span>Continue with Google</button>
-<div id="progress" role="progressbar" aria-label="Loading Wallet Room" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div id="progressFill"></div></div>
 <p id="status" role="status" aria-live="polite"></p>
 </div>
 </main>
@@ -320,9 +315,9 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 'use strict';
 const login=document.getElementById('login'), logout=document.getElementById('logout'), status=document.getElementById('status');
 const scope='https://www.googleapis.com/auth/drive.file';
-const card=document.getElementById('loginCard'), mainPage=document.getElementById('mainPage'), progress=document.getElementById('progress'), fill=document.getElementById('progressFill');
-function setProgress(value){status.classList.remove('error');status.textContent=value<25?'Connecting to Google…':value<100?'Getting your Wallet Room ready…':'All ready!';progress.hidden=false;fill.style.width=value+'%';progress.setAttribute('aria-valuenow',String(value));}
-function resetProgress(){progress.hidden=true;fill.style.width='0%';progress.setAttribute('aria-valuenow','0');}
+const card=document.getElementById('loginCard'), mainPage=document.getElementById('mainPage');
+function setProgress(value){status.classList.remove('error');status.textContent=value<25?'Connecting to Google…':value<100?'Getting your Wallet Room ready…':'All ready!';login.setAttribute('data-saving-fill','');login.setAttribute('aria-busy','true');}
+function resetProgress(){login.removeAttribute('data-saving-fill');login.removeAttribute('aria-busy');}
 function fail(message){resetProgress();status.classList.add('error');status.textContent=message;login.disabled=false;}
 let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace');
@@ -2423,7 +2418,7 @@ function initialize(){
  });
  login.disabled=false;
 }
-login.addEventListener('click',()=>{login.disabled=true;status.textContent='';setProgress(10);client.requestAccessToken({prompt:'select_account'});});
+login.addEventListener('click',()=>{login.disabled=true;status.textContent='';setProgress(10);try{client.requestAccessToken({prompt:'select_account'});}catch(err){fail('Could not connect to Google. Try again.');}});
 logout.addEventListener('click',()=>{if(saving||reconnecting)return;if(dialog.open)dialog.close();if(ready&&note.value!==savedNote&&!confirm('Unsaved changes will be lost. Sign out?'))return;closeDetailWindows();collapsedRecordCategories.clear();clearTimeout(expiryTimer);tokenExpiresAt=0;accountIdentity=null;accountHint='';reconnectNotice='';const previous=token;ready=false;walletData=null;token=null;folderId=null;dataId=null;generation++;savedNote='';note.value='';note.disabled=true;test.hidden=true;login.hidden=false;login.disabled=false;logout.hidden=true;card.hidden=false;mainPage.hidden=true;refreshReconnect();resetProgress();status.textContent='';if(previous)google.accounts.oauth2.revoke(previous,()=>{});});
 window.addEventListener('load',initialize);
 </script>
