@@ -1554,10 +1554,10 @@ function paymentScheduleGroups(entries,from=''){
 function renderGroupedSchedule(name,entries,fallback){
  const groups=paymentScheduleGroups(entries);
  if(!groups.length)return dialogHead(name)+'<p class="muted">No payments.</p>';
- const years=new Map(),seed=entries[0],scope=seed?sharedBillKey(seed):name;
+ const years=new Map(),seed=entries[0],legacyScope=seed?.item.seriesId||seed?.item.historySetId||(seed?sharedBillKey(seed):name),scope=seed&&categoryOf(seed)==='Expense'?sharedBillKey(seed):legacyScope;
  for(const g of groups){const y=g.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(g);}
  return dialogHead(name)+[...years].map(([year,rows])=>{
-  const key='schedule:'+JSON.stringify([scope,year]),collapsed=!!walletData?.settings?.scheduleCollapsed?.[key];
+  const key='schedule:'+JSON.stringify([scope,year]),collapsed=!!(walletData?.settings?.scheduleCollapsed?.[key]??walletData?.settings?.scheduleCollapsed?.['schedule:'+JSON.stringify([legacyScope,year])]);
   return '<div class="record-date-group"><button type="button" class="entry-row" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(year)+'</strong><span aria-hidden="true">'+(collapsed?'▸':'▾')+'</span></button><div data-category-rows'+(collapsed?' hidden':'')+'>'+rows.map(g=>{
    const first=g.members[0],style=g.paid?'color:#a3abae;text-decoration:line-through':g.iou?'color:#c94f4f':'';
    return '<button type="button" class="entry-row schedule-summary" style="'+style+'" '+(g.weekly?'data-weekly-summary':'data-entry')+'="'+first.key+':'+first.index+'">'+popupCell(esc(tableDate(g.date)))+popupCell(accounting(g.amount))+popupCell(esc(g.status))+'</button>';
@@ -1566,7 +1566,10 @@ function renderGroupedSchedule(name,entries,fallback){
 }
 function renderSchedule(key,index){
  const e={key,index,item:list(key)[index]};if(!e.item)return;
- return renderGroupedSchedule(nameOf(e.item),billScheduleMembers(e),'Monthly');
+ if(categoryOf(e)==='Expense')return renderGroupedSchedule(nameOf(e.item),billScheduleMembers(e),'Monthly');
+ const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
+ const setId=e.item.seriesId||e.item.historySetId,ids=new Set(info.members.map(a=>a.item.id).filter(Boolean)),carried=all().filter(a=>(setId&&(a.item.seriesId===setId||a.item.historySetId===setId)||a.item.carryOf&&ids.has(a.item.carryOf))&&!info.members.some(b=>b.key===a.key&&b.index===a.index));
+ return renderGroupedSchedule(nameOf(e.item),[...info.members,...carried],'Monthly');
 }
 const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
