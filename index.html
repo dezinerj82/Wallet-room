@@ -9,9 +9,9 @@
 :root {
  --teal:#194b59; --orange:#d0f5df; --extra-bill:#fcffcd; --button-outline:#ffee88; --cream:#fcebd9; --paper:#f4f6f5; --sage:#dfe8e1; --rose:#ffdbf6; --white:#fff;
  --unit:.75px;
- --title:32px;
- --subtitle:22px; --small-heading:18px;
- --normal:16px; --small-text:13px; --picker-date-text:11px;
+ --title:28px;
+ --subtitle:18px; --small-heading:14px;
+ --normal:12px; --small-text:13px; --picker-date-text:11px;
  --page:calc(32 * var(--unit));
  --card:calc(64 / 3 * var(--unit));
  --gap:calc(21.3333 * var(--unit));
@@ -22,7 +22,7 @@
  --button-padding:calc(16 * var(--unit));
  --small-radius:calc(9.3333 * var(--unit));
  --field-padding:calc(16 * var(--unit));
- --system-text:10px;
+ --system-text:11px;
 }
 * { box-sizing:border-box; }
 [hidden] { display:none !important; }
@@ -85,7 +85,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-side { display:grid; grid-template-columns:var(--side-columns,minmax(0,1fr)); grid-template-rows:var(--side-rows,1fr 1fr); gap:var(--gap); min-height:0; }
 .wallet-view { min-height:0; overflow:hidden; }
 .wallet-card h3,.wallet-dialog h3 { font-size:var(--small-heading); font-weight:600; }
-.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3 { font-size:var(--subtitle); }
+.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:var(--small-text); }
 .calendar-heading { font-size:var(--subtitle); font-weight:600; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:0; }
@@ -95,7 +95,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .scroll-buttons { display:flex; justify-content:center; gap:var(--gap); flex:none; }
 #mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow { background:transparent; padding:var(--compact-gap); flex:none; } #mainPage .scroll-buttons button,#mainPage button.wallet-arrow { font-size:var(--small-text); }
 .scroll-buttons svg,.wallet-arrow svg,.wallet-picker-button svg,#deductionField [data-picker-toggle] svg { width:calc(1.4 * 52 / 3 * var(--unit)); height:calc(52 / 3 * var(--unit)); stroke:#8ebacb; stroke-width:4; stroke-linejoin:round; flex:none; }
-.entry-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); padding:var(--row-padding); min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
+.entry-row { font-weight:400; display:flex; align-items:center; justify-content:space-between; gap:var(--gap); padding:var(--row-padding); min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
 .entry-row > span:first-child { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.3em; text-decoration-thickness:2px; }
 .entry-row > *, .accounting > span,.cell-text { position:relative; isolation:isolate; min-width:0; }
 .entry-row .note-preview,.calendar-event .note-preview { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; font-size:var(--small-text); opacity:.65; font-weight:400; }
@@ -104,7 +104,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .accounting { display:inline-grid; grid-template-columns:var(--stat-accounting-tracks,max-content minmax(0,1fr)); gap:.15em; min-width:0; max-width:100%; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:left; }
 .wallet-stat .accounting,.entry-row .accounting,.cell-text:has(> .accounting),.cell-text > .accounting { width:100%; }
 .entry-row .accounting { text-align:left; min-width:0; }
-.muted { opacity:.5; font-size:var(--small-text); }
+.muted { opacity:.5; font-size:var(--message-size,var(--small-text)); }
 .space-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:var(--gap); align-content:start; align-items:stretch; }
 .space-grid .entry-row { display:flex; flex-direction:column; gap:var(--gap); align-items:stretch; justify-content:flex-start; padding:var(--card); border:1px solid var(--accent); border-radius:var(--radius); background:var(--paper); }
 .space-grid .entry-row > :not(.accounting) { min-width:0; max-width:100%; text-align:left; overflow-wrap:anywhere; }
@@ -157,9 +157,9 @@ small,.record-summary small { font-size:var(--small-text); }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; font-weight:600; }
 .entry-row .marker.extra-bill { --marker:var(--extra-bill); }
 .calendar-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:calc(4 / 3 * var(--unit)); background:#e8eeee; }
-.calendar-cell { background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--small-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
+.calendar-cell { font-weight:400; background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--small-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
 .calendar-cell .calendar-day { font-size:inherit; grid-column:1/-1; }
-.calendar-event { --cell-overflow:ellipsis; font-size:var(--small-text); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
+.calendar-event { font-weight:400; --cell-overflow:ellipsis; font-size:var(--small-text); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
 .calendar-event > span::before { content:""; background:#76d6b8; border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
 .calendar-event > span,.cell-text { display:inline-block; max-width:100%; overflow:clip visible; text-overflow:var(--cell-overflow,clip); white-space:nowrap; min-width:0; vertical-align:bottom; text-decoration:inherit; }
 .calendar-event small,.accounting > span:last-child { font-size:inherit; text-align:var(--stat-value-align,right); white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
@@ -190,14 +190,14 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form label { display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
 .wallet-form input:not([type=checkbox]),.wallet-form textarea,.wallet-form select,.wallet-form button.wallet-picker-button { border:1px solid #d3e2e5; border-radius:var(--field-padding); padding:var(--field-padding); background:var(--paper); font:inherit; color:inherit; width:100%; min-width:0; }
 .wallet-picker { display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
-.wallet-form button.wallet-picker-button { justify-content:space-between; text-align:left; gap:var(--gap); font-weight:600; }
+.wallet-form button.wallet-picker-button { justify-content:space-between; text-align:left; gap:var(--gap); font-weight:400; }
 .wallet-form select { appearance:none; padding-right:var(--radius); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M3 4 L15 18 L27 4 Z' fill='%238ebacb' stroke='%238ebacb' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right var(--field-padding) center; background-size:calc(1.4 * 52 / 3 * var(--unit)) calc(52 / 3 * var(--unit)); }
 .wallet-picker-button svg.wallet-field-icon { width:var(--normal); height:var(--normal); fill:none; stroke-width:2.5; stroke-linecap:round; }
 .wallet-picker-options { position:fixed; inset:auto; margin:0; z-index:110; background:white; color:var(--teal); font:inherit; border:1px solid #8ebacb; border-radius:var(--radius); padding:var(--card); box-shadow:0 calc(20 / 3 * var(--unit)) calc(20 * var(--unit)) #194b5920; min-width:0; overflow:auto; max-height:min(70dvh,calc(1008 * var(--unit))); display:flex; flex-direction:column; gap:var(--gap); }
-.wallet-dialog button.wallet-choice { background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:calc(16 / 3 * var(--unit)) var(--button-padding); text-align:left; }
+.wallet-dialog button.wallet-choice { font-weight:400; background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:calc(16 / 3 * var(--unit)) var(--button-padding); text-align:left; }
 .wallet-dialog button.wallet-choice:is(:hover,:active,[aria-selected="true"]) { background:var(--button-outline); }
 .wallet-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); text-align:center; }
-.wallet-dialog .wallet-date-grid button { padding:0; min-width:0; width:fit-content; justify-self:center; font-size:var(--picker-date-text); background:transparent; }
+.wallet-dialog .wallet-date-grid button { font-weight:400; padding:0; min-width:0; width:fit-content; justify-self:center; font-size:var(--picker-date-text); background:transparent; }
 .wallet-dialog .wallet-date-grid button[aria-current="date"] { font-weight:600; text-decoration:underline; }
 .wallet-dialog .wallet-date-grid button:is(:hover,:active,:focus-visible) { box-shadow:none; text-decoration:underline; }
 .wallet-picker-options .wallet-row input[data-manual-month] { padding:calc(16 / 3 * var(--unit)) calc(8 / 3 * var(--unit)); text-align:center; width:10em; font-size:inherit; background:transparent; border:0; font-weight:600; }
@@ -263,7 +263,7 @@ button[data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#
 button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 @keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
 @media(prefers-reduced-motion:reduce){button[data-saving-fill]{animation:none;background-size:100% 100%;}}
-.wallet-form .wallet-choice[data-add-option] { background:var(--orange); justify-content:center; border-radius:9999px; }
+.wallet-form button.wallet-choice[data-add-option] { font-weight:600; background:var(--orange); justify-content:center; border-radius:9999px; }
 @media (width < 1440px) {
  #loginCard { width:min(100%,calc(530 * 4 / 3 * var(--unit))); min-height:calc(390 * 4 / 3 * var(--unit)); }
  #mainPage { height:calc(100dvh - 2 * var(--page)); max-width:100%; align-self:center; }
@@ -1388,7 +1388,7 @@ function setView(view){
  walletContent.innerHTML='<div class="wallet-row">'+title('Records')+'</div><div class="record-grid invisible-columns" style="--record-columns:1"><div class="wallet-scroll">'+recordRows(entries,entries,false,'master')+'</div></div>'+arrows;
  }else if(view==='Trash'){
  const trash=list('trash'),size=Math.ceil(trash.length/3);
- walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<p class="muted">Trash is empty.</p>');
+ walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<p class="muted" style="--message-size:var(--system-text)">Trash is empty.</p>');
  }else if(view==='Calendar'){renderCalendar(entries);}
  refreshClearBill();refreshDetailWindows();
 }
