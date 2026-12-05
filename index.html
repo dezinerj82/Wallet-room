@@ -170,8 +170,21 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-cell.past { background:#f8f9f9; }
 .calendar-cell.past > .calendar-day { opacity:.3; }
 .calendar-cell[data-add-date] { cursor:pointer; }
-.calendar-hours { display:grid; grid-template-columns:3.5em repeat(var(--days),minmax(0,1fr)); gap:1px; background:#e8eeee; }
-.calendar-hours > div { background:white; min-width:0; padding:calc(6.4 * var(--unit)); min-height:calc(64 * var(--unit)); font-size:var(--system-text); }
+.calendar-hours { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:var(--gap); flex:1; min-height:0; }
+.calendar-hours > div { background:white; min-width:0; min-height:0; }
+.calendar-grid[data-mobile-calendar] { grid-template-columns:minmax(0,1fr); }
+.calendar-mobile-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:calc(4 / 3 * var(--unit)); position:relative; isolation:isolate; }
+.calendar-mobile-week > button.calendar-cell { border-radius:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:var(--compact-gap); position:relative; height:calc(106.6667 * var(--unit)); }
+.calendar-mobile-week > button.calendar-cell > .calendar-day { position:relative; z-index:2; min-height:16px; line-height:16px; min-width:16px; text-align:center; }
+.calendar-mobile-week > button.calendar-cell[aria-expanded="true"] > .calendar-day { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
+.calendar-mobile-week > .calendar-highlight { position:absolute; height:19px; top:4px; z-index:1; pointer-events:none; padding:0; }
+.calendar-timed-dot { width:6px; height:6px; border-radius:50%; background:#76d6b8; display:inline-block; flex:none; }
+.calendar-mobile-detail { background:white; padding:var(--card) var(--compact-gap); display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
+.calendar-mobile-detail .calendar-event { grid-template-columns:minmax(0,1fr) max-content; font-size:var(--small-text); margin:0; gap:var(--compact-gap); padding:2px 0; overflow:visible; }
+.calendar-mobile-detail .calendar-event > span { display:flex; align-items:center; gap:var(--compact-gap); padding:0; text-decoration:none; min-width:0; white-space:normal; overflow-wrap:anywhere; }
+.calendar-mobile-detail .calendar-event > span::before { content:none; }
+.calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
+.calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
 .wallet-dialog { --popup-tracks:minmax(0,60fr) minmax(0,24fr) minmax(0,15fr); position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:max-content; max-width:var(--popup-viewport-width,90vw); height:fit-content; max-height:min(85dvh,calc(1224 * var(--unit))); padding:var(--card); font:inherit; box-shadow:0 calc(8 * var(--unit)) calc(32 * var(--unit)) #194b5920; overflow:auto; }
 .wallet-dialog:not(:has(form:not(#clearMonthForm))) { width:max-content; min-width:min(var(--popup-viewport-width,90vw),calc(1600 / 3 * var(--unit))); max-width:min(var(--popup-viewport-width,90vw),calc(2000 / 3 * var(--unit))); max-height:min(85dvh,calc(2000 / 3 * var(--unit))); }
 .wallet-dialog:has(form:not(#clearMonthForm,#walletEntry)) { width:max-content; max-width:var(--popup-viewport-width,90vw); }
@@ -272,19 +285,6 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--compact-gap); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
  :root { --popup-viewport-width:94vw; --record-row-min-width:calc(800 * var(--unit)); --workspace-columns:minmax(560px,1fr); --workspace-rows:minmax(400px,2fr) minmax(200px,1fr); --workspace-overflow:auto; --months-columns:repeat(2,minmax(0,1fr)); --month-payment-tracks:minmax(0,50fr) minmax(0,35fr) minmax(0,15fr); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-align:center; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
  .wallet-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); } .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .wallet-dialog:has(#walletEntry) { width:min(720px,94vw); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:calc(480 * var(--unit)); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
- .calendar-grid[data-mobile-calendar] { grid-template-columns:minmax(0,1fr); }
- .calendar-mobile-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:calc(4 / 3 * var(--unit)); position:relative; isolation:isolate; }
- .calendar-mobile-week > button.calendar-cell { border-radius:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:var(--compact-gap); position:relative; height:calc(106.6667 * var(--unit)); }
- .calendar-mobile-week > button.calendar-cell > .calendar-day { position:relative; z-index:2; min-height:16px; line-height:16px; min-width:16px; text-align:center; }
- .calendar-mobile-week > button.calendar-cell[aria-expanded="true"] > .calendar-day { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
- .calendar-mobile-week > .calendar-highlight { position:absolute; height:19px; top:4px; z-index:1; pointer-events:none; padding:0; }
- .calendar-timed-dot { width:6px; height:6px; border-radius:50%; background:#76d6b8; display:inline-block; flex:none; }
- .calendar-mobile-detail { background:white; padding:var(--card) var(--compact-gap); display:flex; flex-direction:column; gap:var(--gap); }
- .calendar-mobile-detail .calendar-event { grid-template-columns:minmax(0,1fr) max-content; font-size:var(--small-text); margin:0; gap:var(--compact-gap); padding:2px 0; overflow:visible; }
- .calendar-mobile-detail .calendar-event > span { display:flex; align-items:center; gap:var(--compact-gap); padding:0; text-decoration:none; }
- .calendar-mobile-detail .calendar-event > span::before { content:none; }
- .calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
- .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
 }
 @media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
 </style>
@@ -335,9 +335,9 @@ function resetProgress(){progress.hidden=true;fill.style.width='0%';progress.set
 function fail(message){resetProgress();status.classList.add('error');status.textContent=message;login.disabled=false;}
 let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace'), walletSide=document.getElementById('walletSide');
-const mobileLayout=window.matchMedia('(width < 1440px)');
+const mobileLayout=window.matchMedia('(width < 1440px)'),calendarCompactLayout=window.matchMedia('(width <= 412px)');
 function placeClearBill(){const b=document.getElementById('clearBill');if(mobileLayout.matches){document.getElementById('addItem').after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(b);}}
-mobileLayout.addEventListener('change',()=>{placeClearBill();if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
+mobileLayout.addEventListener('change',placeClearBill);calendarCompactLayout.addEventListener('change',()=>{if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthLabel=d=>dayKey(d).slice(0,7);
 const dayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -1404,42 +1404,38 @@ function mobileCalendarEvents(groups){
  for(const [date,main] of byDay)result.push({start:date,end:date,name:'Main bill',amount:main.reduce((sum,g)=>sum+Number(g.amount||0),0),time:'',marker:'#d0e1b9',paid:main.every(g=>g.members.every(isPaid)),uncleared:false,action:'data-main-bill="'+esc(date)+'"'});
  return result;
 }
-function mobileCalendarWeeks(events,start,m,selected,now){
- const weekdays='<div class="calendar-mobile-week">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0;text-align:center"><span class="calendar-day">'+x+'</span></div>').join('')+'</div>';
+function renderCalendarDay(events,selected){
  const timeLabel=t=>{const [h,min]=t.split(':').map(Number);return (h%12||12)+':'+String(min).padStart(2,'0')+' '+(h<12?'AM':'PM');};
  const detail=e=>'<button type="button" class="calendar-event" data-paid-row="'+e.paid+'" '+e.action+' style="'+(e.uncleared?'color:#c94f4f':'')+'"><span>'+(e.time?'<i class="calendar-timed-dot" aria-hidden="true"></i><span class="cell-text">'+esc(e.name)+'</span>':'<span class="marker" style="--marker:'+e.marker+'">'+esc(e.name)+'</span>')+'</span><small>'+(e.time?esc(timeLabel(e.time))+(e.amount!=null?' · '+esc(money(e.amount)):''):accounting(e.amount))+'</small></button>';
+ const rows=events.filter(e=>e.start<=selected&&e.end>=selected);
+ return '<div class="calendar-mobile-detail"><h3><span class="marker">'+esc(displayDate(selected))+'</span></h3>'+(rows.map(detail).join('')||'<p class="muted">No events</p>')+'</div>';
+}
+function mobileCalendarWeeks(events,start,m,selected,now,expanded=true){
+ const weekdays='<div class="calendar-mobile-week">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0;text-align:center"><span class="calendar-day">'+x+'</span></div>').join('')+'</div>';
  const weeks=Array.from({length:6},(_,w)=>{
   const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return d;});
   const keys=days.map(dayKey),onDate=k=>events.filter(e=>e.start<=k&&e.end>=k);
-  const cells=days.map((d,i)=>{const k=keys[i],es=onDate(k);return '<button type="button" class="calendar-cell'+(k<now?' past':'')+'" data-calendar-date="'+k+'" aria-expanded="'+(k===selected)+'" aria-label="'+esc(d.toDateString()+', '+es.length+' events')+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'">'+d.getDate()+'</span>'+(es.some(e=>e.time)?'<i class="calendar-timed-dot" aria-hidden="true"></i>':'')+'</button>';}).join('');
+  const cells=days.map((d,i)=>{const k=keys[i],es=onDate(k);return '<button type="button" class="calendar-cell'+(k<now?' past':'')+'" data-calendar-date="'+k+'" aria-expanded="'+(k===selected)+'" aria-label="'+esc(displayDate(k)+', '+es.length+' events')+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'">'+d.getDate()+'</span>'+(es.some(e=>e.time)?'<i class="calendar-timed-dot" aria-hidden="true"></i>':'')+'</button>';}).join('');
   const highlights=events.filter(e=>!e.time).map(e=>{
    const covered=keys.map((k,i)=>e.start<=k&&e.end>=k?i:-1).filter(i=>i>=0);if(!covered.length)return '';
    const a=covered[0],b=covered.at(-1),single=e.start===e.end,left=keys[a]===e.start?9:0,right=keys[b]===e.end?9:0;
    const position=single?'left:calc('+((a+.5)*100/7)+'% - 11px);width:22px':'left:calc('+(a*100/7)+'% + '+left+'px);width:calc('+((b-a+1)*100/7)+'% - '+(left+right)+'px)';
    return '<span class="marker calendar-highlight" aria-hidden="true" style="--marker:'+e.marker+';'+position+'"></span>';
   }).join('');
-  const expanded=keys.includes(selected)?'<div class="calendar-mobile-detail">'+(onDate(selected).map(detail).join('')||'No events')+'</div>':'';
-  return '<div class="calendar-mobile-week">'+cells+highlights+'</div>'+expanded;
+  const details=expanded&&keys.includes(selected)?renderCalendarDay(events,selected):'';
+  return '<div class="calendar-mobile-week">'+cells+highlights+'</div>'+details;
  }).join('');
  return '<div class="calendar-grid" data-mobile-calendar>'+weekdays+weeks+'</div>';
 }
 function renderCalendar(entries){
  walletContent.classList.add('wallet-card','wallet-panel');const y=calendarDate.getFullYear(),m=calendarDate.getMonth();
- const controls='<div class="wallet-row">'+title('Calendar')+'</div><div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(calendarDate.toLocaleDateString('en-US',{month:'long',year:'numeric'}))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
- const groups=calendarBillGroups(entries);
- const calendarMoney=x=>{const full=money(x),number=full.slice(3),compact=Math.abs(Number(x))>=1000?Math.round(Number(x)/1000).toLocaleString('en-MY')+'K':number;return '<small data-calendar-full="'+esc(number)+'" data-calendar-compact="'+esc(compact)+'" title="'+esc(full)+'"><span class="cell-text">'+accounting(x)+'</span></small>';};
- const event=g=>{const paid=g.members.every(isPaid);return '<button class="calendar-event extra" data-paid-row="'+paid+'" style="'+(g.members.length===1&&isUncleared(g.members[0])?'color:#c94f4f':'')+'" title="'+esc(nameOf(g.e.item))+'" '+calendarGroupAction(g)+'><span><span class="cell-text">'+paidText(nameOf(g.e.item),paid)+'</span></span>'+calendarMoney(g.amount)+'</button>';};
- const eventsForDate=d=>{
-  const date=dayKey(d),es=groups.filter(g=>g.date===date);
-  const defaults=es.filter(g=>g.main);
-  const paid=defaults.length>0&&defaults.every(g=>g.members.every(isPaid)),bill=defaults.length?'<button class="calendar-event" data-paid-row="'+paid+'" data-main-bill="'+date+'"><span><span class="cell-text">'+paidText('Main bill',paid)+'</span></span>'+calendarMoney(defaults.reduce((sum,g)=>sum+Number(g.amount||0),0))+'</button>':'';
-  return bill+es.filter(g=>!g.main).map(event).join('');
- };
- const first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
- if(mobileLayout.matches){walletContent.innerHTML=controls+'<div class="wallet-scroll">'+mobileCalendarWeeks(mobileCalendarEvents(groups),start,m,calendarSelectedDate,today())+'</div>'+arrows;return;}
- const body='<div class="calendar-grid">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0"><span class="calendar-day">'+x+'</span></div>').join('')+Array.from({length:42},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return '<div class="calendar-cell'+(dayKey(d)<today()?' past':'')+'" data-add-date="'+dayKey(d)+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'">'+d.getDate()+'</span>'+eventsForDate(d)+'</div>';}).join('')+'</div>';
- walletContent.innerHTML=controls+'<div class="wallet-scroll">'+body+'</div>'+arrows;
- fitCalendarAmounts();
+ const heading='<div class="wallet-row">'+title('Calendar')+'</div>';
+ const controls='<div class="wallet-row">'+directionButton('left','data-step="-1"','Previous')+'<strong class="calendar-heading">'+esc(monthLabel(calendarDate))+'</strong>'+directionButton('right','data-step="1"','Next')+'</div>';
+ const events=mobileCalendarEvents(calendarBillGroups(entries)),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+ const compact=calendarCompactLayout.matches;
+ if(!compact&&!calendarSelectedDate)calendarSelectedDate=monthKey(today())===monthLabel(calendarDate)?today():dayKey(first);
+ const calendar=controls+'<div class="wallet-scroll">'+mobileCalendarWeeks(events,start,m,calendarSelectedDate,today(),compact)+'</div>'+arrows;
+ walletContent.innerHTML=heading+(compact?calendar:'<div class="calendar-hours"><div class="wallet-panel">'+calendar+'</div><div class="wallet-scroll">'+renderCalendarDay(events,calendarSelectedDate)+'</div></div>');
 }
 function fitCalendarAmounts(){const amounts=[...walletContent.querySelectorAll('[data-calendar-full]')].map(el=>({el,value:el.querySelector('.accounting > span:last-child')})).filter(x=>x.value);for(const {el,value} of amounts)value.textContent=el.dataset.calendarFull;const range=document.createRange();const compact=amounts.filter(({el,value})=>{if(!el.clientWidth)return false;range.selectNodeContents(value);return range.getBoundingClientRect().width>value.getBoundingClientRect().width+.1;});for(const {el,value} of compact)value.textContent=el.dataset.calendarCompact;}
 const pickerIcon=n=>(['date','startDate','endDate','serviceDate'].includes(n)||/^contract(?:Start|End)\d+$/.test(n))?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>':n==='time'?'<svg class="wallet-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>':triangle('down');
@@ -2107,7 +2103,7 @@ function editSavingsBalance(index){
 
 function openSavingsCard(account){if(saving)return;const rows=all().filter(e=>e.key==='savings'&&nameOf(e.item)===account);const chosen=accountRepresentative(rows,currentMonth());if(chosen)showSavings(chosen.index);}
 mainPage.addEventListener('keydown',e=>{const card=e.target.closest('[data-savings-account]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSavingsCard(card.dataset.savingsAccount);}});
-mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
+mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarCompactLayout.matches&&calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
 function handleEditorClick(e,win=dialog){
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);}
