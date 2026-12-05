@@ -549,6 +549,7 @@ function ensureBillIdentities(data){
  const names=new Map(registry.map(b=>[b.key,b.id]));
  const ensure=key=>{if(!names.has(key)){const id=allocateBillIdentity(data);names.set(key,id);registry.push({key,id});}return names.get(key);};
  for(const e of rows){if(!nameOf(e.item)||isSpace(e))continue;e.item.billId=ensure(seriesKey(e));}
+ ensureBillLabelIdentities(data,rows);
  for(const n of data.settings.noteArchive||[]){if(n.key){try{const parts=JSON.parse(n.key);if(Array.isArray(parts)&&parts[0]!=='My Space')n.billId=ensure(n.key);}catch{}}}
  // Account IDs are independent of account display names.
  const accounts=new Map();
@@ -617,16 +618,16 @@ function updateNoteRecord(data,identity,id,text,remove=false){
 }
 function recordServiceDate(data,key,item,date,actual=false){
  if(!validDate(date))return;
- const identity=noteIdentity({key,item}),set=item.seriesId,archive=data.settings.noteArchive??=[],serviceId=item.serviceId||'',catalog=serviceId?serviceCatalogFor(data,identity).find(s=>s.id===serviceId):null;
+ const identity=noteIdentity({key,item}),set=item.seriesId,archive=data.settings.noteArchive??=[],serviceId=item.serviceId||'',labelId=item.labelId||'',catalog=serviceId?serviceCatalogFor(data,identity).find(s=>s.id===serviceId):null;
  if(actual&&catalog&&validDate(catalog.date)&&date<catalog.date)return;
- const targets=identityRows(data).filter(e=>noteIdentity(e)===identity&&(e.item.serviceId||'')===serviceId&&(set?e.item.seriesId===set||e.item===item:e.item===item||e.item.id===item.id)).map(e=>e.item);
- if(set)for(const r of data.settings.recurringRules||[])if(r.seriesId===set&&r.template&&(r.template.serviceId||'')===serviceId&&!targets.includes(r.template))targets.push(r.template);
+ const targets=identityRows(data).filter(e=>noteIdentity(e)===identity&&(e.item.serviceId||'')===serviceId&&(serviceId||(e.item.labelId||'')===labelId)&&(set?e.item.seriesId===set||e.item===item:e.item===item||e.item.id===item.id)).map(e=>e.item);
+ if(set)for(const r of data.settings.recurringRules||[])if(r.seriesId===set&&r.template&&(r.template.serviceId||'')===serviceId&&(serviceId||(r.template.labelId||'')===labelId)&&!targets.includes(r.template))targets.push(r.template);
  if(!targets.includes(item))targets.push(item);
- const previous=item.serviceDate||'',old=archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&n.id===item.serviceNoteId&&!n.deleted)||archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&!n.deleted&&n.text==='Last service date: '+previous);
+ const previous=item.serviceDate||'',old=archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&n.id===item.serviceNoteId&&!n.deleted)||archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&(serviceId||(n.labelId||'')===labelId)&&!n.deleted&&n.text==='Last service date: '+previous);
  if(actual&&validDate(previous)&&date<previous)return;
  if(catalog)catalog.date=date;
  let note=old;
- if(!note||actual&&previous!==date){note=appendBillNote(data,key,item,'Last service date: '+date,{kind:'service',...(serviceId?{serviceId,serviceLabel:item.serviceLabel||item.subject}: {})});}
+ if(!note||actual&&previous!==date){note=appendBillNote(data,key,item,'Last service date: '+date,{kind:'service',...(labelId?{labelId}:{}),...(serviceId?{serviceId,serviceLabel:item.serviceLabel||item.subject}: {})});}
  else {note.text='Last service date: '+date;note.kind='service';}
  for(const x of targets){if(x!==item&&!x.serviceDate&&!x.serviceNoteId&&actual)continue;x.serviceDate=date;x.serviceNoteId=note.id;}
 }
@@ -1584,6 +1585,12 @@ function serviceBillKey(form){const e=form.elements;return JSON.stringify([e.cat
 function billIdForKey(data,key){return data.settings?.billIdentities?.find(b=>b.key===key)?.id||'';}
 function serviceCatalogFor(data,key){const id=billIdForKey(data,key);return id?(data.settings?.billServices?.[id]||[]):[];}
 function billLabelsFor(data,id){return id?(data.settings?.billLabels?.[id]||[]):[];}
+function ensureBillLabelIdentities(data,rows=identityRows(data)){
+ for(const e of rows){const x=e.item;if(categoryOf(e)!=='Expense'||!x.billId||!String(x.subject||'').trim()||x.serviceId&&!x.labelId)continue;
+  const labels=((data.settings.billLabels??={})[x.billId]??=[]),label=String(x.subject).trim();let entry=labels.find(l=>l.id===x.labelId)||labels.find(l=>sameName(l.label,label));
+  if(!entry){entry={id:x.labelId||crypto.randomUUID(),label};labels.push(entry);}x.labelId=entry.id;
+ }
+}
 function serviceState(form){return form._serviceState;}
 function serviceDraft(form){return serviceState(form)?.services||[];}
 function labelDraft(form){return serviceState(form)?.labels||[];}
@@ -1621,7 +1628,7 @@ function makeServiceState(id,key,form){
  // Old flat service lists remain available without inventing a parent name.
  const labels=savedLabels,services=savedServices;
  for(const e of identityRows(walletData)){const x=e.item;if(x.billId!==id||!x.subject||x.serviceId&&!x.labelId)continue;const label=String(x.subject).trim();if(label&&!labels.some(l=>sameName(l.label,label)))labels.push({id:x.labelId||crypto.randomUUID(),label});}
- return {id,key,existing:!!id,labels,services};
+ return {id,key,existing:!!id,labels,services,savedIds:new Set(services.map(s=>s.id))};
 }
 function syncServiceCatalog(form){
  const box=form.querySelector('#serviceCatalog'),subject=form.querySelector('[data-picker-name="subject"]');if(!box||!subject)return;
@@ -1648,7 +1655,7 @@ function syncServiceCatalog(form){
   if(!s&&previous&&!previous.existing&&oldMain)l=next.labels.find(v=>sameName(v.label,oldMain.label))||l;
   form._labelSelected=l?.id||'';form._serviceSelected=s?.id||'';form._serviceSettingsBaseline=serviceSettingsSnapshot(form);renderServiceCatalog(form);
  }
- box.querySelectorAll('input,select').forEach(i=>i.disabled=!expense);
+ serviceState(form).key=key;box.querySelectorAll('input,select').forEach(i=>i.disabled=!expense);
 }
 function selectEntryLabel(form,value,isNew=false){
  captureServiceDraft(form);
@@ -1671,7 +1678,7 @@ function addServiceDraft(form){
 }
 function readEntryServices(form){
  if(form.elements.category.value!=='Expense')return [];
- captureServiceDraft(form);const rows=serviceDraft(form).filter(s=>!emptyServiceRow(s));
+ captureServiceDraft(form);const rows=serviceDraft(form).filter(s=>!emptyServiceRow(s)||serviceState(form)?.savedIds.has(s.id));
  for(const s of rows){if(!s.label||s.price==null||!Number.isFinite(s.price)||s.price<0||s.date&&!validDate(s.date)||!Number.isInteger(s.every)||s.every<1||s.every>1200||s.reminder!=null&&(!Number.isInteger(s.reminder)||s.reminder<0)){entryTab(form,'service');throw Error('Check the service label, amount and date.');}if(rows.some(t=>t.id!==s.id&&(t.labelId||'')===(s.labelId||'')&&sameName(t.label,s.label))){entryTab(form,'service');throw Error('This service label already exists.');}}
  const selected=selectedService(form);if(selected)form.elements.serviceDate.value=selected.date||'';
  refreshServiceChoices(form);return structuredClone(rows);
