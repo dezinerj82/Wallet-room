@@ -538,8 +538,29 @@ function billIdentityFor(data,key){
  if(!entry){entry={key,id:allocateBillIdentity(data)};registry.push(entry);}
  return entry.id;
 }
+function carryLateExpense(data,item,budgetMonth,knownNew=false){
+ const e={key:'items',item},date=dateOf(item),created=String(item.createdAt||'').slice(0,10);
+ if(!/^\d{4}-\d{2}$/.test(budgetMonth||'')||!validDate(budgetMonth+'-01')||!validDate(date)||monthKey(date)>=budgetMonth||categoryOf(e)!=='Expense'||!dueBill(e)||isPaid(e)||excluded(e)||item.active===false||item.serviceEvent||item.projectId||item.projectTaskId||item.source||item.recurring===true||item.seriesId||item.ruleId||item.historySetId||item.carryOf||item.originMonth||item.wasUncleared||!['pending','unpaid'].includes(stateOf(e)))return false;
+ if(!knownNew&&(!validDate(created)||monthKey(created)<=monthKey(date)))return false;
+ item.historyScheduledDate=date;
+ detachBill(data,item,true,monthDate(budgetMonth,date.slice(8,10)));
+ return true;
+}
+function recoverLateExpenses(data){
+ const ym=data.settings?.budgetMonth;
+ for(const item of data.items||[])carryLateExpense(data,item,ym);
+}
+function billScheduleMembers(e,entries=all()){
+ const key=sharedBillKey(e);
+ if(e.key==='savings')return entries.filter(a=>a.key==='savings'&&isSavingsContribution(a)&&sharedBillKey(a)===key);
+ return entries.filter(a=>!isSpace(a)&&a.key!=='savings'&&sharedBillKey(a)===key&&categoryOf(a)===categoryOf(e));
+}
+function billScheduleDate(item){
+ return item.carryOf&&!item.historySetId&&validDate(item.historyScheduledDate)?item.historyScheduledDate:dateOf(item);
+}
 function ensureBillIdentities(data){
  data.settings??={};if(!data.settings.billHistoryMigrated&&validDate((data.settings.budgetMonth||'')+'-01')){const rows=data.items||[],oldById=new Map(rows.map(x=>[x.id,x]));for(const x of rows){if(x.carryOf&&x.recurring===false){const original=oldById.get(x.carryOf);if(original?.seriesId){x.historySetId=original.seriesId;x.historyScheduledDate=original.scheduledDate||dateOf(original);}x.wasUncleared=true;if(!rawPaid(x)&&!rawExcluded(x))x.status='Uncleared';for(const k of ['seriesId','ruleId','scheduledDate'])delete x[k];}else if(rawPaid(x)&&x.seriesId&&validDate(dateOf(x))&&monthKey(dateOf(x))<data.settings.budgetMonth){detachBill(data,x,false);}}data.settings.billHistoryMigrated=true;}
+ recoverLateExpenses(data);
  const registry=data.settings.billIdentities??=[],rows=identityRows(data);
  const names=new Map(registry.map(b=>[b.key,b.id]));
  const ensure=key=>{if(!names.has(key)){const id=allocateBillIdentity(data);names.set(key,id);registry.push({key,id});}return names.get(key);};
@@ -1362,7 +1383,7 @@ function setView(view){
  expandRecurring(walletData,horizon());const entries=all().filter(e=>nameOf(e.item));renderSummary(entries);
  if(view==='2 Months'){
  const ym=currentMonth();
- walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.length===1&&isUncleared(x.members[0])?'color:#c94f4f':'')+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
+ walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.some(isUncleared)?'color:#c94f4f':'')+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
  walletSide.innerHTML=panel('My Space','purple',sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(e=>row(e,mainBillDate(String(e.item.createdAt||'').slice(0,10))||'Date unknown',false,false)).join(''))+panel('Records','orange',upcomingRecordRows(entries));
  }else if(view==='My Space'){
  walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions"><button type="button" data-add-space>+ Add</button></div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
@@ -1504,7 +1525,7 @@ function renderItemSummary(key,index,series=false,weeklyMonth=false){
  const field=(value,html=false)=>'<div><span class="cell-text">'+(html?value||'':esc(value||''))+'</span></div>';
  const fields=field(x.subject)+field(accounting(amount),true)+(info.recurring?field('Repeat')+field(recurrenceLabel(x,'Monthly')):'')+(x.serviceDate?field('Last service date')+field(tableDate(x.serviceDate)):'');
  const deduction=x.savingsAccount&&savingsPart(x)>0?field('Deduction')+field(money(savingsPart(x))+' ('+x.savingsAccount+')'):'';
- const actions=(info.recurring||x.historySetId?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
+ const actions=(info.recurring||x.historySetId||key==='items'&&categoryOf(ref)==='Expense'&&billScheduleMembers(ref).some(a=>a.item!==x&&validDate(dateOf(a.item))&&!excluded(a)&&a.item.active!==false)?'<button type="button" data-schedule="'+key+':'+index+'">Payment schedule</button>':'')+(latestNote(ref)?'<button type="button" data-note-history="'+esc(noteIdentity(ref))+'">Note</button>':'');
  return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-delete="'+(isSavingsContribution(ref)?'contribution':key)+':'+index+'">Delete</button><button type="button" data-edit="'+key+':'+index+'"'+(weekly?' data-weekly-edit':'')+'>Edit</button><button type="button" data-close>Close</button></div></div><div class="item-summary-heading"><h2 style="'+(paid?'color:#a3abae;text-decoration:line-through':isUncleared(ref)?'color:#c94f4f':'')+'">'+esc((isUncleared(ref)?'> ':'')+nameOf(x))+'</h2>'+(date?'<p class="muted">'+esc(mainBillDate(date))+'</p>':'')+'</div><div class="recurrence-fields summary-fields item-summary-fields" style="'+(paid?'color:#a3abae;text-decoration:line-through':(x.carryOf||stateOf(ref)==='uncleared')?'color:#c94f4f':'')+'">'+fields+deduction+'</div>'+(actions?'<div class="wallet-actions item-summary-actions">'+actions+'</div>':'');
 }
 function showSeries(key,index){
@@ -1518,7 +1539,7 @@ function showSchedule(key,index){openDetail('schedule',key,index);}
 function paymentScheduleGroups(entries,from=''){
  const groups=new Map();
  for(const e of ordered(entries)){
-  const x=e.item,date=dateOf(x),ym=monthKey(date);
+  const x=e.item,date=billScheduleDate(x),ym=monthKey(date);
   if(!validDate(date)||(from&&ym<from)||excluded(e)||x.active===false)continue;
   const weekly=isWeeklyBill(e),key=weekly?JSON.stringify([x.seriesId||seriesKey(e),ym]):e.key+':'+e.index;
   const amount=amountOf(x)==null||amountOf(x)===''?null:Number(amountOf(x));
@@ -1527,13 +1548,13 @@ function paymentScheduleGroups(entries,from=''){
  }
  return [...groups.values()].map(g=>{
   const first=g.members[0],weekly=g.members.every(isWeeklyBill),paid=g.members.every(isPaid),iou=g.members.length===1&&isUncleared(first);
-  return {...g,amount:g.amount===null?null:roundMoney(g.amount),date:weekly?weeklyDueDate(first,g.month):dateOf(first.item),weekly,status:paid?'Cleared':iou?'Uncleared':'',paid,iou};
+  return {...g,amount:g.amount===null?null:roundMoney(g.amount),date:weekly?weeklyDueDate(first,g.month):billScheduleDate(first.item),weekly,status:paid?'Cleared':iou?'Uncleared':'',paid,iou};
  }).sort((a,b)=>a.date.localeCompare(b.date));
 }
 function renderGroupedSchedule(name,entries,fallback){
  const groups=paymentScheduleGroups(entries);
  if(!groups.length)return dialogHead(name)+'<p class="muted">No payments.</p>';
- const years=new Map(),seed=entries[0],scope=seed?.item.seriesId||seed?.item.historySetId||(seed?sharedBillKey(seed):name);
+ const years=new Map(),seed=entries[0],scope=seed?sharedBillKey(seed):name;
  for(const g of groups){const y=g.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(g);}
  return dialogHead(name)+[...years].map(([year,rows])=>{
   const key='schedule:'+JSON.stringify([scope,year]),collapsed=!!walletData?.settings?.scheduleCollapsed?.[key];
@@ -1544,9 +1565,8 @@ function renderGroupedSchedule(name,entries,fallback){
  }).join('');
 }
 function renderSchedule(key,index){
- const e={key,index,item:list(key)[index]};if(!e.item)return;const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
- const setId=e.item.seriesId||e.item.historySetId,ids=new Set(info.members.map(a=>a.item.id).filter(Boolean)),carried=all().filter(a=>(setId&&(a.item.seriesId===setId||a.item.historySetId===setId)||a.item.carryOf&&ids.has(a.item.carryOf))&&!info.members.some(b=>b.key===a.key&&b.index===a.index));
- return renderGroupedSchedule(nameOf(e.item),[...info.members,...carried],'Monthly');
+ const e={key,index,item:list(key)[index]};if(!e.item)return;
+ return renderGroupedSchedule(nameOf(e.item),billScheduleMembers(e),'Monthly');
 }
 const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
@@ -1852,7 +1872,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
     }else if(e){
      if(dest!==key){if(key==='projects')removeProjectLinks(data,x.id);if(x.ruleId){data.settings??={};data.settings.suppressedOccurrences??=[];data.settings.suppressedOccurrences.push(x.id);}data[key].splice(index,1);delete updated.seriesId;delete updated.ruleId;delete updated.scheduledDate;data[dest].push(updated);}
      else{if(category==='Expense'&&key==='items'&&dateOf(x)&&validDate(date)&&monthKey(dateOf(x))!==monthKey(date)&&!isPaid(ref)&&v.scope==='one'){const movedDate=updated.date;updated.date=dateOf(x);detachBill(data,updated,true,movedDate);}else if(info.recurring&&key==='items'&&dateOf(x)){updated.recurring=true;updated.frequency=x.frequency||frequency;updated.interval=x.interval||1;updated.endDate=x.endDate||'';updated.weekdays=x.weekdays||{};if(x.frequency==='Weekly'&&v.frequency==='Weekly'){const weekday=new Date(dateOf(x)+'T12:00:00').getDay();updated.amount=Object.hasOwn(week,weekday)?week[weekday]:amountOf(x);if(weeklyEdit){updated.date=dateOf(x);const day=Number(date.slice(8,10));if(validDate(date))for(const item of data.items)if(item.seriesId===x.seriesId&&monthKey(dateOf(item))===monthKey(dateOf(x))&&!item.carryOf)item.paymentDay=day;updated.paymentDay=day||x.paymentDay;}}}data[key][index]=updated;}
-    }else data[dest].push(updated);
+    }else{if(dest==='items'&&category==='Expense')carryLateExpense(data,updated,data.settings.budgetMonth,true);data[dest].push(updated);}
     if(dest==='projects')syncProjectBudget(data,updated);
    };
    if(entryPair?.preparing){form._preparedMutation=mutation;return;}
