@@ -52,8 +52,7 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 .wallet-card.purple { --accent:#ab96c6; --marker:#dbcaeb; }
 .wallet-card.yellow { --accent:#c6ae59; --marker:#f2e2a3; }
 .marker { display:inline-block; position:relative; isolation:isolate; padding:var(--stat-label-padding,0 .18em); width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
-.marker::before,.marker::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::after,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::after { content:""; position:absolute; inset:0 -.14em; z-index:-1; background:var(--hover-marker,var(--marker,#bad9e5)); opacity:var(--stat-marker-opacity,.78); clip-path:polygon(2% 13%,8% 7%,19% 12%,29% 4%,40% 9%,54% 3%,66% 10%,78% 5%,94% 10%,98% 19%,96% 30%,100% 42%,97% 54%,99% 67%,95% 77%,98% 89%,87% 93%,74% 88%,61% 96%,49% 89%,38% 96%,25% 89%,12% 95%,2% 86%,5% 70%,0 58%,4% 45%,0 30%); transform:rotate(-1.5deg); }
-.marker::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::after,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::after,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::after { inset:3px -.2em 2px; transform:rotate(1deg); opacity:var(--stat-marker-after-opacity,.46); }
+.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::before { content:""; position:absolute; inset:1px -.22em; z-index:-1; background:var(--hover-marker,var(--marker,#bad9e5)); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); font-size:var(--normal); gap:var(--gap); }
@@ -79,13 +78,12 @@ button:focus-visible { outline:2px solid var(--teal); outline-offset:2px; }
 #mainPage #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
 .wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
-.wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,2fr) minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 672px); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
-.wallet-workspace:not([data-view="2 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; align-content:stretch; }
-.wallet-months { display:grid; grid-template-columns:var(--months-columns,repeat(2,minmax(0,1fr))); gap:var(--gap); min-height:0; }
-.wallet-side { display:grid; grid-template-columns:var(--side-columns,minmax(0,1fr)); grid-template-rows:var(--side-rows,1fr 1fr); gap:var(--gap); min-height:0; }
+.wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 672px); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
+.wallet-workspace:not([data-view="3 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; align-content:stretch; }
+.wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,hidden); }
 .wallet-view { min-height:0; overflow:hidden; }
 .wallet-card h3,.wallet-dialog h3 { font-size:var(--small-heading); font-weight:600; }
-.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-side .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3 { font-size:var(--subtitle); }
+.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:var(--small-text); }
 .calendar-heading { font-size:var(--subtitle); font-weight:600; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:0; }
@@ -127,11 +125,9 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-row[data-payment-row] { gap:var(--gap); }
 .wallet-row[data-payment-row] > .entry-row { flex:1; margin-bottom:0; }
 .wallet-row[data-payment-row] > button[data-pay] { flex:none; font-size:var(--normal); white-space:nowrap; }
-.wallet-months .wallet-scroll,.wallet-side .wallet-scroll { display:grid; align-content:start; grid-auto-rows:max-content; gap:0; min-width:0; overflow-x:hidden; }
+.wallet-months .wallet-scroll { display:grid; align-content:start; grid-auto-rows:max-content; gap:0; min-width:0; overflow-x:hidden; }
 .wallet-months .wallet-scroll { grid-template-columns:var(--month-payment-tracks,minmax(0,6fr) minmax(0,3fr) minmax(0,1fr)); }
 .wallet-months .wallet-row[data-payment-row] { display:grid; grid-column:1/-1; grid-template-columns:subgrid; gap:0; }
-.wallet-side .purple .wallet-scroll { grid-template-columns:minmax(0,8fr) minmax(0,2fr); }
-.wallet-side .orange .wallet-scroll { grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,2fr); }
 .wallet-months .wallet-scroll > .entry-row,.wallet-months .wallet-row[data-payment-row] > .entry-row { display:grid; grid-column:1/3; grid-template-columns:subgrid; gap:0; padding-right:0; align-items:center; }
 .wallet-months .wallet-scroll .entry-row > span:first-child { width:auto; justify-self:stretch; white-space:nowrap; overflow:clip visible; max-width:100%; padding:0 calc(var(--gap)/2) 0 0; }
 .wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; padding:0; }
@@ -144,9 +140,6 @@ small,.record-summary small { font-size:var(--small-text); }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"],.wallet-dialog button.month-payment-toggle[aria-checked="true"] { background:var(--orange); }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after,.wallet-dialog button.month-payment-toggle[aria-checked="true"]::after { transform:translateX(calc(18.6667 * var(--unit))); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible),.wallet-dialog button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
-.wallet-side .wallet-scroll > .entry-row { display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; }
-.wallet-side .wallet-scroll > .entry-row > * { text-align:left; min-width:0; max-width:100%; white-space:nowrap; overflow:clip visible; overflow-wrap:normal; padding-right:calc(var(--gap)/2); }
-.wallet-side .wallet-scroll > .entry-row > :last-child { white-space:nowrap; padding-right:0; text-align:right; }
 #clearMonthForm .wallet-row > button[data-pay] { background:var(--rose); justify-self:start; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
 #clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); }
@@ -160,7 +153,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-cell { font-weight:400; background:#fff; min-height:calc(106.6667 * var(--unit)); padding:calc(8.5333 * var(--unit)); min-width:0; font-size:var(--small-text); display:grid; grid-template-columns:minmax(0,7fr) minmax(0,3fr); grid-auto-rows:max-content; align-content:start; }
 .calendar-cell .calendar-day { font-size:inherit; grid-column:1/-1; }
 .calendar-event { font-weight:400; --cell-overflow:ellipsis; font-size:var(--small-text); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:.3em; width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:hidden; }
-.calendar-event > span::before { content:""; background:#76d6b8; border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); position:absolute; left:0; top:50%; transform:translateY(-50%); }
+.calendar-event[data-timed] > span::before { content:""; background:var(--event-color,#76d6b8); border-radius:9999px; height:1.15em; width:calc(6.6667 * var(--unit)); flex:none; }
 .calendar-event > span,.cell-text { display:inline-block; max-width:100%; overflow:clip visible; text-overflow:var(--cell-overflow,clip); white-space:nowrap; min-width:0; vertical-align:bottom; text-decoration:inherit; }
 .calendar-event small,.accounting > span:last-child { font-size:inherit; text-align:var(--stat-value-align,right); white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .calendar-event > span { text-decoration:underline; text-decoration-color:var(--accent,#8ebacb); text-underline-offset:.2em; position:relative; padding-left:calc(6.6667 * var(--unit) + .35em); padding-right:.35em; }
@@ -175,14 +168,13 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-grid[data-mobile-calendar] { grid-template-columns:minmax(0,1fr); }
 .calendar-mobile-week { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:calc(4 / 3 * var(--unit)); position:relative; isolation:isolate; }
 .calendar-mobile-week > button.calendar-cell { border-radius:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:center; gap:var(--compact-gap); position:relative; height:calc(106.6667 * var(--unit)); }
-.calendar-mobile-week > button.calendar-cell > .calendar-day { position:relative; z-index:2; min-height:16px; line-height:16px; min-width:16px; text-align:center; }
-.calendar-mobile-week > button.calendar-cell[aria-expanded="true"] > .calendar-day { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
-.calendar-mobile-week > .calendar-highlight { position:absolute; height:19px; top:4px; z-index:1; pointer-events:none; padding:0; }
-.calendar-timed-dot { width:6px; height:6px; border-radius:50%; background:#76d6b8; display:inline-block; flex:none; }
+.calendar-mobile-week > button.calendar-cell > .calendar-day { position:relative; z-index:2; height:24px; width:24px; display:grid; place-items:center; border-radius:50%; text-align:center; flex:none; }
+.calendar-mobile-week > button.calendar-cell[aria-expanded="true"] > .calendar-day { font-weight:600; text-decoration:underline; text-underline-offset:3px; box-shadow:0 0 0 1px var(--teal); }
+.calendar-mobile-week .calendar-highlight { display:flex; align-items:center; justify-content:center; gap:3px; }
+.calendar-timed-dot { width:6px; height:6px; border-radius:50%; background:var(--event-color,#76d6b8); display:inline-block; flex:none; }
 .calendar-mobile-detail { background:white; padding:var(--card) var(--compact-gap); display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
 .calendar-mobile-detail .calendar-event { grid-template-columns:minmax(0,1fr) max-content; font-size:var(--small-text); margin:0; gap:var(--compact-gap); padding:2px 0; overflow:visible; }
 .calendar-mobile-detail .calendar-event > span { display:flex; align-items:center; gap:var(--compact-gap); padding:0; text-decoration:none; min-width:0; white-space:normal; overflow-wrap:anywhere; }
-.calendar-mobile-detail .calendar-event > span::before { content:none; }
 .calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
 .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
 .wallet-dialog { --popup-tracks:minmax(0,60fr) minmax(0,24fr) minmax(0,15fr); position:fixed; inset:0; z-index:100; border:1px solid #ab96c6; border-radius:var(--radius); color:var(--teal); background:#fff; width:max-content; max-width:var(--popup-viewport-width,90vw); height:fit-content; max-height:min(85dvh,calc(1224 * var(--unit))); padding:var(--card); font:inherit; box-shadow:0 calc(8 * var(--unit)) calc(32 * var(--unit)) #194b5920; overflow:auto; }
@@ -227,7 +219,6 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-picker-options .wallet-row { gap:var(--gap); align-items:center; }
 .wallet-picker-options .wallet-actions { margin-top:0; }
 .wallet-form .record-grid { flex:none; }
-.calendar-event.extra > span::before { background:var(--extra-bill); }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(var(--entry-columns,3),minmax(0,1fr)); gap:var(--gap); align-content:start; }
 .wallet-form #weeklyField { --checkbox-accent:#76d6b8; display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
 .wallet-form input[type=checkbox] { accent-color:var(--checkbox-accent,auto); width:calc(52 / 3 * var(--unit)); height:calc(52 / 3 * var(--unit)); margin:calc(4 * var(--unit)) calc(4 * var(--unit)) calc(4 * var(--unit)) calc(16 / 3 * var(--unit)); }
@@ -283,8 +274,8 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
  .wallet-header { flex-wrap:wrap; }
  .wallet-stats { grid-template-columns:repeat(5,minmax(120px,1fr)); overflow-x:auto; flex:none; }
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--compact-gap); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
- :root { --popup-viewport-width:94vw; --record-row-min-width:calc(800 * var(--unit)); --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:400px minmax(200px,1fr); --workspace-overflow:auto; --months-columns:repeat(2,minmax(0,1fr)); --month-payment-tracks:minmax(0,50fr) minmax(0,35fr) minmax(0,15fr); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-align:center; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
- .wallet-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:minmax(0,1fr); } .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .wallet-dialog:has(#walletEntry) { width:min(720px,94vw); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:calc(480 * var(--unit)); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
+ :root { --popup-viewport-width:94vw; --record-row-min-width:calc(800 * var(--unit)); --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,400px); --month-payment-tracks:minmax(0,50fr) minmax(0,35fr) minmax(0,15fr); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid #8ebacb; --summary-panel-radius:calc(16 * var(--unit)); --summary-panel-padding:calc(32 / 3 * var(--unit)) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid #e8eeee; --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:calc(4 * var(--unit)) calc(8 / 3 * var(--unit)); --summary-card-gap:calc(8 * var(--unit)); --summary-label-align:center; --summary-label-padding:calc(8 / 3 * var(--unit)) calc(4 * var(--unit)); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
+ .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; } .wallet-dialog:has(#walletEntry) { width:min(720px,94vw); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:calc(480 * var(--unit)); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
 }
 @media (prefers-reduced-motion:reduce) { #progressFill { transition:none; } }
 </style>
@@ -310,17 +301,17 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 </section>
 <nav class="wallet-nav" role="tablist" aria-label="Wallet views">
 <button role="tab" type="button" aria-selected="false" data-view="Calendar" aria-controls="walletContent" aria-label="Calendar"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span style="display:var(--nav-label-display,inline)">Calendar</span></button>
-<button role="tab" type="button" aria-selected="true" data-view="2 Months" aria-controls="walletContent" aria-label="2 Months"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/></svg><span style="display:var(--nav-label-display,inline)">2 Months</span></button>
+<button role="tab" type="button" aria-selected="true" data-view="3 Months" aria-controls="walletContent" aria-label="3 Months"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="4" width="4" height="16" rx="1.5"/><rect x="10" y="4" width="4" height="16" rx="1.5"/><rect x="17" y="4" width="4" height="16" rx="1.5"/></svg><span style="display:var(--nav-label-display,inline)">3 Months</span></button>
 <button role="tab" type="button" aria-selected="false" data-view="My Space" aria-controls="walletContent" aria-label="My Space"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span style="display:var(--nav-label-display,inline)">My Space</span></button>
 <button role="tab" type="button" aria-selected="false" data-view="Records" aria-controls="walletContent" aria-label="Records"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h6"/></svg><span style="display:var(--nav-label-display,inline)">Records</span></button>
 <button type="button" id="clearBill" hidden>Clear Bill</button><button role="tab" type="button" aria-selected="false" data-view="Trash" aria-controls="walletContent" aria-label="Trash"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span style="display:var(--nav-label-display,inline)">Trash</span></button>
 </nav>
-<section class="wallet-workspace" id="walletWorkspace" data-view="2 Months">
-<div id="walletContent" class="wallet-months wallet-view" role="tabpanel" aria-label="2 Months">
+<section class="wallet-workspace" id="walletWorkspace" data-view="3 Months">
+<div id="walletContent" class="wallet-months wallet-view" role="tabpanel" aria-label="3 Months">
 <section class="wallet-card"><h3 id="firstMonth"></h3></section>
 <section class="wallet-card"><h3 id="secondMonth"></h3></section>
+<section class="wallet-card"><h3 id="thirdMonth"></h3></section>
 </div>
-<aside class="wallet-side" id="walletSide"><section class="wallet-card"><h3>Projects</h3></section><section class="wallet-card"><h3>Records</h3></section></aside>
 </section>
 </main>
 <dialog id="entryDialog" class="wallet-dialog"></dialog>
@@ -334,7 +325,7 @@ function setProgress(value){status.classList.remove('error');status.textContent=
 function resetProgress(){progress.hidden=true;fill.style.width='0%';progress.setAttribute('aria-valuenow','0');}
 function fail(message){resetProgress();status.classList.add('error');status.textContent=message;login.disabled=false;}
 let walletData=null,rawSignature='';
-const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace'), walletSide=document.getElementById('walletSide');
+const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace');
 const mobileLayout=window.matchMedia('(width < 1440px)'),calendarCompactLayout=window.matchMedia('(width <= 412px)');
 function placeClearBill(){const b=document.getElementById('clearBill');if(mobileLayout.matches){document.getElementById('addItem').after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(b);}}
 mobileLayout.addEventListener('change',placeClearBill);calendarCompactLayout.addEventListener('change',()=>{if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
@@ -349,7 +340,7 @@ const popupMonth=value=>{const s=String(value||'');return /^\d{4}(0[1-9]|1[0-2])
 const paidText=(value,paid=false)=>esc(value);
 const accounting=(x,absolute=false,paid=false)=>x==null||x===''?'':'<span class="accounting" title="'+esc(money(absolute?Math.abs(Number(x)):x))+'"><span>'+paidText('RM',paid)+'</span><span>'+paidText(Math.round(absolute?Math.abs(Number(x)):Number(x)).toLocaleString('en-MY'),paid)+'</span></span>';
 const dialog=document.getElementById('entryDialog');
-let viewName='2 Months',recordsMode='By Event',calendarDate=new Date(),trashSelection=-1,calendarSelectedDate='';
+let viewName='3 Months',recordsMode='By Event',calendarDate=new Date(),trashSelection=-1,calendarSelectedDate='';
 const list=(key)=>Array.isArray(walletData?.[key])?walletData[key]:[];
 const all=()=>['items','projects','records','savings','iou'].flatMap(key=>list(key).map((item,index)=>({item,key,index})).filter(e=>e.item&&typeof e.item==='object'));
 const nameOf=x=>x.name??x.title??x.item??'';
@@ -1373,14 +1364,13 @@ function selectTrash(index){
 function setView(view){
  trashSelection=-1;viewName=view;
  for(const tab of mainPage.querySelectorAll('[role="tab"]'))tab.setAttribute('aria-selected',String(tab.dataset.view===view));
- walletWorkspace.dataset.view=view;walletSide.hidden=view!=='2 Months';
+ walletWorkspace.dataset.view=view;
  walletContent.setAttribute('aria-label',view);
- walletContent.className='wallet-view'+(view==='2 Months'?' wallet-months':'');
+ walletContent.className='wallet-view'+(view==='3 Months'?' wallet-months':'');
  expandRecurring(walletData,horizon());const entries=all().filter(e=>nameOf(e.item));renderSummary(entries);
- if(view==='2 Months'){
+ if(view==='3 Months'){
  const ym=currentMonth();
- walletContent.innerHTML=[0,1].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),offset?'green':'',monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.some(isUncleared)?'color:#c94f4f':'')+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
- walletSide.innerHTML=panel('My Space','purple',sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(e=>row(e,mainBillDate(String(e.item.createdAt||'').slice(0,10))||'Date unknown',false,false)).join(''))+panel('Records','orange',upcomingRecordRows(entries));
+ walletContent.innerHTML=[0,1,2].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),['','green','purple'][offset],monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.some(isUncleared)?'color:#c94f4f':'')+'" title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text'+(x.extra?' marker extra-bill':'')+'">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
  }else if(view==='My Space'){
  walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions"><button type="button" data-add-space>+ Add</button></div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
  }else if(view==='Records'){
@@ -1406,7 +1396,7 @@ function mobileCalendarEvents(groups){
 }
 function renderCalendarDay(events,selected){
  const timeLabel=t=>{const [h,min]=t.split(':').map(Number);return (h%12||12)+':'+String(min).padStart(2,'0')+' '+(h<12?'AM':'PM');};
- const detail=e=>'<button type="button" class="calendar-event" data-paid-row="'+e.paid+'" '+e.action+' style="'+(e.uncleared?'color:#c94f4f':'')+'"><span>'+(e.time?'<i class="calendar-timed-dot" aria-hidden="true"></i><span class="cell-text">'+esc(e.name)+'</span>':'<span class="marker" style="--marker:'+e.marker+'">'+esc(e.name)+'</span>')+'</span><small>'+(e.time?esc(timeLabel(e.time))+(e.amount!=null?' · '+esc(money(e.amount)):''):accounting(e.amount))+'</small></button>';
+ const detail=e=>'<button type="button" class="calendar-event" data-paid-row="'+e.paid+'" '+(e.time?'data-timed ':'')+e.action+' style="'+(e.uncleared?'color:#c94f4f':'')+'"><span>'+(e.time?'<span class="cell-text">'+esc(e.name)+'</span>':'<span class="marker" style="--marker:'+e.marker+'">'+esc(e.name)+'</span>')+'</span><small>'+(e.time?esc(timeLabel(e.time))+(e.amount!=null?' · '+esc(money(e.amount)):''):accounting(e.amount))+'</small></button>';
  const rows=events.filter(e=>e.start<=selected&&e.end>=selected);
  return '<div class="calendar-mobile-detail"><h3><span class="marker">'+esc(displayDate(selected))+'</span></h3>'+(rows.map(detail).join('')||'<p class="muted">No events</p>')+'</div>';
 }
@@ -1415,15 +1405,9 @@ function mobileCalendarWeeks(events,start,m,selected,now,expanded=true){
  const weeks=Array.from({length:6},(_,w)=>{
   const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return d;});
   const keys=days.map(dayKey),onDate=k=>events.filter(e=>e.start<=k&&e.end>=k);
-  const cells=days.map((d,i)=>{const k=keys[i],es=onDate(k);return '<button type="button" class="calendar-cell'+(k<now?' past':'')+'" data-calendar-date="'+k+'" aria-expanded="'+(k===selected)+'" aria-label="'+esc(displayDate(k)+', '+es.length+' events')+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'">'+d.getDate()+'</span>'+(es.some(e=>e.time)?'<i class="calendar-timed-dot" aria-hidden="true"></i>':'')+'</button>';}).join('');
-  const highlights=events.filter(e=>!e.time).map(e=>{
-   const covered=keys.map((k,i)=>e.start<=k&&e.end>=k?i:-1).filter(i=>i>=0);if(!covered.length)return '';
-   const a=covered[0],b=covered.at(-1),single=e.start===e.end,left=keys[a]===e.start?9:0,right=keys[b]===e.end?9:0;
-   const position=single?'left:calc('+((a+.5)*100/7)+'% - 11px);width:22px':'left:calc('+(a*100/7)+'% + '+left+'px);width:calc('+((b-a+1)*100/7)+'% - '+(left+right)+'px)';
-   return '<span class="marker calendar-highlight" aria-hidden="true" style="--marker:'+e.marker+';'+position+'"></span>';
-  }).join('');
+  const cells=days.map((d,i)=>{const k=keys[i],es=onDate(k),allDay=es.find(e=>!e.time),timed=es.filter(e=>e.time),color=allDay?allDay.marker:timed.length?'#76d6b8':'transparent';return '<button type="button" class="calendar-cell'+(k<now?' past':'')+'" data-calendar-date="'+k+'" aria-expanded="'+(k===selected)+'" aria-label="'+esc(displayDate(k)+', '+es.length+' events')+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'" style="background:'+color+'">'+d.getDate()+'</span><span class="calendar-highlight" aria-hidden="true">'+timed.map(e=>'<i class="calendar-timed-dot"></i>').join('')+'</span></button>';}).join('');
   const details=expanded&&keys.includes(selected)?renderCalendarDay(events,selected):'';
-  return '<div class="calendar-mobile-week">'+cells+highlights+'</div>'+details;
+  return '<div class="calendar-mobile-week">'+cells+'</div>'+details;
  }).join('');
  return '<div class="calendar-grid" data-mobile-calendar>'+weekdays+weeks+'</div>';
 }
@@ -2346,7 +2330,7 @@ function initialize(){
  if(document.fonts)await document.fonts.ready;
  checkSession(current);
  calendarDate=new Date(currentMonth()+'-01T12:00:00');
- setView('2 Months');
+ setView('3 Months');
  setProgress(100);
  await new Promise(resolve=>setTimeout(resolve,220));
  checkSession(current);
