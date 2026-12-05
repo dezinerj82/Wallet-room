@@ -140,7 +140,7 @@ small,.record-summary small { font-size:var(--small-text); }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"],.wallet-dialog button.month-payment-toggle[aria-checked="true"] { background:var(--orange); }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after,.wallet-dialog button.month-payment-toggle[aria-checked="true"]::after { transform:translateX(calc(18.6667 * var(--unit))); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible),.wallet-dialog button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
-#clearMonthForm .wallet-row > button[data-pay] { background:var(--rose); justify-self:start; }
+#clearMonthForm .wallet-row > button[data-pay] { justify-self:end; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
 #clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); }
 #clearMonthForm .clear-paid-part { display:block; color:#666; background:#eee; border-radius:var(--small-radius); width:fit-content; padding:calc(2.6667 * var(--unit)) var(--compact-gap); }
@@ -1134,7 +1134,7 @@ function renderClearBillRows(bills){
  return groups.map(g=>{
   const paid=g.members.every(isPaid),mixed=g.members.some(isPaid)&&!paid,refs=g.members.map(e=>e.key+':'+e.index).join(',');
   const label=nameOf(g.e.item)+(g.e.item.originMonth?' ('+popupMonth(g.e.item.originMonth)+')':'');
-  return '<div class="wallet-row popup-data-row" data-payment-row data-paid-row="'+paid+'">'+popupCell(paidText(label,paid)+(mixed?'<small class="clear-paid-part">'+accounting(g.paidAmount)+' Paid'+'</small>':''))+popupCell(accounting(g.amount))+'<button type="button" data-pay="'+esc(refs)+'" aria-pressed="'+paid+'" aria-label="'+esc((paid?'Mark unpaid: ':'Mark paid: ')+label)+'">'+(paid?paidText('Paid',true):'Unpaid')+'</button></div>';
+  return '<div class="wallet-row popup-data-row" data-payment-row data-paid-row="'+paid+'">'+popupCell(paidText(label,paid)+(mixed?'<small class="clear-paid-part">'+accounting(g.paidAmount)+' Paid'+'</small>':''))+popupCell(accounting(g.amount,false,paid))+'<button type="button" class="month-payment-toggle" role="switch" data-pay="'+esc(refs)+'" aria-checked="'+paid+'" aria-label="Payment status for '+esc(label)+'" title="'+(paid?'Paid, mark unpaid':'Unpaid, mark paid')+'"></button></div>';
  }).join('')+'<div class="wallet-row popup-data-row">'+popupCell('Paid')+popupCell(accounting(totals.paid))+popupCell('')+'</div><div class="wallet-row popup-data-row">'+popupCell('Unpaid')+popupCell(accounting(totals.unpaid))+popupCell('')+'</div>';
 }
 function refreshClearBill(){
