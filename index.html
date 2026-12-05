@@ -622,12 +622,13 @@ function updateNoteRecord(data,identity,id,text,remove=false){
 function recordServiceDate(data,key,item,date,actual=false){
  if(!validDate(date))return;
  const identity=noteIdentity({key,item}),set=item.seriesId,archive=data.settings.noteArchive??=[],serviceId=item.serviceId||'',catalog=serviceId?serviceCatalogFor(data,identity).find(s=>s.id===serviceId):null;
- if(actual&&catalog&&validDate(catalog.date)&&date<catalog.date)return;if(catalog)catalog.date=date;
+ if(actual&&catalog&&validDate(catalog.date)&&date<catalog.date)return;
  const targets=identityRows(data).filter(e=>noteIdentity(e)===identity&&(e.item.serviceId||'')===serviceId&&(set?e.item.seriesId===set||e.item===item:e.item===item||e.item.id===item.id)).map(e=>e.item);
- if(set)for(const r of data.settings.recurringRules||[])if(r.seriesId===set&&r.template&&!targets.includes(r.template))targets.push(r.template);
+ if(set)for(const r of data.settings.recurringRules||[])if(r.seriesId===set&&r.template&&(r.template.serviceId||'')===serviceId&&!targets.includes(r.template))targets.push(r.template);
  if(!targets.includes(item))targets.push(item);
  const previous=item.serviceDate||'',old=archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&n.id===item.serviceNoteId&&!n.deleted)||archive.find(n=>n.key===identity&&(n.serviceId||'')===serviceId&&!n.deleted&&n.text==='Last service date: '+previous);
  if(actual&&validDate(previous)&&date<previous)return;
+ if(catalog)catalog.date=date;
  let note=old;
  if(!note||actual&&previous!==date){note=appendBillNote(data,key,item,'Last service date: '+date,{kind:'service',...(serviceId?{serviceId,serviceLabel:item.subject}: {})});}
  else {note.text='Last service date: '+date;note.kind='service';}
@@ -1587,10 +1588,13 @@ function serviceBillKey(form){const e=form.elements;return JSON.stringify([e.cat
 function serviceCatalogFor(data,key){const id=data.settings?.billIdentities?.find(b=>b.key===key)?.id;return id?(data.settings?.billServices?.[id]||[]):[];}
 function serviceDraft(form){return form._serviceDrafts?.get(form._serviceKey)||[];}
 function selectedService(form){return serviceDraft(form).find(s=>s.id===form._serviceSelected);}
+function serviceSettingsSnapshot(form){
+ const e=form.elements,s={repeat:e.frequency.value,every:Number(e.interval.value||1),reminder:e.reminderValue.value===''?null:Number(e.reminderValue.value),weekdays:{}};if(s.repeat==='Weekly')for(let i=0;i<7;i++)if(e['week'+i].checked)s.weekdays[i]=e['price'+i].value;return s;
+}
 function captureServiceDraft(form,settings=true){
  if(!form._serviceKey)return;
  for(const row of form.querySelectorAll('[data-service-row]')){const s=serviceDraft(form).find(v=>v.id===row.dataset.serviceRow);if(!s)continue;const price=row.querySelector('[data-service-price]');s.price=price.value===''?null:Number(price.value);s.date=normalizeDate(row.querySelector('[data-direct-date]').value);}
- const s=selectedService(form);if(s&&settings&&form.dataset.contractMode!=='true'){const e=form.elements;s.repeat=e.frequency.value;s.every=Number(e.interval.value||1);s.reminder=e.reminderValue.value===''?null:Number(e.reminderValue.value);s.weekdays={};if(s.repeat==='Weekly')for(let i=0;i<7;i++)if(e['week'+i].checked)s.weekdays[i]=e['price'+i].value;}
+ const s=selectedService(form);if(s&&settings&&form.dataset.contractMode!=='true'){const current=serviceSettingsSnapshot(form),baseline=form._serviceSettingsBaseline||{};for(const k of Object.keys(current))if(JSON.stringify(current[k])!==JSON.stringify(baseline[k]))s[k]=current[k];form._serviceSettingsBaseline=current;}
 }
 let serviceFieldId=0;
 function serviceDatePicker(date){return picker('Last service date','serviceRowDate'+(++serviceFieldId),date||'').replace('<span>Last service date</span>','<span hidden>Last service date</span>').replace('class="wallet-date-input"','class="wallet-date-input" style="gap:0;--action-padding:var(--compact-gap)"').replace('data-direct-date pattern=','style="padding-inline:var(--compact-gap)" data-direct-date pattern=');}
@@ -1603,7 +1607,7 @@ function renderServiceCatalog(form){
 function syncServiceCatalog(form){
  const box=form.querySelector('#serviceCatalog'),subject=form.querySelector('[data-picker-name="subject"]');if(!box||!subject)return;
  const e=form.elements,expense=e.category.value==='Expense',key=serviceBillKey(form);
- if(form._serviceKey!==key){captureServiceDraft(form,false);form._serviceDrafts??=new Map();if(!form._serviceDrafts.has(key))form._serviceDrafts.set(key,structuredClone(expense?serviceCatalogFor(walletData,key):[]));form._serviceKey=key;form._serviceSelected=serviceDraft(form).find(s=>s.label===e.subject.value)?.id||'';renderServiceCatalog(form);}
+ if(form._serviceKey!==key){captureServiceDraft(form,false);form._serviceDrafts??=new Map();if(!form._serviceDrafts.has(key))form._serviceDrafts.set(key,structuredClone(expense?serviceCatalogFor(walletData,key):[]));form._serviceKey=key;form._serviceSelected=serviceDraft(form).find(s=>s.label===e.subject.value)?.id||'';form._serviceSettingsBaseline=serviceSettingsSnapshot(form);renderServiceCatalog(form);}
  box.hidden=!expense;box.querySelectorAll('input,select').forEach(i=>i.disabled=!expense);
  form.querySelector('#serviceDateField').hidden=!expense||!!selectedService(form);
 }
@@ -1612,7 +1616,7 @@ function selectEntryService(form,label){
  form._serviceSelected=s?.id||'';const w=form.querySelector('[data-picker-name="subject"]');if(w){pickerInput(w).value=label;w.querySelector('.wallet-picker-button span').textContent=label||'Select label';}
  if(s&&form.dataset.contractMode!=='true'){e.amount.value=s.price??'';e.frequency.value=s.repeat||'None';e.interval.value=s.every||1;e.reminderValue.value=s.reminder??'';e.serviceDate.value=s.date||'';for(let i=0;i<7;i++){e['week'+i].checked=Object.hasOwn(s.weekdays||{},i);e['price'+i].value=s.weekdays?.[i]??'';}form.dataset.reminderEdited='true';}
  else if(!s){e.serviceDate.value='';}
- renderServiceCatalog(form);syncEntryForm(form);syncDefaultEnd(form);
+ form._serviceSettingsBaseline=serviceSettingsSnapshot(form);renderServiceCatalog(form);syncEntryForm(form);syncDefaultEnd(form);
 }
 function addServiceDraft(form){
  const e=form.elements;if(!String(e.name.value).trim()||!String(e.group.value).trim()){showError(Error('Select the bill name and type first.'));return;}
