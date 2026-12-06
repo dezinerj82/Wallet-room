@@ -1395,7 +1395,7 @@ function selectTrash(index){
  const restore=walletContent.querySelector('[data-restore-selected]');if(restore)restore.disabled=trashSelection<0;
 }
 function setView(view){
- trashSelection=-1;viewName=view;
+ const enteringAdmin=view==='Admin'&&viewName!=='Admin';trashSelection=-1;viewName=view;
  for(const tab of mainPage.querySelectorAll('[role="tab"]'))tab.setAttribute('aria-selected',String(tab.dataset.view===view));
  walletWorkspace.dataset.view=view;
  walletContent.setAttribute('aria-label',view);
@@ -1412,7 +1412,7 @@ function setView(view){
  }else if(view==='Trash'){
  const trash=list('trash'),size=Math.ceil(trash.length/3);
  walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<p class="muted" style="--message-size:var(--system-text)">Trash is empty.</p>');
- }else if(view==='Admin'){renderAdmin();if(!adminData&&!adminLoading&&!adminError)loadAdmin();}else if(view==='Calendar'){renderCalendar(entries);}
+ }else if(view==='Admin'){renderAdmin();if(!adminLoading&&(enteringAdmin||!adminData&&!adminError))loadAdmin(enteringAdmin);}else if(view==='Calendar'){renderCalendar(entries);}
  refreshClearBill();refreshDetailWindows();
 }
 
@@ -2498,7 +2498,7 @@ async function loadAdmin(retry=false){
  if(!ready||!folderId)return;if(adminLoading)return adminLoading;if(adminData&&!retry)return;
  const current=generation,access=token,folder=folderId;adminError='';
  if(!access||Date.now()>=tokenExpiresAt){adminError='Reconnect to Google to open the planner.';markExpired();if(viewName==='Admin')renderAdmin();return;}
- const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
+ const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;if(viewName==='Admin'&&(!adminData||!adminEditor&&!adminAddingSub))renderAdmin();refreshDetailWindows();}}})();
  adminLoading=work;return work;
 }
 async function commitAdmin(change){
@@ -2531,7 +2531,7 @@ function renderAdmin(){
  if(!adminTask())adminTaskId=adminData.tasks[0]?.id||'';
  const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'">'+esc(t.title)+'</button>').join('')+'</div>';
  if(!task){walletContent.innerHTML=heading+tabs;return;}
- const taskHead='<div class="wallet-row"><strong style="font-size:var(--small-heading);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(task.title)+'</strong><div class="wallet-actions"><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button>'+adminBadge(adminTaskStatus(task))+'</div></div>';
+ const taskHead='<div class="wallet-row"><strong style="font-size:var(--small-heading);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(task.title)+'</strong><div class="wallet-actions" style="flex:none;flex-wrap:nowrap"><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button>'+adminBadge(adminTaskStatus(task))+'</div></div>';
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
   const exp=adminExpanded.has(sub.id),config=adminConfig(sub.configuration);
   const first='<tr><td><button type="button" class="entry-row" data-admin-expand="'+esc(sub.id)+'" aria-expanded="'+exp+'" title="'+esc(sub.title)+'"><span>'+esc(sub.title)+'</span></button></td><td></td><td><button type="button" class="admin-action" data-admin-add-todo="'+esc(sub.id)+'">+ To-do</button></td></tr>';
