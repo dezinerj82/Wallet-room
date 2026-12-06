@@ -74,7 +74,7 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 #mainPage #clearBill { background:#c9b5f5; margin-left:var(--clear-bill-margin,auto); }
 #mainPage #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
-.wallet-nav button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
+.wallet-nav button[aria-selected="true"],.admin-task-tabs button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
 .wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 672px); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
 .wallet-workspace:not([data-view="3 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; align-content:stretch; }
 .wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,hidden); }
@@ -89,8 +89,8 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .wallet-nav #addItem + #clearBill { margin-left:0; }
 .wallet-nav #clearBill[hidden]+button { margin-left:0; }
 .admin-task-tabs { display:flex; align-items:center; gap:var(--gap); overflow-x:auto; scrollbar-width:none; flex-shrink:0; padding:0 var(--compact-gap); }
-.admin-task-tabs button { flex:none; white-space:nowrap; font-size:var(--small-heading); font-weight:600; --button-bg:transparent; --marker:#dbcaeb; --marker-inset:40% -.08em 5%; padding:var(--compact-gap) 0; }
-.admin-task-tabs button:is(:hover,:active,:focus-visible,[aria-selected="true"]) { background:transparent; --marker:var(--button-outline); }
+.admin-task-tabs button { flex:none; white-space:nowrap; }
+
 .admin-status { display:inline-block; font-size:var(--system-text); font-weight:400; line-height:1.3; border-radius:9999px; padding:calc(4 * var(--unit)) var(--pill); white-space:nowrap; }
 .admin-status[data-status="In progress"] { background:#bad9e5; color:var(--teal); }
 .admin-status[data-status="Pending"] { background:#dbcaeb; color:#715b85; }
@@ -2561,7 +2561,7 @@ function renderAdmin(){
  const heading='<div class="wallet-row">'+title('Project Planner')+'</div>';
  if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>':'<p class="muted">Opening planner…</p>');return;}
  if(!adminTask())adminTaskId=adminData.tasks[0]?.id||'';
- const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'"><span class="marker">'+esc(t.title)+'</span></button>').join('')+'</div>';
+ const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'">'+esc(t.title)+'</button>').join('')+'</div>';
  if(!task){walletContent.innerHTML=heading+tabs;return;}
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
