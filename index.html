@@ -136,7 +136,7 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
 .wallet-scroll::-webkit-scrollbar { display:none; }
-.scroll-buttons { display:flex; justify-content:center; gap:var(--gap); flex:none; }
+.scroll-buttons { display:flex; justify-content:center; gap:var(--gap); flex:none; margin-top:auto; }
 #mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow { background:transparent; padding:var(--compact-gap); flex:none; } #mainPage .scroll-buttons button,#mainPage button.wallet-arrow { font-size:var(--small-text); }
 .scroll-buttons svg,.wallet-arrow svg,.wallet-picker-button svg,#deductionField [data-picker-toggle] svg { width:calc(1.4 * 52 / 3 * var(--unit)); height:calc(52 / 3 * var(--unit)); stroke:#8ebacb; stroke-width:1.8; fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; }
 .entry-row { font-weight:400; display:flex; align-items:center; justify-content:space-between; gap:var(--gap); padding:var(--row-padding); min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
@@ -1470,8 +1470,8 @@ function renderCalendar(entries){
  const events=mobileCalendarEvents(calendarBillGroups(entries)),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
  const compact=calendarCompactLayout.matches;
  if(!compact&&!calendarSelectedDate)calendarSelectedDate=monthKey(today())===monthLabel(calendarDate)?today():dayKey(first);
- const calendar=controls+'<div class="wallet-scroll">'+mobileCalendarWeeks(events,start,m,calendarSelectedDate,today(),compact)+'</div>'+arrows;
- walletContent.innerHTML=heading+(compact?calendar:'<div class="calendar-hours"><div class="wallet-panel">'+calendar+'</div>'+renderCalendarDay(events,calendarSelectedDate,false)+'</div>');
+ const calendar=controls+'<div class="wallet-scroll">'+mobileCalendarWeeks(events,start,m,calendarSelectedDate,today(),compact)+'</div>';
+ walletContent.innerHTML=heading+(compact?calendar:'<div class="calendar-hours"><div class="wallet-panel">'+calendar+'</div>'+renderCalendarDay(events,calendarSelectedDate,false)+'</div>')+arrows;
 }
 function fitCalendarAmounts(){const amounts=[...walletContent.querySelectorAll('[data-calendar-full]')].map(el=>({el,value:el.querySelector('.accounting > span:last-child')})).filter(x=>x.value);for(const {el,value} of amounts)value.textContent=el.dataset.calendarFull;const range=document.createRange();const compact=amounts.filter(({el,value})=>{if(!el.clientWidth)return false;range.selectNodeContents(value);return range.getBoundingClientRect().width>value.getBoundingClientRect().width+.1;});for(const {el,value} of compact)value.textContent=el.dataset.calendarCompact;}
 const pickerIcon=n=>(['date','startDate','endDate','serviceDate'].includes(n)||/^(?:contract(?:Start|End)|serviceRowDate)\d+$/.test(n))?popupIcon('calendar','var(--normal)','wallet-field-icon'):n==='time'?popupIcon('time','var(--normal)','wallet-field-icon'):popupIcon('down','var(--normal)');
@@ -2265,7 +2265,7 @@ function editSavingsBalance(index){
 
 function openSavingsCard(account){if(saving)return;const rows=all().filter(e=>e.key==='savings'&&nameOf(e.item)===account);const chosen=accountRepresentative(rows,currentMonth());if(chosen)showSavings(chosen.index);}
 mainPage.addEventListener('keydown',e=>{const card=e.target.closest('[data-savings-account]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSavingsCard(card.dataset.savingsAccount);}});
-mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(b.id==='adminSettings'){toggleAdminVisibility();return;}if(handleAdminClick(b))return;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarCompactLayout.matches&&calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
+mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(b.id==='adminSettings'){toggleAdminVisibility();return;}if(handleAdminClick(b))return;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarCompactLayout.matches&&calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){const dir=Number(d.scroll);if(viewName==='Admin'){scrollAdmin(dir);}else b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:dir*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
 function handleEditorClick(e,win=dialog){
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);}
@@ -2489,7 +2489,7 @@ async function ensureFolder(access,current){
  });
 }
 
-let adminData=null,adminId=null,adminLoading=null,adminError='',adminTaskId='admin',adminSelectedSub='',adminSelectedTodo='',adminEditor=null;
+let adminData=null,adminId=null,adminLoading=null,adminError='',adminTaskId='admin',adminSelectedSub='',adminSelectedTodo='',adminEditor=null,adminScrollSide='list';
 const adminStates=['In progress','Pending','Complete','Cancel'];
 function adminSeed(){
  const names=[['setup','Setup'],['design','Design'],['bills','Bills & database'],['space','My Space'],['integrations','Integrations'],['admin','Admin'],['checks','Final checks']];
@@ -2512,7 +2512,7 @@ async function ensureAdmin(access,current,folder){
  });
 }
 function syncAdminVisibility(){const show=adminData?.showAdmin!==false;mainPage.querySelector('[data-view="Admin"]').hidden=!show;document.getElementById('adminSettings').setAttribute('aria-pressed',String(show));}
-function resetAdmin(){adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminEditor=null;syncAdminVisibility();}
+function resetAdmin(){adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminEditor=null;adminScrollSide='list';syncAdminVisibility();}
 async function loadAdmin(retry=false){
  if(!ready||!folderId)return;if(adminLoading)return adminLoading;if(adminData&&!retry)return;
  const current=generation,access=token,folder=folderId;adminError='';
@@ -2559,10 +2559,10 @@ function renderAdmin(){
  walletContent.classList.add('wallet-card','wallet-panel');
  const oldTop=walletContent.querySelector('[data-admin-scroll]')?.scrollTop||0,oldTabs=walletContent.querySelector('.admin-task-tabs')?.scrollLeft||0;
  const heading='<div class="wallet-row">'+title('Project Planner')+'</div>';
- if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>':'<p class="muted">Opening planner…</p>');return;}
+ if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>':'<p class="muted">Opening planner…</p>')+arrows;return;}
  if(!adminTask())adminTaskId=adminData.tasks[0]?.id||'';
  const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'">'+esc(t.title)+'</button>').join('')+'</div>';
- if(!task){walletContent.innerHTML=heading+tabs;return;}
+ if(!task){walletContent.innerHTML=heading+tabs+arrows;return;}
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
   const isSub=sel.sub===sub&&!sel.todo;
@@ -2577,7 +2577,7 @@ function renderAdmin(){
   const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration);
   detail='<div class="wallet-row"><strong>'+esc(subject)+'</strong><div class="wallet-actions">'+popupAction('edit','Edit','data-admin-edit')+popupAction('delete','Delete','data-admin-delete')+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
  }
- walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="wallet-row"><span></span><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button></div><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-preview">'+detail+'</div></div></div>';
+ walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="wallet-row"><span></span><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button></div><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-preview">'+detail+'</div></div></div>'+arrows;
  const list=walletContent.querySelector('[data-admin-scroll]');list.scrollTop=oldTop;walletContent.querySelector('.admin-task-tabs').scrollLeft=oldTabs;
 }
 async function toggleAdminVisibility(){
@@ -2588,6 +2588,17 @@ async function toggleAdminVisibility(){
  catch(err){showError(err);}
  finally{button.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
 }
+function scrollAdmin(dir){
+ const list=walletContent.querySelector('.admin-list'),preview=walletContent.querySelector('.admin-preview');
+ const panes=adminScrollSide==='preview'?[preview,list]:[list,preview];
+ const target=panes.find(p=>p&&(dir<0?p.scrollTop>1:p.scrollTop+p.clientHeight<p.scrollHeight-1));
+ target?.scrollBy({top:dir*180,behavior:'smooth'});
+}
+for(const event of ['pointerdown','focusin','wheel'])walletContent.addEventListener(event,e=>{
+ if(viewName!=='Admin')return;
+ if(e.target.closest('.admin-preview'))adminScrollSide='preview';
+ else if(e.target.closest('.admin-list'))adminScrollSide='list';
+},{passive:true});
 function adminSelect(subId,todoId=''){adminSelectedSub=subId;adminSelectedTodo=todoId;adminEditor=null;renderAdmin();}
 function openAdminEditor(kind,subId='',todoId=''){adminSelectedSub=subId||adminSelectedSub;adminSelectedTodo=todoId;adminEditor={kind,subId,todoId};renderAdmin();walletContent.querySelector('[data-admin-form] input')?.focus();}
 async function removeAdminSelection(){
