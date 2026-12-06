@@ -49,7 +49,7 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .wallet-card.purple { --accent:#ab96c6; --marker:#dbcaeb; }
 .wallet-card.yellow { --accent:#c6ae59; --marker:#f2e2a3; }
 .marker { display:inline-block; position:relative; isolation:isolate; padding:var(--stat-label-padding,0 .18em); width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
-.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::before { content:""; position:absolute; inset:1px -.22em; z-index:-1; background:var(--hover-marker,var(--marker,#bad9e5)); border-radius:9999px; }
+.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::before { content:""; position:absolute; inset:var(--marker-inset,1px -.22em); z-index:-1; background:var(--hover-marker,var(--marker,#bad9e5)); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); font-size:var(--normal); gap:var(--gap); }
@@ -89,8 +89,8 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .wallet-nav #addItem + #clearBill { margin-left:0; }
 .wallet-nav #clearBill[hidden]+button { margin-left:0; }
 .admin-task-tabs { display:flex; align-items:center; gap:var(--gap); overflow-x:auto; scrollbar-width:none; flex-shrink:0; padding:2px; }
-.admin-task-tabs button { flex:none; white-space:nowrap; --button-bg:#bad9e5; }
-.admin-task-tabs button[aria-selected="true"] { background:var(--button-outline); }
+.admin-task-tabs button { flex:none; white-space:nowrap; font-size:var(--small-heading); font-weight:600; --button-bg:transparent; --marker:#dbcaeb; --marker-inset:40% -.08em 5%; padding:var(--compact-gap) 0; }
+.admin-task-tabs button:is(:hover,:active,:focus-visible,[aria-selected="true"]) { background:transparent; --marker:var(--button-outline); }
 .admin-status { display:inline-block; font-size:var(--system-text); font-weight:400; line-height:1.3; border-radius:9999px; padding:calc(4 * var(--unit)) var(--pill); white-space:nowrap; }
 .admin-status[data-status="In progress"] { background:#bad9e5; color:var(--teal); }
 .admin-status[data-status="Pending"] { background:#dbcaeb; color:#715b85; }
@@ -2562,7 +2562,7 @@ function renderAdmin(){
  const heading='<div class="wallet-row">'+title('Project Planner')+'</div>';
  if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>':'<p class="muted">Opening planner…</p>');return;}
  if(!adminTask())adminTaskId=adminData.tasks[0]?.id||'';
- const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'">'+esc(t.title)+'</button>').join('')+'</div>';
+ const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'"><span class="marker">'+esc(t.title)+'</span></button>').join('')+'</div>';
  if(!task){walletContent.innerHTML=heading+tabs;return;}
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
