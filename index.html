@@ -1313,7 +1313,7 @@ function restoreTrash(index,confirmed=false){
 
 
 const title=t=>'<h3><span class="marker">'+esc(t)+'</span></h3>';
-const popupIcon=(name,size='var(--subtitle)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'#8ebacb':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
+const popupIcon=(name,size='var(--subtitle)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'#8ebacb':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
 const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" '+attrs+' data-popup-icon="'+name+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon(name)+'</button>';
 const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
@@ -2533,7 +2533,7 @@ async function commitAdmin(change){
  });}finally{if(current===generation){saving=false;logout.disabled=reconnecting;refreshReconnect();}}
 }
 function adminRoll(statuses){return statuses.includes('In progress')?'In progress':!statuses.length||statuses.includes('Pending')?'Pending':statuses.every(x=>x==='Cancel')?'Cancel':'Complete';}
-function adminSubStatus(sub){return sub.todos.length?adminRoll(sub.todos.map(x=>x.status)):'Pending';}
+function adminSubStatus(sub){return sub.status==='Cancel'?'Cancel':sub.todos.length?adminRoll(sub.todos.map(x=>x.status)):'Pending';}
 function adminTaskStatus(task){return adminRoll(task.subtasks.map(adminSubStatus));}
 function adminSorted(items,status){return items.slice().sort((a,b)=>adminStates.indexOf(status(a))-adminStates.indexOf(status(b)));}
 function adminBadge(status){return '<span class="admin-status" data-status="'+esc(status)+'">'+esc(status)+'</span>';}
@@ -2565,17 +2565,17 @@ function renderAdmin(){
  if(!task){walletContent.innerHTML=heading+tabs+arrows;return;}
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
-  const isSub=sel.sub===sub&&!sel.todo;
-  return '<tr><td colspan="2"><button type="button" class="admin-subject" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'">'+esc(sub.title)+'</button></td><td><button type="button" class="admin-action" data-admin-add-todo="'+esc(sub.id)+'">+ To-do</button></td></tr>'+adminSorted(sub.todos,n=>n.status).map(n=>{
-   const active=sel.todo===n,attrs=' data-admin-todo="'+esc(n.id)+'" data-admin-parent="'+esc(sub.id)+'" aria-pressed="'+active+'"';
-   return '<tr><td><button type="button" class="admin-dot"'+attrs+' aria-label="'+esc('Select '+n.subject)+'"></button></td><td><button type="button" class="entry-row"'+attrs+' title="'+esc(n.subject)+'"><span>'+esc(n.subject)+'</span></button></td><td>'+adminBadge(n.status)+'</td></tr>';
+  const isSub=sel.sub===sub&&!sel.todo,inactive=sub.status==='Cancel';
+  return '<tr><td colspan="2"><button type="button" class="admin-subject" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'">'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</button></td><td>'+(inactive?'':'<button type="button" class="admin-action" data-admin-add-todo="'+esc(sub.id)+'">+ To-do</button>')+'</td></tr>'+adminSorted(sub.todos,n=>n.status).map(n=>{
+   const active=sel.todo===n,cancelled=inactive||n.status==='Cancel',attrs=' data-admin-todo="'+esc(n.id)+'" data-admin-parent="'+esc(sub.id)+'" aria-pressed="'+active+'"';
+   return '<tr><td><button type="button" class="admin-dot"'+attrs+' aria-label="'+esc('Select '+n.subject)+'"></button></td><td><button type="button" class="entry-row"'+attrs+' title="'+esc(n.subject)+'"><span>'+(cancelled?'<s>'+esc(n.subject)+'</s>':esc(n.subject))+'</span></button></td><td>'+adminBadge(cancelled?'Cancel':n.status)+'</td></tr>';
   }).join('');
  }).join('');
  let detail='';
  if(adminEditor)detail=adminForm();
  else if(selected){
-  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration);
-  detail='<div class="wallet-row"><strong>'+esc(subject)+'</strong><div class="wallet-actions">'+popupAction('edit','Edit','data-admin-edit')+popupAction('delete','Delete','data-admin-delete')+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
+  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel';
+  detail='<div class="wallet-row"><strong>'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+popupAction('edit','Edit','data-admin-edit')+(cancelled?'':popupAction('delete','Delete','data-admin-delete')+(sel.todo?popupAction('cancel','Cancel to-do','data-admin-retire'):''))+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
  }
  walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="wallet-row"><span></span><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button></div><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-preview">'+detail+'</div></div></div>'+arrows;
  const list=walletContent.querySelector('[data-admin-scroll]');list.scrollTop=oldTop;walletContent.querySelector('.admin-task-tabs').scrollLeft=oldTabs;
@@ -2602,10 +2602,10 @@ for(const event of ['pointerdown','focusin','wheel'])walletContent.addEventListe
 function adminSelect(subId,todoId=''){adminSelectedSub=subId;adminSelectedTodo=todoId;adminEditor=null;renderAdmin();}
 function openAdminEditor(kind,subId='',todoId=''){adminSelectedSub=subId||adminSelectedSub;adminSelectedTodo=todoId;adminEditor={kind,subId,todoId};renderAdmin();walletContent.querySelector('[data-admin-form] input')?.focus();}
 async function removeAdminSelection(){
- const {sub,todo}=adminSelection();if(!sub||saving)return;
- if(!confirm(todo?'Delete this to-do?':'Delete this subtask and its to-dos?'))return;
+ const {sub,todo}=adminSelection();if(!sub||saving||sub.status==='Cancel'||todo?.status==='Cancel')return;
+ if(!confirm(todo?'Cancel this to-do and keep its record?':'Cancel this subtask and keep all its to-dos?'))return;
  const taskId=adminTaskId,subId=sub.id,todoId=todo?.id;
- try{await commitAdmin(data=>{const task=adminTask(data,taskId),parent=adminSub(data,taskId,subId);if(!task||!parent)throw Error('Subtask no longer exists.');if(todoId){parent.todos=parent.todos.filter(n=>n.id!==todoId);}else task.subtasks=task.subtasks.filter(n=>n.id!==subId);});adminEditor=null;adminSelectedTodo='';if(!todoId)adminSelectedSub='';renderAdmin();}
+ try{await commitAdmin(data=>{const parent=adminSub(data,taskId,subId);if(!parent)throw Error('Subtask no longer exists.');const target=todoId?parent.todos.find(n=>n.id===todoId):parent;if(!target)throw Error('To-do no longer exists.');target.status='Cancel';target.updatedAt=new Date().toISOString();});adminEditor=null;renderAdmin();}
  catch(err){showError(err);}
 }
 function handleAdminClick(b){
@@ -2618,7 +2618,7 @@ function handleAdminClick(b){
  if(d.adminAddTodo!==undefined){openAdminEditor('todo',d.adminAddTodo);return true;}
  if(d.adminCancel!==undefined){adminEditor=null;renderAdmin();return true;}
  if(d.adminEdit!==undefined){const {sub,todo}=adminSelection();if(sub)openAdminEditor(todo?'editTodo':'editSub',sub.id,todo?.id||'');return true;}
- if(d.adminDelete!==undefined){removeAdminSelection();return true;}
+ if(d.adminDelete!==undefined||d.adminRetire!==undefined){removeAdminSelection();return true;}
  return false;
 }
 walletContent.addEventListener('submit',async e=>{
@@ -2627,11 +2627,11 @@ walletContent.addEventListener('submit',async e=>{
  if(!subject||!note)return;button.disabled=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');const cancel=form.querySelector('[data-admin-cancel]');cancel.disabled=true;error.textContent='';
  try{const id=crypto.randomUUID();await commitAdmin(data=>{
   const task=adminTask(data,taskId);if(!task)throw Error('Task no longer exists.');
-  if(kind==='sub'){task.subtasks.unshift({id,title:subject,note,todos:[],configuration:[]});return;}
+  const now=new Date().toISOString();if(kind==='sub'){task.subtasks.unshift({id,title:subject,note,todos:[],configuration:[],createdAt:now,updatedAt:now});return;}
   const sub=adminSub(data,taskId,subId);if(!sub)throw Error('Subtask no longer exists.');
-  if(kind==='todo'){sub.todos.unshift({id,subject,note,status:'Pending',createdAt:new Date().toISOString()});}
-  else if(kind==='editSub'){sub.title=subject;sub.note=note;}
-  else if(kind==='editTodo'){const n=sub.todos.find(x=>x.id===todoId);if(!n)throw Error('To-do no longer exists.');n.subject=subject;n.note=note;n.status='Pending';}
+  if(kind==='todo'){if(sub.status==='Cancel')throw Error('This subtask is inactive.');sub.todos.unshift({id,subject,note,status:'Pending',createdAt:now,updatedAt:now});}
+  else if(kind==='editSub'){if(sub.title!==subject||sub.note!==note){sub.title=subject;sub.note=note;sub.updatedAt=now;}}
+  else if(kind==='editTodo'){const n=sub.todos.find(x=>x.id===todoId);if(!n)throw Error('To-do no longer exists.');if(n.subject!==subject||n.note!==note){n.subject=subject;n.note=note;n.updatedAt=now;if(n.status!=='Cancel'&&sub.status!=='Cancel')n.status='Pending';}}
  });adminEditor=null;adminSelectedSub=kind==='sub'?id:subId;adminSelectedTodo=kind==='todo'?id:kind==='editTodo'?todoId:'';renderAdmin();}
  catch(err){error.textContent=err.message;button.disabled=false;cancel.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
 });
