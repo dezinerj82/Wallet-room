@@ -80,10 +80,37 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,hidden); }
 .wallet-view { min-height:0; overflow:hidden; }
 .wallet-card h3,.wallet-dialog h3 { font-size:var(--small-heading); font-weight:600; }
-.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3 { font-size:var(--subtitle); }
+.wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3,.wallet-view[aria-label="Admin"] > .wallet-row > h3 { font-size:var(--subtitle); }
 .wallet-view[aria-label="Calendar"] button[data-cal] { font-size:var(--small-text); }
 .calendar-heading { font-size:var(--subtitle); font-weight:600; }
 .wallet-panel > .wallet-row:has(> .calendar-heading) { margin-top:0; }
+.wallet-panel > .wallet-row:has(> h3) { min-height:calc(112 / 3 * var(--unit)); align-items:flex-start; flex-shrink:0; }
+.wallet-nav #addItem { margin-left:auto; }
+.wallet-nav #addItem + #clearBill { margin-left:0; }
+.wallet-nav #clearBill[hidden]+button { margin-left:0; }
+.admin-task-tabs { display:flex; align-items:center; gap:var(--gap); overflow-x:auto; scrollbar-width:none; flex-shrink:0; padding:2px; }
+.admin-task-tabs button { flex:none; white-space:nowrap; --button-bg:#bad9e5; }
+.admin-task-tabs button[aria-selected="true"] { background:var(--button-outline); }
+.admin-status { display:inline-block; font-size:var(--system-text); font-weight:400; line-height:1.3; border-radius:9999px; padding:calc(4 * var(--unit)) var(--pill); white-space:nowrap; }
+.admin-status[data-status="In progress"] { background:#bad9e5; color:var(--teal); }
+.admin-status[data-status="Pending"] { background:#dbcaeb; color:#715b85; }
+.admin-status[data-status="Complete"] { background:#d0e1b9; color:#42623b; }
+.admin-status[data-status="Cancel"] { background:#edc5d0; color:#925460; }
+.admin-table { width:100%; min-width:600px; table-layout:fixed; border-collapse:separate; border-spacing:0 var(--compact-gap); }
+.admin-table td { vertical-align:top; padding:0 calc(var(--gap) / 2); min-width:0; overflow:hidden; }
+.admin-table td:first-child { padding-left:0; }
+.admin-table td:last-child { padding-right:0; text-align:right; }
+.admin-table .entry-row { overflow:hidden; }
+.admin-table .entry-row > span:first-child { display:block; min-width:0; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.admin-table td .admin-status { margin-top:var(--row-padding); }
+.admin-table .wallet-form { padding:var(--row-padding) 0; }
+.admin-table .wallet-form textarea { resize:vertical; }
+.admin-table .admin-config { white-space:pre-wrap; overflow-wrap:anywhere; padding:var(--row-padding); }
+#mainPage .admin-action { background:transparent; font-weight:400; width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:#8ebacb; text-decoration-thickness:2px; text-underline-offset:.3em; padding:var(--row-padding); }
+#mainPage .admin-action:is(:hover,:active,:focus-visible) { background:var(--button-outline); }
+.admin-table td:last-child .admin-action { margin-left:auto; }
+.admin-preview-note { white-space:pre-wrap; overflow-wrap:anywhere; }
+
 .wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
 .wallet-scroll::-webkit-scrollbar { display:none; }
@@ -286,7 +313,7 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 </div>
 </main>
 <main id="mainPage" hidden>
-<header class="wallet-card wallet-header wallet-row"><h1>Wallet Room</h1><div class="wallet-actions"><button type="button" id="reconnectGoogle" hidden>Reconnect to Google</button><button type="button" id="addItem"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:var(--small-heading);height:var(--small-heading);flex:none" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Item</button><button id="logout" type="button" hidden>Sign out</button></div></header>
+<header class="wallet-card wallet-header wallet-row"><h1>Wallet Room</h1><div class="wallet-actions"><button type="button" id="reconnectGoogle" hidden>Reconnect to Google</button><button type="button" id="adminSettings" aria-label="Settings" title="Settings" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)"><svg viewBox="0 0 24 24" style="width:var(--subtitle);height:var(--subtitle)" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l1 3 2 1 3-1 2 4-2 2v2l2 2-2 4-3-1-2 1-1 3h-4l-1-3-2-1-3 1-2-4 2-2v-2L2 10l2-4 3 1 2-1z"/></svg></button><button type="button" id="addItem"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:var(--small-heading);height:var(--small-heading);flex:none" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Item</button><button id="logout" type="button" hidden>Sign out</button></div></header>
 <section class="wallet-stats" aria-label="Summary">
 <div class="wallet-card wallet-stat" data-summary="income"><span class="marker">Income</span><strong></strong></div>
 <div class="wallet-card wallet-stat" data-summary="available"><span class="marker">Available</span><strong></strong></div>
@@ -299,7 +326,7 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 <button role="tab" type="button" aria-selected="true" data-view="3 Months" aria-controls="walletContent" aria-label="3 Months"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="4" width="4" height="16" rx="1.5"/><rect x="10" y="4" width="4" height="16" rx="1.5"/><rect x="17" y="4" width="4" height="16" rx="1.5"/></svg><span style="display:var(--nav-label-display,inline)">3 Months</span></button>
 <button role="tab" type="button" aria-selected="false" data-view="My Space" aria-controls="walletContent" aria-label="My Space"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg><span style="display:var(--nav-label-display,inline)">My Space</span></button>
 <button role="tab" type="button" aria-selected="false" data-view="Records" aria-controls="walletContent" aria-label="Records"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h6"/></svg><span style="display:var(--nav-label-display,inline)">Records</span></button>
-<button type="button" id="clearBill" hidden>Clear Bill</button><button role="tab" type="button" aria-selected="false" data-view="Trash" aria-controls="walletContent" aria-label="Trash"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span style="display:var(--nav-label-display,inline)">Trash</span></button>
+<button role="tab" type="button" aria-selected="false" data-view="Admin" aria-controls="walletContent" aria-label="Admin"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h2m3 0h5M7 15h2m3 0h5"/></svg><span style="display:var(--nav-label-display,inline)">Admin</span></button><button type="button" id="clearBill" hidden>Clear Bill</button><button role="tab" type="button" aria-selected="false" data-view="Trash" aria-controls="walletContent" aria-label="Trash"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="#8ebacb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:var(--nav-icon-display,none);width:calc(80 / 3 * var(--unit));height:calc(80 / 3 * var(--unit));flex:none"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg><span style="display:var(--nav-label-display,inline)">Trash</span></button>
 </nav>
 <section class="wallet-workspace" id="walletWorkspace" data-view="3 Months">
 <div id="walletContent" class="wallet-months wallet-view" role="tabpanel" aria-label="3 Months">
@@ -322,7 +349,7 @@ function fail(message){resetProgress();status.classList.add('error');status.text
 let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace');
 const mobileLayout=window.matchMedia('(width < 1440px)'),calendarCompactLayout=window.matchMedia('(width <= 412px)');
-function placeClearBill(){const b=document.getElementById('clearBill');if(mobileLayout.matches){document.getElementById('addItem').after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(b);}}
+function placeClearBill(){const b=document.getElementById('clearBill'),add=document.getElementById('addItem');if(mobileLayout.matches){logout.before(add);add.after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(add,b);}}
 mobileLayout.addEventListener('change',placeClearBill);calendarCompactLayout.addEventListener('change',()=>{if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthLabel=d=>dayKey(d).slice(0,7);
@@ -999,7 +1026,9 @@ function refreshDetail(win){
  const d=win.detailSpec,index=detailIndex(d.ref);
  let html='';
  if(!d.ref||index>=0){
-  if(d.kind==='notes')html=renderNoteHistory(d.args[0]);
+  if(d.kind==='adminSettings')html=renderAdminSettings();
+  else if(d.kind==='adminTodo')html=renderAdminTodo(d.args[0],d.args[1],d.args[2]);
+  else if(d.kind==='notes')html=renderNoteHistory(d.args[0]);
   else if(d.kind==='main')html=renderMainBill(d.args[0]);
   else if(d.kind==='item')html=renderItemSummary(d.ref.key,index,...d.args);
   else if(d.kind==='month')html=renderMonthGroup(d.ref.key,index,...d.args);
@@ -1071,6 +1100,7 @@ function handleDetailClick(win,e){
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.hasAttribute('data-close')){win.close();return;}
  if(saving)return;
+ if(b.hasAttribute('data-admin-toggle')){if(!adminData){loadAdmin(true);return;}commitAdmin(data=>{data.showAdmin=data.showAdmin===false;}).then(()=>{syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');refreshDetailWindows();}).catch(showError);return;}
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);return;}
  const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!confirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
  if(d.pay){togglePayment(d.pay);return;}
@@ -1269,7 +1299,7 @@ const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" 
 const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+triangle(n<0?'up':'down')+'</button>').join('')+'</div>';
-const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'">'+title(heading)+'<div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
+const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'"><div class="wallet-row">'+title(heading)+'</div><div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
 const row=(e,second,extra=false,showNote=true)=>{const paid=isPaid(e);return '<button type="button" class="entry-row" data-paid-row="'+paid+'" data-entry="'+e.key+':'+e.index+'"><span><span class="cell-text'+(extra?' marker extra-bill':'')+'">'+paidText(nameOf(e.item),paid)+(showNote?notePreview(e):'')+'</span></span>'+(second!=null?'<small><span class="cell-text">'+paidText(second,paid)+'</span></small>':(accounting(amountOf(e.item),false,paid)||'<span class="accounting"></span>'))+'</button>';};
 function projectCreatedDate(item){
  const value=String(item.createdAt||'');
@@ -1382,7 +1412,7 @@ function setView(view){
  }else if(view==='Trash'){
  const trash=list('trash'),size=Math.ceil(trash.length/3);
  walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<p class="muted" style="--message-size:var(--system-text)">Trash is empty.</p>');
- }else if(view==='Calendar'){renderCalendar(entries);}
+ }else if(view==='Admin'){renderAdmin();if(!adminData&&!adminLoading&&!adminError)loadAdmin();}else if(view==='Calendar'){renderCalendar(entries);}
  refreshClearBill();refreshDetailWindows();
 }
 
@@ -2216,7 +2246,7 @@ function editSavingsBalance(index){
 
 function openSavingsCard(account){if(saving)return;const rows=all().filter(e=>e.key==='savings'&&nameOf(e.item)===account);const chosen=accountRepresentative(rows,currentMonth());if(chosen)showSavings(chosen.index);}
 mainPage.addEventListener('keydown',e=>{const card=e.target.closest('[data-savings-account]');if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSavingsCard(card.dataset.savingsAccount);}});
-mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarCompactLayout.matches&&calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
+mainPage.addEventListener('click',e=>{const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory);return;}const accountCard=e.target.closest('[data-savings-account]');if(accountCard){openSavingsCard(accountCard.dataset.savingsAccount);return;}const b=e.target.closest('button');const replacing=b?(b.id==='addItem'||b.hasAttribute('data-add-space')||b.id==='clearBill'||b.hasAttribute('data-empty-trash')||b.hasAttribute('data-restore-trash')):e.target.closest('[data-add-date]');if(replacing&&dialog.open&&dialog.querySelector('form')){if(dialog.dataset.pinned==='true')return;dialog.close();}if(!b){const cell=e.target.closest('[data-add-date]');if(cell&&!saving)openEntry(null,null,false,cell.dataset.addDate);return;}if(saving)return;const d=b.dataset;if(b.id==='adminSettings'){openDetail('adminSettings',null,null);if(!adminData&&!adminLoading)loadAdmin(true);return;}if(handleAdminClick(b))return;if(d.calendarDate){const scroll=walletContent.querySelector('.wallet-scroll'),top=scroll?.scrollTop||0;calendarSelectedDate=calendarCompactLayout.matches&&calendarSelectedDate===d.calendarDate?'':d.calendarDate;renderCalendar(all().filter(e=>nameOf(e.item)));const next=walletContent.querySelector('.wallet-scroll');if(next)next.scrollTop=top;walletContent.querySelector('[data-calendar-date="'+d.calendarDate+'"]')?.focus({preventScroll:true});return;}if(d.categoryToggle!==undefined){toggleRecordCategory(b);return;}if(d.pay){togglePayment(d.pay);return;}if(b.id==='clearBill'){clearMonth();return;}if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}if(d.monthGroup){const [k,i,m]=d.monthGroup.split(':');showMonthGroup(k,Number(i),m);return;}if(d.restoreTrash!==undefined){const index=Number(d.restoreTrash);if(list('trash')[index])restoreTrash(index);return;}if(b.hasAttribute('data-empty-trash')){if(list('trash').length&&confirm('Permanently delete everything in Trash?'))commitWallet(data=>{data.trash=[];}).then(()=>setView('Trash')).catch(showError);return;}if(d.view){setView(d.view);}else if(d.mode){recordsMode=d.mode;setView('Records');}else if(d.step){const n=Number(d.step);calendarSelectedDate='';calendarDate.setDate(1);calendarDate.setMonth(calendarDate.getMonth()+n);setView('Calendar');}else if(d.scroll){b.closest('.wallet-panel').querySelector('.wallet-scroll')?.scrollBy({top:Number(d.scroll)*180,behavior:'smooth'});}else if(d.mainBill)showMainBill(d.mainBill);else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.series){const [k,i]=d.series.split(':');showSeries(k,Number(i));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}else if(b.hasAttribute('data-add-space'))openSpaceEntry();else if(b.id==='addItem')openEntry();});
 function handleEditorClick(e,win=dialog){
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);}
@@ -2344,6 +2374,7 @@ async function finishReconnect(response){
   checkSession(current);
   token=response.access_token;accountHint=account.user?.emailAddress||accountHint;scheduleExpiry(response);
   reconnecting=false;logout.disabled=saving;reconnectNotice='';refreshReconnect();
+  if(!adminData)loadAdmin(true);
   const n=dialog.querySelector('[role=status]:not(.reconnect-notice span)');if(n)n.textContent='Connected. You can save now.';
  }catch(err){if(current===generation)reconnectFailed(err.message);}
 }
@@ -2438,6 +2469,100 @@ async function ensureFolder(access,current){
   return created.id;
  });
 }
+
+let adminData=null,adminId=null,adminLoading=null,adminError='',adminTaskId='admin',adminExpanded=new Set(),adminEditor='',adminAddingSub=false;
+const adminStates=['In progress','Pending','Complete','Cancel'];
+function adminSeed(){
+ const names=[['setup','Setup'],['design','Design'],['bills','Bills & database'],['space','My Space'],['integrations','Integrations'],['admin','Admin'],['checks','Final checks']];
+ return {schemaVersion:1,showAdmin:true,tasks:names.map(([id,title])=>({id,title,subtasks:id==='admin'?[{id:'planner',title:'Project planner',todos:[{id:'layout',subject:'Website layout',note:'Approved layout for visual review. Project history will be imported only after approval.',status:'Pending',createdAt:new Date().toISOString()}],configuration:[]}]:[]}))};
+}
+function validateAdmin(data){
+ if(!data||data.schemaVersion!==1||!Array.isArray(data.tasks))throw Error('Unrecognized planner file. No changes made.');
+ const ids=new Set();function validId(x){if(typeof x.id!=='string'||!x.id||ids.has(x.id))throw Error('Invalid planner identity. No changes made.');ids.add(x.id);}
+ for(const t of data.tasks){validId(t);if(typeof t.title!=='string'||!Array.isArray(t.subtasks))throw Error('Invalid task.');for(const sub of t.subtasks){validId(sub);if(typeof sub.title!=='string'||!Array.isArray(sub.todos))throw Error('Invalid subtask.');for(const todo of sub.todos){validId(todo);if(typeof todo.subject!=='string'||typeof todo.note!=='string'||!adminStates.includes(todo.status))throw Error('Invalid to-do.');}}}
+ return data;
+}
+async function readAdmin(access,current,file){return validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));}
+async function ensureAdmin(access,current,folder){
+ return navigator.locks.request('wallet-room-admin:'+folder,async()=>{
+  let page,matches=[];do{const q=new URLSearchParams({q:"trashed = false and '"+folder+"' in parents and name = 'wallet-admin.json'",fields:'nextPageToken,files(id,name,mimeType)',pageSize:'100'});if(page)q.set('pageToken',page);const r=await drive('drive/v3/files?'+q,access,current);matches.push(...(r.files||[]));page=r.nextPageToken;}while(page);
+  if(matches.length>1)throw Error('Multiple planner files found. No changes made.');
+  let file=matches[0]?.id;
+  if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
+  return {file,data:await readAdmin(access,current,file)};
+ });
+}
+function syncAdminVisibility(){mainPage.querySelector('[data-view="Admin"]').hidden=adminData?.showAdmin===false;}
+function resetAdmin(){adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminExpanded.clear();adminEditor='';adminAddingSub=false;syncAdminVisibility();}
+async function loadAdmin(retry=false){
+ if(!ready||!folderId)return;if(adminLoading)return adminLoading;if(adminData&&!retry)return;
+ const current=generation,access=token,folder=folderId;adminError='';
+ if(!access||Date.now()>=tokenExpiresAt){adminError='Reconnect to Google to open the planner.';markExpired();if(viewName==='Admin')renderAdmin();return;}
+ const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
+ adminLoading=work;return work;
+}
+async function commitAdmin(change){
+ if(saving||!ready||reconnecting||!adminId)throw Error('Please finish the current action.');
+ if(!token||Date.now()>=tokenExpiresAt){markExpired();throw expiredError();}
+ saving=true;logout.disabled=true;const current=generation,access=token,file=adminId,folder=folderId;
+ try{await navigator.locks.request('wallet-room-admin:'+folder,async()=>{
+  const fresh=await readAdmin(access,current,file),draft=JSON.parse(JSON.stringify(fresh));change(draft);validateAdmin(draft);
+  // Check again before replacing the separate project file.
+  if(JSON.stringify(await readAdmin(access,current,file))!==JSON.stringify(fresh))throw Error('Planner changed elsewhere. Try again.');
+  await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
+  adminData=await readAdmin(access,current,file);checkSession(current);
+ });}finally{if(current===generation){saving=false;logout.disabled=reconnecting;refreshReconnect();}}
+}
+function adminRoll(statuses){return statuses.includes('In progress')?'In progress':!statuses.length||statuses.includes('Pending')?'Pending':statuses.every(x=>x==='Cancel')?'Cancel':'Complete';}
+function adminSubStatus(sub){return sub.todos.length?adminRoll(sub.todos.map(x=>x.status)):'Pending';}
+function adminTaskStatus(task){return adminRoll(task.subtasks.map(adminSubStatus));}
+function adminSorted(items,status){return items.slice().sort((a,b)=>adminStates.indexOf(status(a))-adminStates.indexOf(status(b)));}
+function adminBadge(status){return '<span class="admin-status" data-status="'+esc(status)+'">'+esc(status)+'</span>';}
+function adminTask(data=adminData,id=adminTaskId){return data?.tasks.find(t=>t.id===id);}
+function adminSub(data,taskId,subId){return adminTask(data,taskId)?.subtasks.find(x=>x.id===subId);}
+function adminConfig(value){if(!value)return '';if(typeof value==='string')return value;if(Array.isArray(value))return value.map(x=>typeof x==='string'?x:String(x.label??x.name??'')+(x.value!=null?': '+String(x.value):'')).join('\n');return Object.entries(value).map(([k,v])=>k+': '+(typeof v==='string'?v:JSON.stringify(v))).join('\n');}
+function adminForm(kind,subId=''){
+ return '<form class="wallet-form" data-admin-form="'+kind+'" data-admin-sub-id="'+esc(subId)+'" data-admin-task-id="'+esc(adminTaskId)+'">'+(kind==='sub'?'<input name="subject" placeholder="Subtask" aria-label="Subtask" required maxlength="250">':'<input name="subject" placeholder="Subject" aria-label="Subject" required maxlength="250"><textarea name="note" rows="3" placeholder="Note" aria-label="Note" required></textarea>')+'<div class="wallet-actions"><button type="submit">Save</button></div><p data-form-error role="status"></p></form>';
+}
+function renderAdmin(){
+ walletContent.classList.add('wallet-card','wallet-panel');const oldTop=walletContent.querySelector('[data-admin-scroll]')?.scrollTop||0,oldLeft=walletContent.querySelector('[data-admin-scroll]')?.scrollLeft||0;
+ const heading='<div class="wallet-row">'+title('Project Planner')+(adminData?'<span>'+adminData.tasks.filter(t=>adminTaskStatus(t)==='Complete').length+' / '+adminData.tasks.length+' completed</span>':'')+'</div>';
+ if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>':'<p class="muted">Opening planner…</p>');return;}
+ if(!adminTask())adminTaskId=adminData.tasks[0]?.id||'';
+ const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminData.tasks.map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'">'+esc(t.title)+'</button>').join('')+'</div>';
+ if(!task){walletContent.innerHTML=heading+tabs;return;}
+ const taskHead='<div class="wallet-row"><strong style="font-size:var(--small-heading);overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(task.title)+'</strong><div class="wallet-actions"><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button>'+adminBadge(adminTaskStatus(task))+'</div></div>';
+ const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
+  const exp=adminExpanded.has(sub.id),config=adminConfig(sub.configuration);
+  const first='<tr><td><button type="button" class="entry-row" data-admin-expand="'+esc(sub.id)+'" aria-expanded="'+exp+'" title="'+esc(sub.title)+'"><span>'+esc(sub.title)+'</span></button></td><td></td><td><button type="button" class="admin-action" data-admin-add-todo="'+esc(sub.id)+'">+ To-do</button></td></tr>';
+  if(!exp)return first;
+  const configuration=config?'<tr><td></td><td colspan="2"><div class="admin-config">'+esc(config)+'</div></td></tr>':'';
+  const todos=adminSorted(sub.todos,x=>x.status).map(n=>'<tr><td></td><td><button type="button" class="entry-row" data-admin-preview="'+esc(n.id)+'" data-admin-parent="'+esc(sub.id)+'" title="'+esc(n.subject)+'"><span>'+esc(n.subject)+'</span></button></td><td>'+adminBadge(n.status)+'</td></tr>').join('');
+  return first+configuration+todos+(adminEditor===sub.id?'<tr><td></td><td colspan="2">'+adminForm('todo',sub.id)+'</td></tr>':'');
+ }).join('');
+ walletContent.innerHTML=heading+tabs+taskHead+'<div class="wallet-scroll" data-admin-scroll><table class="admin-table"><colgroup><col style="width:32%"><col style="width:52%"><col style="width:16%"></colgroup><tbody>'+(adminAddingSub?'<tr><td colspan="3">'+adminForm('sub')+'</td></tr>':'')+rows+'</tbody></table></div>'+arrows;
+ const scroll=walletContent.querySelector('[data-admin-scroll]');scroll.scrollTop=oldTop;scroll.scrollLeft=oldLeft;
+}
+function renderAdminSettings(){return '<div class="wallet-row"><h2>Settings</h2></div><div class="wallet-row"><span>Show Admin</span><button type="button" class="month-payment-toggle" data-admin-toggle role="switch" aria-label="Show Admin" aria-checked="'+(adminData?.showAdmin!==false)+'" '+(!adminData?'disabled':'')+'></button></div>'+(adminError?'<p role="status">'+esc(adminError)+'</p>':'');}
+function renderAdminTodo(taskId,subId,todoId){const sub=adminSub(adminData,taskId,subId),n=sub?.todos.find(x=>x.id===todoId);if(!n)return '';const config=adminConfig(n.configuration);return '<div class="wallet-row"><h2 style="overflow-wrap:anywhere">'+esc(n.subject)+'</h2>'+adminBadge(n.status)+'</div><p class="admin-preview-note">'+esc(n.note)+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');}
+function handleAdminClick(b){
+ const d=b.dataset;
+ if(d.adminRetry!==undefined){loadAdmin(true);return true;}
+ if(d.adminTask!==undefined){adminTaskId=d.adminTask;adminExpanded.clear();adminEditor='';adminAddingSub=false;renderAdmin();return true;}
+ if(d.adminExpand!==undefined){if(adminExpanded.has(d.adminExpand)){adminExpanded.delete(d.adminExpand);if(adminEditor===d.adminExpand)adminEditor='';}else adminExpanded.add(d.adminExpand);renderAdmin();return true;}
+ if(d.adminAddSub!==undefined){adminAddingSub=!adminAddingSub;adminEditor='';renderAdmin();walletContent.querySelector('[data-admin-form="sub"] input')?.focus();return true;}
+ if(d.adminAddTodo!==undefined){adminExpanded.add(d.adminAddTodo);adminEditor=adminEditor===d.adminAddTodo?'':d.adminAddTodo;adminAddingSub=false;renderAdmin();walletContent.querySelector('[data-admin-form="todo"] input')?.focus();return true;}
+ if(d.adminPreview!==undefined){openDetail('adminTodo',null,null,adminTaskId,d.adminParent,d.adminPreview);return true;}
+ return false;
+}
+walletContent.addEventListener('submit',async e=>{
+ const form=e.target.closest('[data-admin-form]');if(!form)return;e.preventDefault();if(saving)return;
+ const kind=form.dataset.adminForm,taskId=form.dataset.adminTaskId,subId=form.dataset.adminSubId,subject=form.elements.subject.value.trim(),note=kind==='todo'?form.elements.note.value.trim():'',button=form.querySelector('button[type=submit]'),error=form.querySelector('[data-form-error]');
+ if(!subject||(kind==='todo'&&!note))return;button.disabled=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');error.textContent='';
+ try{const id=crypto.randomUUID();await commitAdmin(data=>{const task=adminTask(data,taskId);if(!task)throw Error('Task no longer exists.');if(kind==='sub'){task.subtasks.unshift({id,title:subject,todos:[],configuration:[]});}else{const sub=adminSub(data,taskId,subId);if(!sub)throw Error('Subtask no longer exists.');sub.todos.unshift({id,subject,note,status:'Pending',createdAt:new Date().toISOString()});}});adminEditor='';adminAddingSub=false;renderAdmin();refreshDetailWindows();}
+ catch(err){error.textContent=err.message;button.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
+});
+
 function initialize(){
  if(!window.google?.accounts?.oauth2){status.textContent='Google login could not load. Refresh and try again.';return;}
  client=google.accounts.oauth2.initTokenClient({
@@ -2466,7 +2591,7 @@ function initialize(){
  setProgress(100);
  await new Promise(resolve=>setTimeout(resolve,220));
  checkSession(current);
- card.hidden=true; mainPage.hidden=false; logout.hidden=false; status.textContent='';fitCalendarAmounts();
+ card.hidden=true; mainPage.hidden=false; logout.hidden=false; status.textContent='';fitCalendarAmounts();loadAdmin();
  if(today()>lastDay(currentMonth()))alert('Please clear your bill');
  showRenewalAlerts();
  }catch(e){if(current===generation){ready=false;walletData=null;token=null;folderId=null;dataId=null;fail(e.message);}}
@@ -2476,7 +2601,7 @@ function initialize(){
  login.disabled=false;
 }
 login.addEventListener('click',()=>{login.disabled=true;status.textContent='';setProgress(10);try{client.requestAccessToken({prompt:'select_account'});}catch(err){fail('Could not connect to Google. Try again.');}});
-logout.addEventListener('click',()=>{if(saving||reconnecting)return;if(dialog.open)dialog.close();if(ready&&note.value!==savedNote&&!confirm('Unsaved changes will be lost. Sign out?'))return;closeDetailWindows();collapsedRecordCategories.clear();clearTimeout(expiryTimer);tokenExpiresAt=0;accountIdentity=null;accountHint='';reconnectNotice='';const previous=token;ready=false;walletData=null;token=null;folderId=null;dataId=null;generation++;savedNote='';note.value='';note.disabled=true;test.hidden=true;login.hidden=false;login.disabled=false;logout.hidden=true;card.hidden=false;mainPage.hidden=true;refreshReconnect();resetProgress();status.textContent='';if(previous)google.accounts.oauth2.revoke(previous,()=>{});});
+logout.addEventListener('click',()=>{if(saving||reconnecting)return;if(dialog.open)dialog.close();if(ready&&note.value!==savedNote&&!confirm('Unsaved changes will be lost. Sign out?'))return;closeDetailWindows();collapsedRecordCategories.clear();clearTimeout(expiryTimer);tokenExpiresAt=0;accountIdentity=null;accountHint='';reconnectNotice='';const previous=token;ready=false;resetAdmin();walletData=null;token=null;folderId=null;dataId=null;generation++;savedNote='';note.value='';note.disabled=true;test.hidden=true;login.hidden=false;login.disabled=false;logout.hidden=true;card.hidden=false;mainPage.hidden=true;refreshReconnect();resetProgress();status.textContent='';if(previous)google.accounts.oauth2.revoke(previous,()=>{});});
 window.addEventListener('load',initialize);
 </script>
 </body>
