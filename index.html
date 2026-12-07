@@ -95,10 +95,9 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .admin-status[data-status="In progress"] { background:#bad9e5; color:var(--teal); }
 .admin-status[data-status="Pending"] { background:#dbcaeb; color:#715b85; }
 .admin-status[data-status="Complete"] { background:#d0e1b9; color:#42623b; }
-.admin-status[data-status="Cancel"] { background:#edc5d0; color:#925460; }
+.admin-status[data-status="Cancel"],.admin-status[data-status="Cancelled"] { background:#edc5d0; color:#925460; }
 
-.admin-body { width:98%; margin-inline:auto; display:flex; flex-direction:column; gap:var(--gap); flex:1; min-height:0; min-width:0; }
-.admin-body > .wallet-row { flex:none; }
+.admin-body { width:100%; margin-inline:auto; display:flex; flex-direction:column; gap:var(--gap); flex:1; min-height:0; min-width:0; }
 .admin-split { display:grid; grid-template-columns:minmax(0,44fr) minmax(0,56fr); gap:var(--gap); flex:1; min-height:0; min-width:0; overflow:hidden; }
 .admin-list { min-width:0; min-height:0; overflow:auto; scrollbar-width:none; }
 .admin-list table { width:100%; table-layout:fixed; border-spacing:0 var(--compact-gap); }
@@ -106,7 +105,7 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .admin-list td:last-child { text-align:right; white-space:nowrap; }
 .admin-list .entry-row { padding:var(--compact-gap) 0; overflow:hidden; }
 .admin-list .entry-row > span:first-child { display:block; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#mainPage .admin-subject { display:block; background:transparent; font-weight:600; padding:var(--compact-gap) var(--row-padding); max-width:100%; overflow:hidden; text-align:left; text-overflow:ellipsis; white-space:nowrap; }
+#mainPage .admin-subject { display:block; background:transparent; font-weight:600; font-size:16px; padding:var(--compact-gap) var(--row-padding); max-width:100%; overflow:hidden; text-align:left; text-overflow:ellipsis; white-space:nowrap; }
 #mainPage .admin-subject[aria-pressed="true"] { background:#dbcaeb; color:#715b85; }
 #mainPage .admin-subject:not([aria-pressed="true"]):hover { background:var(--button-outline); }
 .admin-list .entry-row[aria-pressed="true"] { color:inherit; --hover-marker:transparent; }
@@ -114,6 +113,13 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 #mainPage .admin-dot[aria-pressed="true"] { background:#ab96c6; box-shadow:0 0 0 calc(4 * var(--unit)) #e8dff1; }
 #mainPage .admin-dot:not([aria-pressed="true"]):hover { background:#ab96c6; }
 .admin-preview { display:flex; flex-direction:column; gap:var(--gap); min-width:0; min-height:0; overflow:auto; scrollbar-width:none; background:var(--paper); border-radius:var(--card); padding:var(--card); }
+.admin-right { display:grid; grid-template-rows:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); min-width:0; min-height:0; }
+.admin-comments { background:var(--white); overflow:hidden; }
+.admin-comments .wallet-form { flex:none; gap:var(--gap); }
+.admin-comments .wallet-form textarea { border:1px solid #d3e2e5; min-height:0; resize:none; }
+.admin-comment-list { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
+.admin-comment { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:var(--gap); padding:var(--compact-gap) 0; }
+.admin-comment .admin-preview-note { min-width:0; }
 .admin-preview > .wallet-row { align-items:flex-start; flex-shrink:0; }
 .admin-preview > .wallet-row > strong { min-width:0; overflow-wrap:anywhere; font-size:var(--small-heading); }
 .admin-preview .wallet-actions { flex:none; flex-wrap:nowrap; gap:var(--gap); }
@@ -121,7 +127,7 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .admin-preview .wallet-form input,.admin-preview .wallet-form textarea { border:0; outline:0; box-shadow:none; background:var(--white); }
 .admin-preview .wallet-form input:focus,.admin-preview .wallet-form textarea:focus { outline:0; box-shadow:none; background:#edf5f6; }
 .admin-preview .wallet-form textarea { resize:vertical; min-height:100px; }
-.admin-preview > .wallet-form { flex-shrink:0; }
+
 #mainPage .admin-action { background:transparent; font-weight:400; width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:#8ebacb; text-decoration-thickness:2px; text-underline-offset:.3em; padding:var(--compact-gap) 0; }
 #mainPage .admin-action:is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 #mainPage #adminSettings { border-radius:9999px; background:#bad9e5; }
@@ -2489,7 +2495,7 @@ async function ensureFolder(access,current){
  });
 }
 
-let adminData=null,adminId=null,adminLoading=null,adminError='',adminTaskId='admin',adminSelectedSub='',adminSelectedTodo='',adminEditor=null,adminScrollSide='list';
+let adminData=null,adminId=null,adminLoading=null,adminError='',adminTaskId='admin',adminSelectedSub='',adminSelectedTodo='',adminScrollSide='list',adminDrafts=new Map();
 const adminStates=['In progress','Pending','Complete','Cancel'];
 function adminSeed(){
  const names=[['setup','Setup'],['design','Design'],['bills','Bills & database'],['space','My Space'],['integrations','Integrations'],['admin','Admin'],['checks','Final checks']];
@@ -2497,8 +2503,8 @@ function adminSeed(){
 }
 function validateAdmin(data){
  if(!data||data.schemaVersion!==1||!Array.isArray(data.tasks))throw Error('Unrecognized planner file. No changes made.');
- const ids=new Set();function validId(x){if(typeof x.id!=='string'||!x.id||ids.has(x.id))throw Error('Invalid planner identity. No changes made.');ids.add(x.id);}
- for(const t of data.tasks){validId(t);if(typeof t.title!=='string'||!Array.isArray(t.subtasks))throw Error('Invalid task.');for(const sub of t.subtasks){validId(sub);if(typeof sub.title!=='string'||!Array.isArray(sub.todos))throw Error('Invalid subtask.');for(const todo of sub.todos){validId(todo);if(typeof todo.subject!=='string'||typeof todo.note!=='string'||!adminStates.includes(todo.status))throw Error('Invalid to-do.');}}}
+ const ids=new Set();function validId(x){if(typeof x.id!=='string'||!x.id||ids.has(x.id))throw Error('Invalid planner identity. No changes made.');ids.add(x.id);}function validComments(x){if(x.comments===undefined)return;if(!Array.isArray(x.comments))throw Error('Invalid planner comments.');for(const c of x.comments){validId(c);if(typeof c.text!=='string'||!c.text.trim()||!['Pending','Complete','Cancelled'].includes(c.status)||!['comment','cancel-request'].includes(c.kind))throw Error('Invalid planner comment.');}}
+ for(const t of data.tasks){validId(t);if(typeof t.title!=='string'||!Array.isArray(t.subtasks))throw Error('Invalid task.');for(const sub of t.subtasks){validId(sub);if(typeof sub.title!=='string'||!Array.isArray(sub.todos))throw Error('Invalid subtask.');validComments(sub);for(const todo of sub.todos){validId(todo);if(typeof todo.subject!=='string'||typeof todo.note!=='string'||!adminStates.includes(todo.status))throw Error('Invalid to-do.');validComments(todo);}}}
  return data;
 }
 async function readAdmin(access,current,file){return validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));}
@@ -2512,12 +2518,12 @@ async function ensureAdmin(access,current,folder){
  });
 }
 function syncAdminVisibility(){const show=adminData?.showAdmin!==false;mainPage.querySelector('[data-view="Admin"]').hidden=!show;document.getElementById('adminSettings').setAttribute('aria-pressed',String(show));}
-function resetAdmin(){adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminEditor=null;adminScrollSide='list';syncAdminVisibility();}
+function resetAdmin(){adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminDrafts.clear();adminScrollSide='list';syncAdminVisibility();}
 async function loadAdmin(retry=false){
  if(!ready||!folderId)return;if(adminLoading)return adminLoading;if(adminData&&!retry)return;
  const current=generation,access=token,folder=folderId;adminError='';
  if(!access||Date.now()>=tokenExpiresAt){adminError='Reconnect to Google to open the planner.';markExpired();if(viewName==='Admin')renderAdmin();return;}
- const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;if(viewName==='Admin'&&(!adminData||!adminEditor))renderAdmin();refreshDetailWindows();}}})();
+ const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
  adminLoading=work;return work;
 }
 async function commitAdmin(change){
@@ -2549,11 +2555,24 @@ function adminSelection(){
  if(!todo)adminSelectedTodo='';
  return {sub,todo};
 }
-function adminForm(){
- const e=adminEditor,sub=adminSub(adminData,adminTaskId,e.subId),todo=sub?.todos.find(n=>n.id===e.todoId);
- const target=e.kind==='editSub'?sub:e.kind==='editTodo'?todo:null;
- const subject=target?(target.subject??target.title??''):'',note=target?.note??'';
- return '<form class="wallet-form" data-admin-form="'+esc(e.kind)+'" data-admin-sub-id="'+esc(e.subId||'')+'" data-admin-todo-id="'+esc(e.todoId||'')+'" data-admin-task-id="'+esc(adminTaskId)+'"><input name="subject" placeholder="Subject" aria-label="Subject" value="'+esc(subject)+'" required maxlength="250"><textarea name="note" rows="5" placeholder="Note" aria-label="Note" required>'+esc(note)+'</textarea><div class="wallet-actions">'+popupAction('save','Save','data-admin-save','submit')+popupAction('close','Cancel','data-admin-cancel')+'</div><p data-form-error role="status"></p></form>';
+function adminTarget(data,taskId,subId,todoId){
+ const sub=adminSub(data,taskId,subId);return todoId?sub?.todos.find(n=>n.id===todoId):sub;
+}
+function appendAdminComment(data,taskId,subId,todoId,comment){
+ const target=adminTarget(data,taskId,subId,todoId);
+ if(!target)throw Error('Planner entry no longer exists.');
+ if(comment.kind==='cancel-request'){
+  const parent=adminSub(data,taskId,subId);
+  if(!todoId||parent.status==='Cancel'||target.status==='Cancel')throw Error('This to-do is already inactive.');
+  if((target.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending'))throw Error('Cancellation already requested.');
+ }
+ (target.comments??=[]).unshift(comment);
+}
+function adminComments(sel){
+ const selected=sel.todo||sel.sub;if(!selected)return '';
+ const draft=adminDrafts.get(selected.id)||'';
+ const rows=(selected.comments||[]).map(c=>'<div class="admin-comment"><span class="admin-preview-note">'+(c.status==='Cancelled'?'<s>'+esc(c.text)+'</s>':esc(c.text))+'</span>'+adminBadge(c.status)+'</div>').join('');
+ return '<div class="admin-preview admin-comments"><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(adminTaskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"><div class="wallet-row"><strong>Comments</strong><div class="wallet-actions">'+popupAction('save','Save comment','data-admin-comment-save','submit')+'</div></div><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><p data-form-error role="status" hidden></p></form><div class="admin-comment-list">'+rows+'</div></div>';
 }
 function renderAdmin(){
  walletContent.classList.add('wallet-card','wallet-panel');
@@ -2566,18 +2585,17 @@ function renderAdmin(){
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
   const isSub=sel.sub===sub&&!sel.todo,inactive=sub.status==='Cancel';
-  return '<tr><td colspan="2"><button type="button" class="admin-subject" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'">'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</button></td><td>'+(inactive?'':'<button type="button" class="admin-action" data-admin-add-todo="'+esc(sub.id)+'">+ To-do</button>')+'</td></tr>'+adminSorted(sub.todos,n=>n.status).map(n=>{
+  return '<tr><td colspan="3"><button type="button" class="admin-subject" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'">'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</button></td></tr>'+adminSorted(sub.todos,n=>n.status).map(n=>{
    const active=sel.todo===n,cancelled=inactive||n.status==='Cancel',attrs=' data-admin-todo="'+esc(n.id)+'" data-admin-parent="'+esc(sub.id)+'" aria-pressed="'+active+'"';
    return '<tr><td><button type="button" class="admin-dot"'+attrs+' aria-label="'+esc('Select '+n.subject)+'"></button></td><td><button type="button" class="entry-row"'+attrs+' title="'+esc(n.subject)+'"><span>'+(cancelled?'<s>'+esc(n.subject)+'</s>':esc(n.subject))+'</span></button></td><td>'+adminBadge(cancelled?'Cancel':n.status)+'</td></tr>';
   }).join('');
  }).join('');
  let detail='';
- if(adminEditor)detail=adminForm();
- else if(selected){
+ if(selected){
   const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel';
-  detail='<div class="wallet-row"><strong>'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+popupAction('edit','Edit','data-admin-edit')+(cancelled?'':popupAction('delete','Delete','data-admin-delete')+(sel.todo?popupAction('cancel','Cancel to-do','data-admin-retire'):''))+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
+  detail='<div class="wallet-row"><strong>'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+(!cancelled&&sel.todo&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
  }
- walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="wallet-row"><span></span><button type="button" class="admin-action" data-admin-add-sub>+ Subtask</button></div><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-preview">'+detail+'</div></div></div>'+arrows;
+ walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-right"><div class="admin-preview">'+detail+'</div>'+adminComments(sel)+'</div></div></div>'+arrows;
  const list=walletContent.querySelector('[data-admin-scroll]');list.scrollTop=oldTop;walletContent.querySelector('.admin-task-tabs').scrollLeft=oldTabs;
 }
 async function toggleAdminVisibility(){
@@ -2589,36 +2607,33 @@ async function toggleAdminVisibility(){
  finally{button.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
 }
 function scrollAdmin(dir){
- const list=walletContent.querySelector('.admin-list'),preview=walletContent.querySelector('.admin-preview');
- const panes=adminScrollSide==='preview'?[preview,list]:[list,preview];
- const target=panes.find(p=>p&&(dir<0?p.scrollTop>1:p.scrollTop+p.clientHeight<p.scrollHeight-1));
+ const panes={list:walletContent.querySelector('.admin-list'),preview:walletContent.querySelector('.admin-right > .admin-preview:not(.admin-comments)'),comments:walletContent.querySelector('.admin-comment-list')};
+ const ordered=[panes[adminScrollSide],...Object.values(panes).filter(p=>p!==panes[adminScrollSide])];
+ const target=ordered.find(p=>p&&(dir<0?p.scrollTop>1:p.scrollTop+p.clientHeight<p.scrollHeight-1));
  target?.scrollBy({top:dir*180,behavior:'smooth'});
 }
 for(const event of ['pointerdown','focusin','wheel'])walletContent.addEventListener(event,e=>{
  if(viewName!=='Admin')return;
- if(e.target.closest('.admin-preview'))adminScrollSide='preview';
+ if(e.target.closest('.admin-comments'))adminScrollSide='comments';
+ else if(e.target.closest('.admin-preview'))adminScrollSide='preview';
  else if(e.target.closest('.admin-list'))adminScrollSide='list';
 },{passive:true});
-function adminSelect(subId,todoId=''){adminSelectedSub=subId;adminSelectedTodo=todoId;adminEditor=null;renderAdmin();}
-function openAdminEditor(kind,subId='',todoId=''){adminSelectedSub=subId||adminSelectedSub;adminSelectedTodo=todoId;adminEditor={kind,subId,todoId};renderAdmin();walletContent.querySelector('[data-admin-form] input')?.focus();}
-async function removeAdminSelection(){
- const {sub,todo}=adminSelection();if(!sub||saving||sub.status==='Cancel'||todo?.status==='Cancel')return;
- if(!confirm(todo?'Cancel this to-do and keep its record?':'Cancel this subtask and keep all its to-dos?'))return;
- const taskId=adminTaskId,subId=sub.id,todoId=todo?.id;
- try{await commitAdmin(data=>{const parent=adminSub(data,taskId,subId);if(!parent)throw Error('Subtask no longer exists.');const target=todoId?parent.todos.find(n=>n.id===todoId):parent;if(!target)throw Error('To-do no longer exists.');target.status='Cancel';target.updatedAt=new Date().toISOString();});adminEditor=null;renderAdmin();}
+function adminSelect(subId,todoId=''){adminSelectedSub=subId;adminSelectedTodo=todoId;renderAdmin();}
+async function requestAdminCancellation(){
+ const {sub,todo}=adminSelection();if(!todo||saving||sub.status==='Cancel'||todo.status==='Cancel')return;
+ if((todo.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending'))return;
+ if(!confirm('Request cancellation of this to-do? Its record and status will remain unchanged until reviewed.'))return;
+ const taskId=adminTaskId,subId=sub.id,todoId=todo.id,now=new Date().toISOString();
+ try{await commitAdmin(data=>appendAdminComment(data,taskId,subId,todoId,{id:crypto.randomUUID(),text:'Request to cancel this to-do.',kind:'cancel-request',status:'Pending',createdAt:now,updatedAt:now}));if(viewName==='Admin')renderAdmin();}
  catch(err){showError(err);}
 }
 function handleAdminClick(b){
  const d=b.dataset;
  if(d.adminRetry!==undefined){loadAdmin(true);return true;}
- if(d.adminTask!==undefined){adminTaskId=d.adminTask;adminSelectedSub='';adminSelectedTodo='';adminEditor=null;renderAdmin();return true;}
+ if(d.adminTask!==undefined){adminTaskId=d.adminTask;adminSelectedSub='';adminSelectedTodo='';renderAdmin();return true;}
  if(d.adminSub!==undefined){adminSelect(d.adminSub);return true;}
  if(d.adminTodo!==undefined){adminSelect(d.adminParent,d.adminTodo);return true;}
- if(d.adminAddSub!==undefined){openAdminEditor('sub');return true;}
- if(d.adminAddTodo!==undefined){openAdminEditor('todo',d.adminAddTodo);return true;}
- if(d.adminCancel!==undefined){adminEditor=null;renderAdmin();return true;}
- if(d.adminEdit!==undefined){const {sub,todo}=adminSelection();if(sub)openAdminEditor(todo?'editTodo':'editSub',sub.id,todo?.id||'');return true;}
- if(d.adminDelete!==undefined||d.adminRetire!==undefined){removeAdminSelection();return true;}
+ if(d.adminRetire!==undefined){requestAdminCancellation();return true;}
  return false;
 }
 function adminBulletEnter(value,start,end){
@@ -2631,25 +2646,22 @@ function adminBulletEnter(value,start,end){
 }
 walletContent.addEventListener('keydown',e=>{
  const field=e.target;
- if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.defaultPrevented||!field.matches('[data-admin-form] textarea[name="note"]'))return;
+ if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.defaultPrevented||!field.matches('[data-admin-comment-form] textarea[name="note"]'))return;
  const change=adminBulletEnter(field.value,field.selectionStart,field.selectionEnd);
  if(!change)return;
  e.preventDefault();field.setRangeText(change.text,change.start,change.end,'end');
  field.dispatchEvent(new Event('input',{bubbles:true}));
 });
+walletContent.addEventListener('input',e=>{
+ const form=e.target.closest('[data-admin-comment-form]');if(form&&e.target.name==='note')adminDrafts.set(form.dataset.adminTargetId,e.target.value);
+});
 walletContent.addEventListener('submit',async e=>{
- const form=e.target.closest('[data-admin-form]');if(!form)return;e.preventDefault();if(saving)return;
- const kind=form.dataset.adminForm,taskId=form.dataset.adminTaskId,subId=form.dataset.adminSubId,todoId=form.dataset.adminTodoId,subject=form.elements.subject.value.trim(),note=form.elements.note.value.trim(),button=form.querySelector('button[type=submit]'),error=form.querySelector('[data-form-error]');
- if(!subject||!note)return;button.disabled=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');const cancel=form.querySelector('[data-admin-cancel]');cancel.disabled=true;error.textContent='';
- try{const id=crypto.randomUUID();await commitAdmin(data=>{
-  const task=adminTask(data,taskId);if(!task)throw Error('Task no longer exists.');
-  const now=new Date().toISOString();if(kind==='sub'){task.subtasks.unshift({id,title:subject,note,todos:[],configuration:[],createdAt:now,updatedAt:now});return;}
-  const sub=adminSub(data,taskId,subId);if(!sub)throw Error('Subtask no longer exists.');
-  if(kind==='todo'){if(sub.status==='Cancel')throw Error('This subtask is inactive.');sub.todos.unshift({id,subject,note,status:'Pending',createdAt:now,updatedAt:now});}
-  else if(kind==='editSub'){if(sub.title!==subject||sub.note!==note){sub.title=subject;sub.note=note;sub.updatedAt=now;}}
-  else if(kind==='editTodo'){const n=sub.todos.find(x=>x.id===todoId);if(!n)throw Error('To-do no longer exists.');if(n.subject!==subject||n.note!==note){n.subject=subject;n.note=note;n.updatedAt=now;if(n.status!=='Cancel'&&sub.status!=='Cancel')n.status='Pending';}}
- });adminEditor=null;adminSelectedSub=kind==='sub'?id:subId;adminSelectedTodo=kind==='todo'?id:kind==='editTodo'?todoId:'';renderAdmin();}
- catch(err){error.textContent=err.message;button.disabled=false;cancel.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
+ const form=e.target.closest('[data-admin-comment-form]');if(!form)return;e.preventDefault();if(saving)return;
+ const taskId=form.dataset.adminTaskId,subId=form.dataset.adminSubId,todoId=form.dataset.adminTodoId,targetId=form.dataset.adminTargetId,field=form.elements.note,note=field.value.trim(),button=form.querySelector('button[type=submit]'),error=form.querySelector('[data-form-error]');
+ if(!note)return;button.disabled=true;field.readOnly=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');error.textContent='';error.hidden=true;
+ const now=new Date().toISOString(),comment={id:crypto.randomUUID(),text:note,kind:'comment',status:'Pending',createdAt:now,updatedAt:now};
+ try{await commitAdmin(data=>appendAdminComment(data,taskId,subId,todoId,comment));adminDrafts.delete(targetId);if(viewName==='Admin')renderAdmin();}
+ catch(err){error.textContent=err.message;error.hidden=false;field.readOnly=false;button.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
 });
 
 function initialize(){
