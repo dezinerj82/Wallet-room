@@ -165,7 +165,7 @@ button:focus-visible { outline:1px solid var(--design-focus); outline-offset:1px
 .admin-comment-date { display:block; font-size:var(--system-text); opacity:.65; margin-bottom:var(--compact-gap); }
 .admin-comment .admin-preview-note { min-width:0; }
 .admin-preview > .wallet-row,.admin-comments .wallet-form > .wallet-row { align-items:center; flex-shrink:0; min-height:var(--admin-heading-height); min-width:0; }
-.admin-preview .wallet-row > strong { min-width:0; font-size:var(--design-subtask-font); font-weight:700; --marker:var(--design-lavender); --marker-inset:1px 0; max-width:100%; overflow-wrap:anywhere; white-space:normal; }
+.admin-preview .wallet-row > strong,.admin-design-mirror > .wallet-form > .wallet-row > strong { min-width:0; font-size:var(--design-subtask-font); font-weight:700; --marker:var(--design-lavender); --marker-inset:1px 0; max-width:100%; overflow-wrap:anywhere; white-space:normal; }
 .admin-preview .wallet-actions { flex:none; flex-wrap:nowrap; gap:var(--gap); }
 .admin-preview-note { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
 .admin-comments .wallet-form textarea,.admin-design-form.wallet-form :is(input:not([type=color]),select) { border:0; border-bottom:2px solid var(--design-blue); border-radius:0; padding:0; outline:0; box-shadow:none; background:transparent; resize:none; min-height:0; height:calc(52 * var(--unit)); }
@@ -375,6 +375,12 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 }
 
 .admin-design-form.wallet-form { gap:var(--gap); }
+.wallet-dialog.admin-design-mirror { opacity:.75; width:var(--admin-mirror-width,500px); max-width:var(--popup-viewport-width,90vw); }
+.wallet-dialog.admin-design-mirror > .wallet-form { min-width:0; }
+.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row { min-width:0; }
+.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row > .wallet-actions { flex:none; flex-wrap:nowrap; }
+.wallet-dialog.admin-design-mirror .admin-design-reference-row .admin-action { background:transparent; font-weight:400; white-space:normal; text-align:left; justify-content:flex-start; padding:0; text-decoration:underline; text-decoration-color:var(--design-blue); text-underline-offset:.3em; text-decoration-thickness:2px; }
+.wallet-dialog.admin-design-mirror .admin-design-reference-row .admin-action:hover { background:var(--design-hover); }
 .admin-design-references,.admin-design-reference { display:flex; flex-direction:column; min-width:0; gap:var(--gap); }
 .admin-design-references { margin-top:var(--gap); }
 .admin-design-reference { gap:var(--compact-gap); }
@@ -1125,7 +1131,8 @@ function refreshDetail(win){
  const d=win.detailSpec,index=detailIndex(d.ref);
  let html='';
  if(!d.ref||index>=0){
-  if(d.kind==='notes')html=renderNoteHistory(d.args[0]);
+  if(d.kind==='adminDesign')html=renderAdminMirror(d.args[0]);
+  else if(d.kind==='notes')html=renderNoteHistory(d.args[0]);
   else if(d.kind==='main')html=renderMainBill(d.args[0]);
   else if(d.kind==='item')html=renderItemSummary(d.ref.key,index,...d.args);
   else if(d.kind==='month')html=renderMonthGroup(d.ref.key,index,...d.args);
@@ -1135,9 +1142,10 @@ function refreshDetail(win){
   else if(d.kind==='savingsSchedule')html=renderSavingsSchedule(index);
   else if(d.kind==='iou')html=renderIOU(d.ref.key,index);
  }
- const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0;
+ const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0,mirrorScroll=win.scrollTop;
  win.innerHTML='<div class="wallet-form">'+(html||dialogHead(d.name)+'<p class="muted">Item no longer exists.</p>')+'</div>';
  installWindowPin(win);
+ if(d.kind==='adminDesign')win.scrollTop=mirrorScroll;
  win.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i]);
  const noteContent=win.querySelector('.note-history-content');if(noteContent)noteContent.scrollTop=noteScroll;
  const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);
@@ -1166,7 +1174,7 @@ function openDetail(kind,key,index,...args){
  const id=detailKey(kind,ref,args);let win=detailWindows.get(id);
  if(win?.open){raiseWindow(win);refreshDetail(win);return win;}
  if(win){detailWindows.delete(id);win.remove();}
- win=document.createElement('dialog');win.className='wallet-dialog';win.dataset.detailWindow='';win.dataset.pinned='false';win.detailSpec={kind,ref,args,name:key?nameOf(list(key)[index]):'Main bill'};
+ win=document.createElement('dialog');win.className='wallet-dialog'+(kind==='adminDesign'?' admin-design-mirror':'');win.dataset.detailWindow='';win.dataset.pinned='false';win.detailSpec={kind,ref,args,name:key?nameOf(list(key)[index]):'Main bill'};
  detailWindows.set(id,win);document.body.append(win);win.show();raiseWindow(win);refreshDetail(win);
  const rect=win.getBoundingClientRect(),offset=((detailWindows.size-1)%8)*28;
  positionDetail(win,(document.documentElement.clientWidth-rect.width)/2+offset,(document.documentElement.clientHeight-rect.height)/2+offset);
@@ -1177,7 +1185,7 @@ function openDetail(kind,key,index,...args){
  });
  win.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)positionDetail(win,e.clientX-drag.x,e.clientY-drag.y);});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,()=>{drag=null;});
- win.addEventListener('close',()=>{if(detailWindows.get(id)===win)detailWindows.delete(id);win.remove();});
+ win.addEventListener('close',()=>{if(kind==='adminDesign')clearAdminDesignPoint();if(detailWindows.get(id)===win)detailWindows.delete(id);win.remove();});
  win.addEventListener('click',e=>handleDetailClick(win,e));return win;
 }
 function prepareDetailEdit(){
@@ -1198,6 +1206,12 @@ function handleDetailClick(win,e){
  if(b.hasAttribute('data-close')){win.close();return;}
  if(saving)return;
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);return;}
+ if(win.detailSpec.kind==='adminDesign'){
+  if(d.adminDesignSave!==undefined)saveAdminDesign(b);
+  else if(d.adminDesignRestore!==undefined)saveAdminDesign(b,true);
+  else if(d.adminDesignLink!==undefined&&adminDesignGroups[d.adminDesignLink]){const pinned=win.dataset.pinned,rect=win.getBoundingClientRect(),width=win.style.getPropertyValue('--admin-mirror-width');win.close();const next=openDetail('adminDesign',null,null,d.adminDesignLink);if(next){next.dataset.pinned=pinned;updateWindowPin(next);next.style.setProperty('--admin-mirror-width',width);positionDetail(next,rect.left,rect.top);next.querySelector('[data-design-key="'+d.adminDesignField+'"]')?.scrollIntoView({block:'nearest'});}}
+  return;
+ }
  const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!confirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
  if(d.pay){togglePayment(d.pay);return;}
  if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
@@ -1390,7 +1404,7 @@ function restoreTrash(index,confirmed=false){
 
 
 const title=t=>'<h3><span class="marker">'+esc(t)+'</span></h3>';
-const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
+const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',popout:'<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
 const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" '+attrs+' data-popup-icon="'+name+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon(name)+'</button>';
 const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
@@ -2631,19 +2645,44 @@ function returnAdminDesignLink(){
  const note=walletContent.querySelector('.admin-note-scroll'),list=walletContent.querySelector('.admin-list');if(note)note.scrollTop=previous.top;if(list)list.scrollTop=previous.listTop;
 }
 
-function adminDesignForm(todo){
+function adminDesignForm(todo,prefix='design-'){
  const fields=adminDesignGroups[todo?.id];if(!fields)return '';
  const rows=fields.map(f=>{
-  const [key,label,type]=f,v=designValue(key),attrs=' id="design-'+key+'" data-design-key="'+key+'" aria-label="'+esc(label)+'"';
+  const [key,label,type]=f,v=designValue(key),attrs=' id="'+prefix+key+'" data-design-key="'+key+'" aria-label="'+esc(label)+'"';
   const control=type==='colour'?'<input type="color"'+attrs+' value="'+esc(v)+'">':type==='number'?'<span class="design-value"><input type="number"'+attrs+' value="'+esc(v)+'" min="'+f[6]+'" max="'+f[7]+'" step="'+f[8]+'" required>'+(key==='icon-stroke'?'':'<span>px</span>')+'</span>':'<select'+attrs+'>'+f[6].map(([val,name])=>'<option value="'+esc(val)+'"'+(v===val?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select>';
-  return '<div class="admin-design-field"><label for="design-'+key+'" tabindex="0" data-design-point="'+key+'">'+esc(label)+'</label>'+control+'</div>';
+  return '<div class="admin-design-field"><label for="'+prefix+key+'" tabindex="0" data-design-point="'+key+'">'+esc(label)+'</label>'+control+'</div>';
  }).join('');
  return '<form class="wallet-form admin-design-form" data-admin-design-form><div class="admin-design-fields" data-kind="'+(fields[0][2]==='colour'?'colour':'other')+'">'+rows+'</div></form>';
 }
+
+function adminMirrorWindows(){return [...detailWindows.values()].filter(w=>w.open&&w.detailSpec?.kind==='adminDesign');}
+function renderAdminMirror(group){
+ const sub=adminSub(adminData,'design','backup-subtask-design-defaults'),entry=group?sub?.todos.find(n=>n.id===group):sub;
+ if(!entry)return dialogHead('Default CSS')+'<p class="muted">Setting no longer exists.</p>';
+ const name=group?entry.subject:entry.title,form=group?adminDesignForm(entry,'mirror-design-'):'';
+ const actions=(!group?popupAction('restore','Restore previous design','data-admin-design-restore'):'')+popupAction('save','Save design settings','data-admin-design-save')+popupAction('close','Close','data-close');
+ return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><div class="wallet-actions">'+actions+'</div></div>'+(form||'<div class="admin-preview-note">'+esc(entry.note||'')+'</div>'+adminDesignReferences(entry));
+}
+function openAdminMirror(){
+ const sel=adminSelection();if(sel.sub?.id!=='backup-subtask-design-defaults'||(sel.todo&&!adminDesignGroups[sel.todo.id]))return;
+ const group=sel.todo?.id||'',existing=adminMirrorWindows();
+ const width=walletContent.querySelector('.admin-preview')?.getBoundingClientRect().width||500;
+ for(const w of existing)if(w.detailSpec.args[0]!==group)w.close();
+ const win=openDetail('adminDesign',null,null,group);
+ if(win){win.style.setProperty('--admin-mirror-width',Math.max(280,width+2*(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--card'))||16))+'px');const b=win.getBoundingClientRect();positionDetail(win,b.left,b.top);}
+}
+function syncAdminDesignInputs(source){
+ for(const f of document.querySelectorAll('[data-admin-design-form] [data-design-key]')){
+  if(f===source)continue;
+  if(source&&f.dataset.designKey!==source.dataset.designKey)continue;
+  f.value=String(designValue(f.dataset.designKey));
+ }
+}
+
 function clearAdminDesignPoint(){document.querySelectorAll('.admin-design-target').forEach(e=>e.classList.remove('admin-design-target'));adminDesignPointer?.remove();adminDesignPointer=null;}
 function pointAdminDesign(key){
  clearAdminDesignPoint();const f=adminDesignFields[key];if(!f)return;
- const visible=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
+ const visible=e=>{const r=e.getBoundingClientRect(),cs=getComputedStyle(e);return !e.closest('.admin-design-mirror,.admin-design-form')&&cs.visibility!=='hidden'&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;};
  let targets=Array.from(document.querySelectorAll(f[5])).filter(visible).slice(0,12),label=f[1],view=f[2]==='number'?f[9]:f[2]==='colour'?f[6]:f[7];
  if(!targets.length&&view){const tab=Array.from(document.querySelectorAll('.wallet-nav [data-view]')).find(e=>e.dataset.view===view&&visible(e));if(tab){targets=[tab];label+=' · open '+view+' to see it';}}
  if(!targets.length){const nav=document.querySelector('.wallet-nav');if(nav&&visible(nav)){targets=[nav];label+=' · open its page to see it';}else return;}for(const target of targets)target.classList.add('admin-design-target');
@@ -2655,13 +2694,13 @@ function editAdminDesign(field){
  const value=f[2]==='number'?(field.value===''?NaN:Number(field.value)):field.value;if(!validDesignValue(f,value))return;
  if(!adminDesignDraft){adminDesignBase=JSON.stringify(savedAdminDesign());adminDesignDraft={...savedAdminDesign()};}
  if(value===f[3])delete adminDesignDraft[key];else adminDesignDraft[key]=value;
- applyAdminDesign();if(key==='amount-format'&&ready)renderSummary(all().filter(e=>nameOf(e.item)));pointAdminDesign(key);
+ applyAdminDesign();syncAdminDesignInputs(field);if(key==='amount-format'&&ready)renderSummary(all().filter(e=>nameOf(e.item)));pointAdminDesign(key);
 }
 async function saveAdminDesign(button,restore=false){
  if(saving||!adminData)return;
- if(restore&&adminDesignDraft){if(!confirm('Discard the unsaved design changes?'))return;adminDesignDraft=null;adminDesignBase=null;clearAdminDesignPoint();applyAdminDesign();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));renderAdmin();return;}
+ if(restore&&adminDesignDraft){if(!confirm('Discard the unsaved design changes?'))return;adminDesignDraft=null;adminDesignBase=null;clearAdminDesignPoint();applyAdminDesign();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));if(viewName==='Admin')renderAdmin();for(const win of adminMirrorWindows())refreshDetail(win);return;}
  if(restore){if(!adminData.designSettings?.previous)return;if(!confirm('Restore the previous saved design settings?'))return;}
- else {const form=walletContent.querySelector('[data-admin-design-form]');if(form&&!form.reportValidity())return;if(!adminDesignDraft)return;}
+ else {const owner=button.closest('.admin-design-mirror')||walletContent,form=owner.querySelector('[data-admin-design-form]');if(form&&!form.reportValidity())return;if(!adminDesignDraft)return;}
  const base=restore?JSON.stringify(savedAdminDesign()):adminDesignBase,values=restore?null:{...adminDesignDraft};
  button.disabled=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');
  try{
@@ -2670,18 +2709,18 @@ async function saveAdminDesign(button,restore=false){
    const previous=cleanAdminDesign(data.designSettings?.previous);
    data.designSettings={values:restore?previous:values,previous:current,updatedAt:new Date().toISOString()};
   });
-  adminDesignDraft=null;adminDesignBase=null;clearAdminDesignPoint();applyAdminDesign();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));if(viewName==='Admin')renderAdmin();
+  adminDesignDraft=null;adminDesignBase=null;clearAdminDesignPoint();applyAdminDesign();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));if(viewName==='Admin')renderAdmin();for(const win of adminMirrorWindows())refreshDetail(win);
  }catch(err){showError(err);}
  finally{button.disabled=false;button.removeAttribute('data-saving-fill');button.removeAttribute('aria-busy');}
 }
-walletContent.addEventListener('input',e=>{if(e.target.matches('[data-design-key]'))editAdminDesign(e.target);});
-walletContent.addEventListener('change',e=>{if(e.target.matches('[data-design-key]'))editAdminDesign(e.target);});
-walletContent.addEventListener('mouseover',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
-walletContent.addEventListener('mouseout',e=>{if(e.target.closest('[data-design-point]')&&!e.relatedTarget?.closest?.('[data-design-point]'))clearAdminDesignPoint();});
-walletContent.addEventListener('focusin',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
-walletContent.addEventListener('focusout',e=>{if(e.target.closest('[data-design-point]'))clearAdminDesignPoint();});
-walletContent.addEventListener('click',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
-walletContent.addEventListener('submit',e=>{if(e.target.matches('[data-admin-design-form]'))e.preventDefault();});
+document.addEventListener('input',e=>{if(e.target.matches('[data-design-key]'))editAdminDesign(e.target);});
+document.addEventListener('change',e=>{if(e.target.matches('[data-design-key]'))editAdminDesign(e.target);});
+document.addEventListener('mouseover',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
+document.addEventListener('mouseout',e=>{if(e.target.closest('[data-design-point]')&&!e.relatedTarget?.closest?.('[data-design-point]'))clearAdminDesignPoint();});
+document.addEventListener('focusin',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
+document.addEventListener('focusout',e=>{if(e.target.closest('[data-design-point]'))clearAdminDesignPoint();});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-design-point]');if(p)pointAdminDesign(p.dataset.designPoint);});
+document.addEventListener('submit',e=>{if(e.target.matches('[data-admin-design-form]'))e.preventDefault();});
 
 function adminSeed(){
  const names=[['setup','Setup'],['design','Design'],['bills','Bills'],['space','Space'],['integrations','Integrations'],['admin','Admin'],['checks','Checks']];
@@ -2783,7 +2822,7 @@ function renderAdmin(){
  }).join('');
  let detail='';
  if(selected){
-  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled&&sel.sub.id==='backup-subtask-design-defaults'?adminDesignForm(sel.todo):'',designActions=designGroup?popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('save','Save design settings','data-admin-design-save'):designForm?(adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('save','Save design settings','data-admin-design-save'):'';
+  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled&&sel.sub.id==='backup-subtask-design-defaults'?adminDesignForm(sel.todo):'',designActions=designGroup?popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):designForm?(adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):'';
   detail='<div class="wallet-row"><strong class="marker'+(cancelled?' admin-inactive':'')+'" title="'+esc(subject)+'">'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+designActions+(!cancelled&&sel.todo&&!designForm&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'" >'+(designForm||('<p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div>';
  }
  const listArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="list" data-scroll='),rightArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="right" data-scroll=');
@@ -2822,6 +2861,7 @@ async function requestAdminCancellation(){
 }
 function handleAdminClick(b){
  const d=b.dataset;
+ if(d.adminDesignPopout!==undefined){openAdminMirror();return true;}
  if(d.adminDesignLink!==undefined){openAdminDesignLink(d.adminDesignLink,d.adminDesignField);return true;}
  if(d.adminDesignBack!==undefined){returnAdminDesignLink();return true;}
  if(d.adminRetry!==undefined){loadAdmin(true);return true;}
