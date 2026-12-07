@@ -2833,7 +2833,7 @@ function openAdminMirror(){
 function syncAdminDesignInputs(source){
  for(const f of document.querySelectorAll('[data-admin-design-form] [data-design-key]')){
   if(f===source)continue;
-  if(source&&f.dataset.designKey!==source.dataset.designKey&&!(['icon-size','subtitle'].includes(source.dataset.designKey)&&['arrow-width','arrow-height'].includes(f.dataset.designKey)))continue;
+  if(source&&f.dataset.designKey!==source.dataset.designKey&&!['arrow-width','arrow-height'].includes(f.dataset.designKey))continue;
   f.value=String(designValue(f.dataset.designKey));const p=f.closest('.admin-design-picker');if(p){const field=adminDesignFields[f.dataset.designKey];p.querySelector('.wallet-picker-button span').textContent=field[6].find(x=>x[0]===f.value)?.[1]||f.value;p.querySelectorAll('[data-design-option]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.designOption===f.value)));}
  }
 }
@@ -2853,7 +2853,7 @@ function editAdminDesign(field){
  const key=resolveDesignKey(field.dataset.designKey),f=adminDesignFields[key];if(!f)return;
  const value=f[2]==='number'?(field.value===''?NaN:Number(field.value)):field.value;if(!validDesignValue(f,value)||!designMembers(key).every(k=>designFits(adminDesignFields[k],value)))return;
  beginDesignDraft();
- if((key==='arrow-width'||key==='arrow-height')?value===(adminDesignDraft['icon-size']??adminDesignDraft.subtitle??18):value===f[3])delete adminDesignDraft[key];else adminDesignDraft[key]=value;
+ if((key==='arrow-width'||key==='arrow-height')?value===(adminDesignDraft['icon-size']??designValue('subtitle')):value===f[3])delete adminDesignDraft[key];else adminDesignDraft[key]=value;
  applyAdminDesign();syncAdminDesignInputs(field);refreshDesignReferences();if(['amount-format','account-symbol','date-format','date-locale','time-format','time-locale'].some(k=>designMembers(key).includes(k))&&ready){renderSummary(all().filter(e=>nameOf(e.item)));if(viewName!=='Admin')setView(viewName);for(const w of detailWindows.values())if(w.open&&w.detailSpec?.kind!=='adminDesign')refreshDetail(w);}pointAdminDesign(key);
 }
 async function saveAdminDesign(button,restore=false){
