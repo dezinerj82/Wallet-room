@@ -116,7 +116,6 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .admin-right { display:grid; grid-template-rows:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); min-width:0; min-height:0; }
 .admin-comments { background:var(--white); overflow:hidden; }
 .admin-comments .wallet-form { flex:none; gap:var(--gap); }
-.admin-comments .wallet-form textarea { border:1px solid #d3e2e5; min-height:0; resize:none; }
 .admin-comment-list { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
 .admin-comment { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; gap:var(--gap); padding:var(--compact-gap) 0; }
 .admin-comment .admin-preview-note { min-width:0; }
@@ -126,7 +125,8 @@ button:focus-visible { outline:1px solid #6293a6; outline-offset:1px; }
 .admin-preview-note { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
 .admin-preview .wallet-form input,.admin-preview .wallet-form textarea { border:0; outline:0; box-shadow:none; background:var(--white); }
 .admin-preview .wallet-form input:focus,.admin-preview .wallet-form textarea:focus { outline:0; box-shadow:none; background:#edf5f6; }
-.admin-preview .wallet-form textarea { resize:vertical; min-height:100px; }
+.admin-preview .wallet-form textarea { resize:none; min-height:0; }
+.admin-comments .wallet-form textarea { border:1px solid #d3e2e5; }
 
 #mainPage .admin-action { background:transparent; font-weight:400; width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:#8ebacb; text-decoration-thickness:2px; text-underline-offset:.3em; padding:var(--compact-gap) 0; }
 #mainPage .admin-action:is(:hover,:active,:focus-visible) { background:var(--button-outline); }
@@ -2593,7 +2593,7 @@ function renderAdmin(){
  let detail='';
  if(selected){
   const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel';
-  detail='<div class="wallet-row"><strong>'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+(!cancelled&&sel.todo&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
+  detail='<div class="wallet-row"><strong'+(sel.todo?'':' style="font-size:16px"')+'>'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+(!cancelled&&sel.todo&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'');
  }
  walletContent.innerHTML=heading+tabs+'<div class="admin-body"><div class="admin-split"><div class="admin-list" data-admin-scroll><table><colgroup><col style="width:calc(28 * var(--unit))"><col><col style="width:calc(120 * var(--unit))"></colgroup><tbody>'+rows+'</tbody></table></div><div class="admin-right"><div class="admin-preview">'+detail+'</div>'+adminComments(sel)+'</div></div></div>'+arrows;
  const list=walletContent.querySelector('[data-admin-scroll]');list.scrollTop=oldTop;walletContent.querySelector('.admin-task-tabs').scrollLeft=oldTabs;
