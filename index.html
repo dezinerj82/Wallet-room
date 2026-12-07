@@ -2621,6 +2621,22 @@ function handleAdminClick(b){
  if(d.adminDelete!==undefined||d.adminRetire!==undefined){removeAdminSelection();return true;}
  return false;
 }
+function adminBulletEnter(value,start,end){
+ const lineStart=value.lastIndexOf('\n',start-1)+1;
+ const next=value.indexOf('\n',start),lineEnd=next<0?value.length:next;
+ const line=value.slice(lineStart,lineEnd);
+ if(!line.startsWith('- ')||start<lineStart+2||end>lineEnd)return null;
+ if(line.trim()==='-'&&start===end)return {start:lineStart,end:lineEnd,text:''};
+ return {start,end,text:'\n- '};
+}
+walletContent.addEventListener('keydown',e=>{
+ const field=e.target;
+ if(e.key!=='Enter'||e.shiftKey||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.defaultPrevented||!field.matches('[data-admin-form] textarea[name="note"]'))return;
+ const change=adminBulletEnter(field.value,field.selectionStart,field.selectionEnd);
+ if(!change)return;
+ e.preventDefault();field.setRangeText(change.text,change.start,change.end,'end');
+ field.dispatchEvent(new Event('input',{bubbles:true}));
+});
 walletContent.addEventListener('submit',async e=>{
  const form=e.target.closest('[data-admin-form]');if(!form)return;e.preventDefault();if(saving)return;
  const kind=form.dataset.adminForm,taskId=form.dataset.adminTaskId,subId=form.dataset.adminSubId,todoId=form.dataset.adminTodoId,subject=form.elements.subject.value.trim(),note=form.elements.note.value.trim(),button=form.querySelector('button[type=submit]'),error=form.querySelector('[data-form-error]');
