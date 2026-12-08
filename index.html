@@ -1239,7 +1239,10 @@ function dismissOutsideWindows(target,editor,windows,blocked){
  return true;
 }
 document.addEventListener('click',e=>{
- if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')&&!e.target.closest(designBrowseActions)&&!(e.altKey&&e.target.closest(designPreviewActions)))return;
+ if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')){
+  const nav=e.target.closest(designBrowseActions),insidePopup=!!e.target.closest('.wallet-dialog');
+  if((insidePopup&&!e.altKey)||(!nav&&!(e.altKey&&e.target.closest(designPreviewActions))))return;
+ }
  if(e.target.closest('[data-theme-popup],[data-element-inspector]'))return;
  const scope=document.querySelector('[data-scope-popup]:not([hidden])');if(scope&&!scope.contains(e.target)){const save=scope.closest('form')?.querySelector('[data-save-entry]');closePickers();save?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return;}
  dismissOutsideWindows(e.target,dialog,detailWindows.values(),saving||reconnecting);
@@ -1295,12 +1298,14 @@ function installPopupDrag(win,move=(left,top)=>positionDetail(win,left,top)){
  win.addEventListener('pointerdown',e=>{
   raiseWindow(win);if(!canStartPreviewDrag(win,e))return;
   const r=win.getBoundingClientRect();
-  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
-  try{win.setPointerCapture(e.pointerId);}catch{}
-  e.preventDefault();
+  const inspectClick=designAdminMode&&!isDesignControl(e.target);
+  if(inspectClick&&e.altKey)return;
+  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,startX:e.clientX,startY:e.clientY,pending:inspectClick};
+  if(!inspectClick){try{win.setPointerCapture(e.pointerId);}catch{}e.preventDefault();}
  });
  win.addEventListener('pointermove',e=>{
   if(!drag||drag.id!==e.pointerId)return;
+  if(drag.pending){if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;drag.pending=false;try{win.setPointerCapture(e.pointerId);}catch{}}
   move(e.clientX-drag.x,e.clientY-drag.y);
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture','close'])win.addEventListener(event,stop);
@@ -3148,13 +3153,13 @@ function openElementInspector(target){
 }
 // View-only actions remain available by Alt-click; ordinary clicks inspect.
 const designBrowseActions='[data-view],[data-scroll],[data-admin-scroll-pane],[data-admin-task],[data-admin-sub],[data-admin-todo],[data-admin-design-popout],[data-admin-design-save],[data-admin-design-restore],[data-admin-design-back],[data-admin-retry],[data-design-section-fold],#adminSettings,#logout,#reconnectGoogle,[data-window-pin],[data-close],[data-step],[data-calendar-date],[data-category-toggle]';
-const designPreviewActions='[data-entry],[data-month-group],[data-day-group],[data-main-bill],[data-weekly-summary],[data-series],[data-savings-account],[data-note-history],[data-schedule],[data-edit],[data-form-tab],[data-picker-toggle],[data-add-space],[data-add-date],[data-task-add],[data-task-edit],[data-debt-month],[data-debt-adjust],[data-savings-adjust],[data-note-edit],[data-reminder-toggle],#addItem,#clearBill';
+const designPreviewActions='[data-entry],[data-month-group],[data-day-group],[data-main-bill],[data-weekly-summary],[data-series],[data-savings-account],[data-note-history],[data-schedule],[data-savings-schedule],[data-edit],[data-form-tab],[data-picker-toggle],[data-add-space],[data-add-date],[data-task-add],[data-task-edit],[data-debt-month],[data-debt-adjust],[data-savings-adjust],[data-note-edit],[data-reminder-toggle],#addItem,#clearBill';
 function isDesignControl(target){return !!target.closest('[data-element-inspector],.admin-design-form,.admin-design-mirror,[data-theme-popup]');}
 function guardDesignClick(e){
  if(!designAdminMode)return;const target=e.target;if(!(target instanceof Element)||isDesignControl(target)||!target.closest('#mainPage,.wallet-dialog'))return;
- const nav=target.closest(designBrowseActions);
- if(nav&&(!e.altKey||nav.id==='adminSettings'||nav.id==='logout'))return;
- if(e.altKey&&target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete]'))return;
+ const nav=target.closest(designBrowseActions),insidePopup=!!target.closest('.wallet-dialog');
+ if(nav&&(nav.id==='adminSettings'||nav.id==='logout'||(!insidePopup&&!e.altKey)|| (insidePopup&&e.altKey)))return;
+ if(e.altKey&&target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete],[data-note-remove],[data-task-delete]'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(!saving)openElementInspector(target.closest('svg')||target);
 }
