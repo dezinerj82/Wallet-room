@@ -3063,6 +3063,12 @@ function regroupAdminDesign(data){
   if(coverage){coverage.technicalNote=(coverage.technicalNote||'')+'\n\nReplaced all in-page native alert, confirm and prompt calls with themed dialogs and a themed colour wheel. Browser-controlled Google authentication and beforeunload warnings remain native. Signed-in interaction review pending.';coverage.updatedAt=stamp;}
   data.cssSettingsPopupsV8=true;
  }
+ if(!data.cssSettingsTodoSortV9){
+  const stamp=new Date().toISOString();
+  const t=data.tasks.find(t=>t.id==='admin')?.subtasks.find(t=>t.id==='planner');
+  if(t){t.note=(t.note||'')+'\n\nWithin every subtask, to-dos automatically appear in this order: In progress, Pending, Complete, Cancel. Names are alphabetical within each status. IDs, comments and saved settings stay unchanged.';t.updatedAt=stamp;}
+  data.cssSettingsTodoSortV9=true;
+ }
  data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
@@ -3075,7 +3081,7 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
@@ -3106,6 +3112,7 @@ function adminRoll(statuses){return statuses.includes('In progress')?'In progres
 function adminSubStatus(sub){return sub.status==='Cancel'?'Cancel':sub.todos.length?adminRoll(sub.todos.map(x=>x.status)):'Pending';}
 function adminTaskStatus(task){return adminRoll(task.subtasks.map(adminSubStatus));}
 function adminSorted(items,status){return items.slice().sort((a,b)=>adminStates.indexOf(status(a))-adminStates.indexOf(status(b)));}
+function adminSortedTodos(items){const rank=n=>{const i=adminStates.indexOf(n.status==='Cancelled'?'Cancel':n.status);return i<0?adminStates.length:i;};return items.slice().sort((a,b)=>rank(a)-rank(b)||String(a.subject||'').localeCompare(String(b.subject||''),'en-GB',{sensitivity:'base',numeric:true})||String(a.id).localeCompare(String(b.id)));}
 function adminBadge(status){const label=status==='Cancel'?'Cancelled':status;return '<span class="admin-status" data-status="'+esc(status)+'" title="'+esc(label)+'">'+esc(label)+'</span>';}
 function adminTask(data=adminData,id=adminTaskId){return data?.tasks.find(t=>t.id===id);}
 function adminSub(data,taskId,subId){return adminTask(data,taskId)?.subtasks.find(x=>x.id===subId);}
@@ -3154,7 +3161,7 @@ function renderAdmin(){
  const sel=adminSelection(),selected=sel.todo||sel.sub;
  const rows=adminSorted(task.subtasks,adminSubStatus).map(sub=>{
   const isSub=adminSelectionExplicit&&sel.sub===sub&&!sel.todo,inactive=sub.status==='Cancel';
-  return '<tr><td colspan="2"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'"><span class="marker">'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></td></tr>'+(sub.id==='backup-subtask-design-defaults'?sub.todos:adminSorted(sub.todos,n=>n.status)).map(n=>{
+  return '<tr><td colspan="2"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" data-admin-sub="'+esc(sub.id)+'" aria-pressed="'+isSub+'" title="'+esc(sub.title)+'"><span class="marker">'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></td></tr>'+adminSortedTodos(sub.todos).map(n=>{
    const active=sel.todo===n,cancelled=inactive||n.status==='Cancel',attrs=' data-admin-todo="'+esc(n.id)+'" data-admin-parent="'+esc(sub.id)+'" aria-pressed="'+active+'"';
    return '<tr><td><button type="button" class="entry-row'+(cancelled?' admin-inactive':'')+'"'+attrs+' title="'+esc(n.subject)+'"><span>'+(cancelled?'<s>'+esc(n.subject)+'</s>':esc(n.subject))+'</span></button></td><td>'+adminBadge(cancelled?'Cancel':n.status)+'</td></tr>';
   }).join('');
