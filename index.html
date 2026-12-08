@@ -365,8 +365,9 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .scope-popup .wallet-actions button { width:100%; }
 #login[data-saving-fill],button[data-saving-fill],.admin-design-field > label[data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
 button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animation:walletSaving 3s linear forwards; }
+#login[data-saving-fill] { animation:none; background-size:var(--login-progress,0%) 100%; transition:background-size .18s linear; }
 @keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
-@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill]{animation:none;background-size:100% 100%;}}
+@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill]{animation:none;background-size:100% 100%;}#login[data-saving-fill]{transition:none;}}
 .wallet-form button.wallet-choice[data-add-option] { font-weight:var(--design-heading-weight,600); background:var(--orange); justify-content:center; border-radius:9999px; }
 @media (width < 1440px) {
  #loginCard { width:min(100%,var(--design-login-width,calc(530 * 4 / 3 * var(--unit)))); min-height:var(--design-login-height,calc(390 * 4 / 3 * var(--unit))); }
@@ -445,6 +446,19 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 [data-design-merge-key]:active { cursor:grabbing; }
 [data-design-drop] > label { background:var(--design-hover); text-decoration:underline; text-decoration-color:var(--design-blue); }
 </style>
+<script>
+const loginStyleCache=(()=>{
+ const storageKey='wallet-room:login-appearance:v1';
+ const allowed=new Set(['--teal','--orange','--button-outline','--paper','--design-error','--title','--small-heading','--normal','--system-text','--page','--card','--design-font','--design-heading-weight','--design-regular-weight','--design-title-leading','--design-body-leading','--design-login-width','--design-login-height','--design-login-button-height','--design-login-message-height','--design-login-gap','--design-login-actions-gap','--design-login-pad-y','--design-login-pad-x','--design-login-icon-gap','--design-google-mark-size','--design-google-mark-weight','--design-login-message-opacity']);
+ const fonts=new Set(["'Google Sans',Arial,sans-serif","Arial,sans-serif","Verdana,sans-serif","Tahoma,sans-serif","'Trebuchet MS',sans-serif","Georgia,serif","'Times New Roman',serif","'Courier New',monospace"]);
+ const valid=(k,v)=>allowed.has(k)&&typeof v==='string'&&(k==='--design-font'?fonts.has(v):['--teal','--orange','--button-outline','--paper','--design-error'].includes(k)?/^#[0-9a-f]{6}$/i.test(v):/^(?:\d+(?:\.\d+)?|\.\d+)(?:px)?$/.test(v)&&parseFloat(v)<=2560);
+ const clean=x=>Object.fromEntries(Object.entries(x&&typeof x==='object'?x:{}).filter(([k,v])=>valid(k,v)));
+ let snapshot={};try{snapshot=clean(JSON.parse(localStorage.getItem(storageKey)||'{}'));}catch{}
+ const apply=()=>{for(const [k,v] of Object.entries(snapshot))document.documentElement.style.setProperty(k,v);};
+ const save=values=>{snapshot=clean(values);try{localStorage.setItem(storageKey,JSON.stringify(snapshot));}catch{}};
+ apply();return {allowed,apply,save};
+})();
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
@@ -486,24 +500,35 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 const login=document.getElementById('login'), logout=document.getElementById('logout'), status=document.getElementById('status');
 const scope='https://www.googleapis.com/auth/drive.file';
 const card=document.getElementById('loginCard'), mainPage=document.getElementById('mainPage');
-function setProgress(value){if(value===25){login.removeAttribute('data-saving-fill');void login.offsetWidth;}status.classList.remove('error');status.textContent=value<25?'Connecting to Google…':value<100?'Getting your Wallet Room ready…':'All ready!';login.setAttribute('data-saving-fill','');login.setAttribute('aria-busy','true');}
+let loginProgress=0,loginProgressLimit=0,loginProgressTimer=null;
+function paintLoginProgress(){login.style.setProperty('--login-progress',loginProgress.toFixed(2)+'%');}
+function setProgress(value){
+ status.classList.remove('error');status.textContent=value<25?'Connecting to Google…':value<100?'Getting your Wallet Room ready…':'All ready!';
+ login.setAttribute('data-saving-fill','');login.setAttribute('aria-busy','true');
+ loginProgress=Math.max(loginProgress,value);loginProgressLimit=value>=100?100:value>=55?94:value>=25?54:24;
+ paintLoginProgress();
+ if(value>=100){clearInterval(loginProgressTimer);loginProgressTimer=null;return;}
+ if(loginProgressTimer===null)loginProgressTimer=setInterval(()=>{loginProgress=Math.min(loginProgressLimit,loginProgress+Math.max(.12,(loginProgressLimit-loginProgress)*.09));paintLoginProgress();},100);
+}
 let loginAppearance=null;
 function freezeLoginAppearance(){
  if(loginAppearance)return;
- const root=getComputedStyle(document.documentElement),style=getComputedStyle(card);
+ const root=getComputedStyle(document.documentElement),style=getComputedStyle(card),bodyStyle=getComputedStyle(document.body);
+ loginAppearance=[];
+ const capture=(node,name,value)=>{loginAppearance.push([node,name,node.style.getPropertyValue(name),node.style.getPropertyPriority(name)]);node.style.setProperty(name,value.trim()||'initial');};
  const properties=new Set(Object.values(adminDesignFields).map(f=>f[4]).filter(Boolean));
  for(const name of root)if(name.startsWith('--'))properties.add(name);
  for(const name of ['font-family','font-size','font-weight','line-height','color'])properties.add(name);
- loginAppearance=new Map();
- for(const name of properties){loginAppearance.set(name,[card.style.getPropertyValue(name),card.style.getPropertyPriority(name)]);card.style.setProperty(name,(name.startsWith('--')?root:style).getPropertyValue(name).trim()||'initial');}
+ for(const name of properties)capture(card,name,(name.startsWith('--')?root:style).getPropertyValue(name));
+ for(const name of ['padding-top','padding-right','padding-bottom','padding-left','background-color','font-family','font-size','font-weight','line-height','color'])capture(document.body,name,bodyStyle.getPropertyValue(name));
 }
 function releaseLoginAppearance(){
  if(!loginAppearance)return;
- for(const [name,[value,priority]] of loginAppearance){if(value)card.style.setProperty(name,value,priority);else card.style.removeProperty(name);}
+ for(const [node,name,value,priority] of loginAppearance){if(value)node.style.setProperty(name,value,priority);else node.style.removeProperty(name);}
  loginAppearance=null;
 }
-function resetProgress(){login.removeAttribute('data-saving-fill');login.removeAttribute('aria-busy');releaseLoginAppearance();}
-function fail(message){resetProgress();status.classList.add('error');status.textContent=message;login.disabled=false;}
+function resetProgress(){clearInterval(loginProgressTimer);loginProgressTimer=null;loginProgress=0;loginProgressLimit=0;login.style.removeProperty('--login-progress');login.removeAttribute('data-saving-fill');login.removeAttribute('aria-busy');releaseLoginAppearance();}
+function fail(message){resetProgress();applyAdminDesign({},{});loginStyleCache.apply();status.classList.add('error');status.textContent=message;login.disabled=false;}
 let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace');
 const mobileLayout=window.matchMedia('(width < 1440px)'),calendarCompactLayout=window.matchMedia('(width <= 412px)');
@@ -2756,6 +2781,18 @@ function applyAdminDesign(values=effectiveAdminDesign(),merges=effectiveDesignMe
   if(validDesignValue(f,v))root.setProperty(f[4],f[0]==='font'?adminDesignFontStacks[v]:f[2]==='number'?v+designUnit(f):String(v));
  }
 }
+function rememberLoginAppearance(data=adminData){
+ if(!data)return;
+ const values=savedAdminDesign(data),merges=savedDesignMerges(data),out={};
+ for(const f of Object.values(adminDesignFields)){
+  if(!loginStyleCache.allowed.has(f[4]))continue;
+  const key=resolveDesignKey(f[0],merges),linked=key!==f[0]||Object.values(merges).includes(key);
+  if(!linked&&!Object.hasOwn(values,key))continue;
+  const v=designValue(f[0],values,merges);
+  if(validDesignValue(f,v))out[f[4]]=f[0]==='font'?adminDesignFontStacks[v]:f[2]==='number'?v+designUnit(f):String(v);
+ }
+ loginStyleCache.save(out);
+}
 function proposedDesignMerge(from,to){
  const current=effectiveDesignMerges(),a=resolveDesignKey(from,current),b=resolveDesignKey(to,current);
  if(a===b||['progress','secondary','tertiary','tertiary-font','google-mark-weight','font'].includes(a)||['progress','secondary','tertiary','tertiary-font','google-mark-weight','font'].includes(b)||adminDesignLockedSizing.has(a)||adminDesignLockedSizing.has(b)||adminDesignSections[a]==='Group color'||adminDesignSections[b]==='Group color'||!designMergeCompatible(a,b))return null;
@@ -3162,6 +3199,12 @@ function regroupAdminDesign(data){
   sub.note=(sub.note||'')+'\n\nLogin keeps its original appearance until the signed-in page is ready. The existing mint filling animation restarts when Google authorisation succeeds; saved settings and fonts load before revealing the main page.';sub.updatedAt=stamp;
   data.cssSettingsCalendarLoginV16=true;
  }
+ if(!data.cssSettingsLoginProgressV17){
+  const stamp=new Date().toISOString(),loginTodo=data.tasks.find(t=>t.id==='setup')?.subtasks.find(t=>t.id==='backup-subtask-setup-hosting')?.todos.find(t=>t.id==='backup-todo-setup-hosting-google'),animation=data.tasks.find(t=>t.id==='design')?.subtasks.find(t=>t.id==='backup-subtask-design-animation')?.todos.find(t=>t.id==='backup-todo-design-popups-animation');
+  if(loginTodo){loginTodo.note=(loginTodo.note||'')+'\n\nUse the last saved login appearance from this browser before authentication, without storing any account or wallet information in that appearance cache. First visit uses the website defaults. Keep the visible login stable until the main page is ready.';loginTodo.updatedAt=stamp;}
+  if(animation){animation.note='Keep the mint filling animation on Save and sign-in. Save keeps the three-second fill and holds while saving. Sign-in advances with the actual loading stages and reaches 100% only when the room is ready. Reset on error or sign-out, and respect reduced-motion preferences. No extra progress bar.';animation.technicalNote='Login uses the existing mint fill with staged progress capped below 100% until ready. Save animations remain unchanged. Local browser cache contains only validated login appearance CSS values from the saved planner, never account details or financial data.';animation.updatedAt=stamp;}
+  data.cssSettingsLoginProgressV17=true;
+ }
  data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
@@ -3174,19 +3217,19 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
 function setAdminLoadingButton(loading){const button=mainPage.querySelector('[data-view="Admin"]');button.toggleAttribute('data-saving-fill',loading);if(loading)button.setAttribute('aria-busy','true');else button.removeAttribute('aria-busy');}
 function syncAdminVisibility(){const show=adminData?.showAdmin!==false;mainPage.querySelector('[data-view="Admin"]').hidden=!show;document.getElementById('adminSettings').setAttribute('aria-pressed',String(show));}
-function resetAdmin(){setAdminLoadingButton(false);adminSelectionExplicit=false;adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminDrafts.clear();adminScrollSide='list';clearDesignDraft();adminDesignReturn=null;clearAdminDesignPoint();applyAdminDesign({},{});syncAdminVisibility();}
+function resetAdmin(){setAdminLoadingButton(false);adminSelectionExplicit=false;adminData=null;adminId=null;adminLoading=null;adminError='';adminTaskId='admin';adminSelectedSub='';adminSelectedTodo='';adminDrafts.clear();adminScrollSide='list';clearDesignDraft();adminDesignReturn=null;clearAdminDesignPoint();applyAdminDesign({},{});loginStyleCache.apply();syncAdminVisibility();}
 async function loadAdmin(retry=false){
  if(!ready||!folderId)return;if(adminLoading)return adminLoading;if(adminData&&!retry)return;
  const current=generation,access=token,folder=folderId;adminError='';
  if(!access||Date.now()>=tokenExpiresAt){adminError='Reconnect to Google to open the planner.';markExpired();if(viewName==='Admin')renderAdmin();return;}
  setAdminLoadingButton(true);
- const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;applyAdminDesign();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;setAdminLoadingButton(false);if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
+ const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;applyAdminDesign();rememberLoginAppearance();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;setAdminLoadingButton(false);if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
  adminLoading=work;return work;
 }
 async function commitAdmin(change){
@@ -3198,7 +3241,7 @@ async function commitAdmin(change){
   // Check again before replacing the separate project file.
   if(JSON.stringify(await readAdmin(access,current,file))!==JSON.stringify(fresh))throw Error('Planner changed elsewhere. Try again.');
   await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(draft)});
-  adminData=await readAdmin(access,current,file);checkSession(current);
+  adminData=await readAdmin(access,current,file);checkSession(current);rememberLoginAppearance();
  });}finally{if(current===generation){saving=false;logout.disabled=reconnecting;refreshReconnect();}}
 }
 function adminRoll(statuses){return !statuses.length||statuses.includes('Pending')||statuses.includes('In progress')?'Pending':statuses.every(x=>x==='Cancel')?'Cancel':'Complete';}
