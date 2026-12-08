@@ -361,10 +361,10 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .deduction-tab .wallet-picker { grid-column:span 2; }
 .wallet-form .scope-popup .wallet-actions { flex-direction:column; align-items:stretch; justify-content:flex-start; }
 .wallet-form .scope-popup .wallet-actions button { width:100%; }
-button[data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
-button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
+button[data-saving-fill],.admin-design-field > label[data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
+button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 @keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
-@media(prefers-reduced-motion:reduce){button[data-saving-fill]{animation:none;background-size:100% 100%;}}
+@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill]{animation:none;background-size:100% 100%;}}
 .wallet-form button.wallet-choice[data-add-option] { font-weight:var(--design-heading-weight,600); background:var(--orange); justify-content:center; border-radius:9999px; }
 @media (width < 1440px) {
  #loginCard { width:min(100%,var(--design-login-width,calc(530 * 4 / 3 * var(--unit)))); min-height:var(--design-login-height,calc(390 * 4 / 3 * var(--unit))); }
@@ -396,6 +396,7 @@ button[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 .admin-design-fields:not([data-kind="colour"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .admin-design-field { display:grid; grid-template-columns:var(--design-field-tracks,minmax(0,7fr) minmax(0,3fr)); align-items:center; gap:var(--compact-gap); min-width:0; }
 .admin-design-field > label { min-width:0; overflow-wrap:anywhere; cursor:help; }
+.admin-design-field > label[data-saving-fill] { justify-self:start; max-width:100%; }
 .admin-design-field > label:is(:hover,:focus-visible,[data-keep-separate]) { text-decoration:underline; text-decoration-color:var(--design-icon); text-underline-offset:var(--design-underline-offset,.3em); }
 .admin-design-field .design-value { display:flex; align-items:center; justify-content:flex-end; gap:var(--compact-gap); width:100%; max-width:100%; min-width:0; }
 .admin-design-form.wallet-form :is(input[type=color],button[data-design-colour]) { width:min(var(--radius),100%); height:auto; aspect-ratio:1; padding:0; background:var(--colour-value,transparent); border:1px solid var(--design-field-border); border-radius:50%; cursor:pointer; }
@@ -2864,7 +2865,9 @@ document.addEventListener('dblclick',async e=>{
  const el=e.target.closest('[data-design-rename]');if(!el||saving||!adminData||adminDesignIsLocked(el.dataset.designRename))return;
  e.preventDefault();clearAdminDesignPoint();
  const key=resolveDesignKey(el.dataset.designRename),current=adminDesignLabel(key),entered=await themePrompt('Name for this setting',current);
- if(entered===null)return;const label=entered.trim();if(!label||label===current)return;if(label.length>120){themeAlert('Please use a shorter name.');return;}
+ if(entered===null||saving||!adminData)return;const label=entered.trim();if(!label||label===current)return;if(label.length>120){themeAlert('Please use a shorter name.');return;}
+ const savingLabels=[...document.querySelectorAll('[data-design-rename]')].filter(node=>node.dataset.designRename===key);
+ for(const node of savingLabels){node.setAttribute('data-saving-fill','');node.setAttribute('aria-busy','true');}
  try{
   await commitAdmin(data=>{
    if(adminDesignLabel(key,data)!==current)throw Error('This name has changed in another window. Please reopen the planner.');
@@ -2874,6 +2877,7 @@ document.addEventListener('dblclick',async e=>{
   if(viewName==='Admin'){const top=walletContent.querySelector('.admin-note-scroll')?.scrollTop||0;renderAdmin();const pane=walletContent.querySelector('.admin-note-scroll');if(pane)pane.scrollTop=top;}
   for(const w of adminMirrorWindows())refreshDetail(w);
  }catch(err){showError(err);}
+ finally{for(const node of savingLabels){node.removeAttribute('data-saving-fill');node.removeAttribute('aria-busy');}}
 });
 function closeAdminDesignPickers(){document.querySelectorAll('.admin-design-picker .wallet-picker-options').forEach(p=>{hideFloating(p);p.parentElement.querySelector('[data-design-picker-toggle]').setAttribute('aria-expanded','false');});}
 document.addEventListener('click',async e=>{
