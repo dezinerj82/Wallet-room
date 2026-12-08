@@ -65,7 +65,7 @@
  --design-font:'Google Sans',Arial,sans-serif;
  --design-main-width:1392px; --design-main-height:900px; --design-workspace-height:672px;
  --design-task-font:18px; --design-subtask-font:18px; --design-todo-font:13px; --design-status-font:11px;
- --design-admin-gap:16px; --design-icon-size:var(--subtitle); --design-icon-stroke:1.8;
+ --design-admin-gap:16px; --design-icon-size:22px; --design-icon-stroke:1.8;
  --design-note-leading:2;
  --design-body-leading:1;
  --design-title-leading:1;
@@ -138,7 +138,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:var(--normal); gap:var(--gap); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
 .wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:var(--popup-tracks); gap:var(--gap); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
-.wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--compact-gap); }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--summary-panel-gap,var(--gap)); background:var(--summary-panel-bg,transparent); border:var(--summary-panel-border,0); border-radius:var(--summary-panel-radius,0); padding:var(--summary-panel-padding,0); }
 .wallet-stat { display:flex; flex-direction:column; gap:var(--summary-card-gap,var(--gap)); grid-column:var(--summary-span,auto); background:var(--summary-card-bg,var(--white)); border:var(--summary-card-border,1px solid var(--accent)); border-right:var(--summary-card-divider,1px solid var(--accent)); border-radius:var(--summary-card-radius,var(--radius)); padding:var(--summary-card-padding,var(--card)); --stat-label-size:var(--normal); --stat-label-align:var(--summary-label-align,auto); --stat-label-padding:var(--summary-label-padding,0 var(--design-marker-pad-x,.18em)); --stat-label-max:var(--summary-label-max,none); --stat-label-overflow:var(--summary-label-overflow,visible); --stat-label-wrap:var(--summary-label-wrap,inherit); --stat-accounting-tracks:var(--summary-accounting-tracks,max-content minmax(0,1fr)); --stat-value-align:var(--summary-value-align,right); }
@@ -176,7 +176,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-status[data-status="Complete"] { background:var(--design-complete); color:var(--design-complete-text); }
 .admin-status[data-status="Cancel"],.admin-status[data-status="Cancelled"] { background:var(--design-cancelled); color:var(--design-cancelled-text); }
 .admin-body { --admin-heading-height:calc(var(--design-subtask-font) * 1.3 + 2 * var(--compact-gap)); width:100%; margin-inline:auto; display:flex; flex-direction:column; gap:var(--admin-gap); flex:1; min-height:0; min-width:0; }
-.admin-split { display:grid; grid-template-columns:minmax(0,15fr) minmax(0,30fr) minmax(0,55fr); gap:var(--admin-gap); flex:1; min-height:0; min-width:0; overflow:hidden; }
+.admin-split { display:grid; grid-template-columns:minmax(0,10fr) minmax(0,30fr) minmax(0,60fr); gap:var(--admin-gap); flex:1; min-height:0; min-width:0; overflow:hidden; }
 .admin-column { display:flex; flex-direction:column; gap:var(--admin-gap); min-width:0; min-height:0; }
 .admin-list { flex:1; min-width:0; min-height:0; overflow:auto; scrollbar-width:none; }
 .admin-list table { width:100%; table-layout:fixed; border-spacing:0; }
@@ -196,7 +196,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 #mainPage .admin-list .admin-inactive,.admin-preview .admin-inactive,.admin-design-form .admin-inactive,.admin-design-form .admin-inactive .admin-locked-value { color:var(--design-paid); }
 .admin-preview { display:flex; flex-direction:column; gap:var(--gap); min-width:0; min-height:0; overflow:hidden; background:transparent; border:0; border-radius:0; padding:0; }
 .admin-note-scroll { flex:1; min-height:0; min-width:0; overflow:auto; scrollbar-width:none; }
-.admin-right { display:grid; grid-template-rows:minmax(0,3fr) minmax(0,2fr); gap:var(--gap); min-width:0; min-height:0; flex:1; }
+.admin-right { display:grid; grid-template-rows:minmax(0,7fr) minmax(0,3fr); gap:var(--gap); min-width:0; min-height:0; flex:1; }
 .admin-comments { overflow:hidden; }
 .admin-comments .wallet-form { flex:none; gap:var(--gap); }
 .admin-comment-list { display:flex; flex-direction:column; gap:var(--gap); flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
@@ -212,10 +212,10 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 
 #mainPage .admin-action { background:transparent; font-weight:var(--design-regular-weight,400); width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:var(--design-blue); text-decoration-thickness:var(--design-underline-thickness,2px); text-underline-offset:var(--design-underline-offset,.3em); padding:var(--compact-gap) 0; }
 #mainPage .admin-action:is(:hover,:active,:focus-visible) { background:var(--button-outline); }
-#mainPage #adminSettings { border-radius:9999px; background:var(--design-blue-marker); }
-#mainPage #adminSettings[aria-pressed="false"] { background:var(--design-switch-off); }
-#mainPage #adminSettings[aria-pressed="false"] svg { stroke:var(--design-paid); }
-#mainPage #adminSettings:hover { background:var(--button-outline); }
+#mainPage #adminSettings { border-radius:0; background:transparent; padding:0; }
+#mainPage #adminSettings[aria-pressed="false"] { background:transparent; }
+#mainPage #adminSettings[aria-pressed="false"] svg { stroke:var(--design-past); }
+#mainPage #adminSettings:hover { background:transparent; } #mainPage #adminSettings[aria-pressed="true"] svg { stroke:var(--teal); }
 @media (width < 600px) {
  .admin-list .admin-status { padding:var(--design-status-pad-y,calc(4 * var(--unit))) var(--compact-gap); max-width:100%; overflow:hidden; text-overflow:ellipsis; }
  .admin-comment { grid-template-columns:minmax(0,1fr); }
@@ -277,9 +277,9 @@ small,.record-summary small { font-size:var(--small-text); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible),.wallet-dialog button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 #clearMonthForm .wallet-row > button[data-pay] { justify-self:end; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
-#clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); }
+#clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); grid-template-columns:minmax(0,7fr) minmax(0,2fr) minmax(0,1fr); gap:var(--compact-gap); }
 #clearMonthForm .clear-paid-part { display:block; color:var(--design-muted); background:var(--design-neutral); border-radius:var(--small-radius); width:fit-content; padding:var(--design-clear-paid-pad,calc(2.6667 * var(--unit))) var(--compact-gap); }
-.record-date-group { margin-bottom:var(--design-record-group-gap,1em); }
+.record-date-group { margin-bottom:var(--compact-gap); }
 .record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:var(--compact-gap) var(--row-padding); font-weight:var(--design-heading-weight,600); }
 .record-date-group > .entry-row[data-category-toggle] > span { color:var(--design-blue); font-size:var(--small-heading); text-decoration:none; }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; font-weight:var(--design-heading-weight,600); }
@@ -372,7 +372,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .summary-fields { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .wallet-form .summary-fields small { display:block; font-size:var(--small-text); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
-.wallet-form .item-summary-fields { grid-template-columns:var(--design-bill-marker-column,24px) minmax(0,1fr) minmax(0,1fr); column-gap:var(--gap); row-gap:var(--compact-gap); align-items:center; }
+.wallet-form .item-summary-fields { grid-template-columns:var(--design-bill-marker-column,24px) minmax(0,1fr) minmax(0,1fr); column-gap:var(--compact-gap); row-gap:var(--compact-gap); align-items:center; }
 .wallet-form .item-summary-fields > div { text-align:left; min-width:0; max-width:100%; overflow:hidden; }
 .wallet-form .item-summary-fields > div .cell-text { text-align:left; max-width:100%; }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child .cell-text { text-align:left; }
@@ -441,7 +441,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 .admin-design-field > label[data-saving-fill] { justify-self:start; max-width:100%; }
 .admin-design-field > label:is(:hover,:focus-visible,[data-keep-separate]) { text-decoration:underline; text-decoration-color:var(--design-icon); text-underline-offset:var(--design-underline-offset,.3em); }
 .admin-design-field .design-value { display:flex; align-items:center; justify-content:flex-end; gap:var(--compact-gap); width:100%; max-width:100%; min-width:0; }
-.admin-design-form.wallet-form :is(input[type=color],button[data-design-colour]) { width:min(var(--radius),100%); height:auto; aspect-ratio:1; padding:0; background:var(--colour-value,transparent); border:1px solid var(--design-field-border); border-radius:50%; cursor:pointer; }
+.admin-design-form.wallet-form :is(input[type=color],button[data-design-colour]) { width:min(13px,100%); height:auto; aspect-ratio:1; padding:0; background:var(--colour-value,transparent); border:1px solid var(--design-field-border); border-radius:50%; cursor:pointer; }
 .admin-design-form input[type=color]::-webkit-color-swatch-wrapper { padding:var(--design-colour-swatch-pad,2px); }
 .admin-design-form.wallet-form button[data-design-colour]:is(:hover,:active,:focus-visible) { background:var(--colour-value); }
 .admin-design-form input[type=color]::-webkit-color-swatch { border:1px solid var(--design-field-border); border-radius:50%; }
@@ -1450,12 +1450,12 @@ function clearBillTotals(bills){
  return bills.reduce((v,e)=>{v[isPaid(e)?'paid':'unpaid']+=Number(amountOf(e.item)||0);return v;},{paid:0,unpaid:0});
 }
 function renderClearBillRows(bills){
- const groups=clearBillGroups(bills),totals=clearBillTotals(bills);
+ const groups=clearBillGroups(bills.filter(e=>!isPaid(e)));
  return groups.map(g=>{
-  const paid=g.members.every(isPaid),mixed=g.members.some(isPaid)&&!paid,refs=g.members.map(e=>e.key+':'+e.index).join(',');
+  const refs=g.members.map(e=>e.key+':'+e.index).join(',');
   const label=nameOf(g.e.item)+(g.e.item.originMonth?' ('+popupMonth(g.e.item.originMonth)+')':'');
-  return '<div class="wallet-row popup-data-row" data-payment-row data-paid-row="'+paid+'">'+popupCell(paidText(label,paid)+(mixed?'<small class="clear-paid-part">'+accounting(g.paidAmount)+' Paid'+'</small>':''))+popupCell(accounting(g.amount,false,paid))+'<button type="button" class="month-payment-toggle" role="switch" data-pay="'+esc(refs)+'" aria-checked="'+paid+'" aria-label="Payment status for '+esc(label)+'" title="'+(paid?'Paid, mark unpaid':'Unpaid, mark paid')+'"></button></div>';
- }).join('')+'<div class="wallet-row popup-data-row">'+popupCell('Paid')+popupCell(accounting(totals.paid))+popupCell('')+'</div><div class="wallet-row popup-data-row">'+popupCell('Unpaid')+popupCell(accounting(totals.unpaid))+popupCell('')+'</div>';
+  return '<div class="wallet-row popup-data-row" data-payment-row data-paid-row="false">'+popupCell(esc(label))+popupCell(accounting(g.unpaidAmount))+'<button type="button" class="month-payment-toggle" role="switch" data-pay="'+esc(refs)+'" aria-checked="false" aria-label="Payment status for '+esc(label)+'" title="Mark paid"></button></div>';
+ }).join('');
 }
 function refreshClearBill(){
  const form=dialog.querySelector('#clearMonthForm');if(!dialog.open||!form)return;
@@ -1474,12 +1474,12 @@ function detachBill(data,x,uncleared,newDate='',keepStatus=false){
 }
 function clearMonth(){
  const ym=currentMonth();
- openDialog(dialogHead('Clear Bill '+ym)+'<form id="clearMonthForm" class="wallet-form" data-month="'+esc(ym)+'"><div class="wallet-form" data-clear-bill-rows>'+renderClearBillRows(clearBillEntries(ym))+'</div><p class="muted" role="status"></p><div class="wallet-actions"><button type="submit">Clear Bill</button></div></form>');
+ openDialog(dialogHead(monthLabel(new Date(ym+'-01T12:00:00')),'','clearMonthForm').replace('aria-label="Save" title="Save"','aria-label="Clear Bill" title="Clear Bill"')+'<form id="clearMonthForm" class="wallet-form" data-month="'+esc(ym)+'"><div class="wallet-form" style="gap:var(--compact-gap)" data-clear-bill-rows>'+renderClearBillRows(clearBillEntries(ym))+'</div><p class="muted" role="status"></p></form>');
  const form=dialog.querySelector('form');form.onsubmit=async ev=>{
   ev.preventDefault();if(saving||reconnecting)return;
   if(currentMonth()!==ym){showError(Error('Month already changed.'));return;}
   const bills=clearBillEntries(ym),totals=clearBillTotals(bills);
-  if(!await themeConfirm('Paid: '+money(totals.paid)+'\nUnpaid: '+money(totals.unpaid)+'\nConfirm to clear bills? Unpaid bills move to next month.'))return;
+  if(!await themeConfirm('Confirm to clear bills? Unpaid bills move to next month.'))return;
   try{await commitWallet(data=>{
    data.settings??={};if(data.settings.budgetMonth&&data.settings.budgetMonth!==ym)throw Error('Month already changed.');
    const next=shiftMonth(ym,1);
@@ -1586,7 +1586,7 @@ function restoreTrash(index,confirmed=false){
 const title=t=>'<h3><span class="marker">'+esc(t)+'</span></h3>';
 const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',popout:'<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
 const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" '+attrs+' data-popup-icon="'+name+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon(name)+'</button>';
-const triangle=dir=>popupIcon(dir).replace('width:var(--design-icon-size);height:var(--design-icon-size);','width:var(--design-arrow-width,var(--design-icon-size));height:var(--design-arrow-height,var(--design-icon-size));');
+const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+triangle(n<0?'up':'down')+'</button>').join('')+'</div>';
 const panel=(heading,color,body)=>'<section class="wallet-card wallet-panel '+color+'"><div class="wallet-row">'+title(heading)+'</div><div class="wallet-scroll">'+body+'</div>'+arrows+'</section>';
