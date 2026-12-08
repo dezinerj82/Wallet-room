@@ -467,7 +467,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 .wallet-dialog.admin-design-mirror[data-folded="true"] { height:fit-content; }
 .wallet-dialog.admin-design-mirror .admin-design-fields:not([data-kind="font-family"]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .wallet-dialog.admin-design-mirror .admin-design-fields[data-kind="font-family"] { --design-field-tracks:minmax(0,1fr) minmax(0,1fr); }
-.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:0; }
+.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:0; gap:var(--compact-gap); }
 .wallet-dialog.admin-design-mirror .wallet-form input.admin-mirror-opacity { appearance:none; width:72px; flex:0 1 72px; min-width:28px; height:4px; border:0; border-radius:9999px; padding:0; background:var(--design-blue); margin:0; cursor:pointer; touch-action:none; }
 .admin-mirror-opacity::-webkit-slider-thumb { appearance:none; width:12px; height:12px; border:0; border-radius:50%; background:var(--design-blue); }
 .admin-mirror-opacity::-moz-range-thumb { width:12px; height:12px; border:0; border-radius:50%; background:var(--design-blue); }
@@ -1263,7 +1263,7 @@ function refreshDetail(win){
  const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0,mirrorScroll=win.querySelector('.admin-note-scroll')?.scrollTop||Number(win.dataset.mirrorScroll||0);
  win.innerHTML='<div class="wallet-form">'+(html||dialogHead(d.name)+'<p class="muted">Item no longer exists.</p>')+'</div>';
  installWindowPin(win);
- if(d.kind==='adminDesign'){const range=win.querySelector('[data-mirror-opacity]');if(range)range.value=win.dataset.mirrorOpacity||'100';setMirrorFold(win,win.dataset.folded==='true');const pane=win.querySelector('.admin-note-scroll');if(pane)pane.scrollTop=mirrorScroll;}
+ if(d.kind==='adminDesign'){const range=win.querySelector('[data-mirror-opacity]');if(range)range.value=win.dataset.mirrorOpacity||'100';setMirrorFold(win,win.dataset.folded==='true');const pane=win.querySelector('.admin-note-scroll');if(pane&&!pane.hidden)pane.scrollTop=mirrorScroll;}
  win.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i]);
  const noteContent=win.querySelector('.note-history-content');if(noteContent)noteContent.scrollTop=noteScroll;
  const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);
@@ -1277,7 +1277,7 @@ function closeDetailWindows(){for(const win of [...detailWindows.values()]){win.
 function canStartPreviewDrag(win,e){
  if(e.button!==0)return false;
  const target=e.target,header=win.querySelector(':scope > .wallet-form > .wallet-row:first-child');
- if(target.closest('button,input,select,textarea,a,label,summary,[contenteditable],[data-note-history],[data-task-sort]'))return false;
+ if(target.closest('button,input,select,textarea,a,label,summary,canvas,[contenteditable],[data-note-history],[data-task-sort]'))return false;
  if(header&&header.contains(target))return true;
  if(win.querySelector('form:not(#clearMonthForm)'))return false;
  if(target.closest('.entry-row,.popup-data-row,.item-summary-fields,.note-history-content'))return false;
@@ -1286,6 +1286,23 @@ function canStartPreviewDrag(win,e){
   return e.clientX>=r.left+win.clientLeft&&e.clientX<r.left+win.clientLeft+win.clientWidth&&e.clientY>=r.top+win.clientTop&&e.clientY<r.top+win.clientTop+win.clientHeight;
  }
  return target.matches('.wallet-form,.wallet-actions,.item-summary-heading');
+}
+function installPopupDrag(win,move=(left,top)=>positionDetail(win,left,top)){
+ let drag=null;
+ const stop=()=>{drag=null;};
+ win.addEventListener('pointerdown',e=>{
+  raiseWindow(win);if(!canStartPreviewDrag(win,e))return;
+  const r=win.getBoundingClientRect();
+  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+  try{win.setPointerCapture(e.pointerId);}catch{}
+  e.preventDefault();
+ });
+ win.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  move(e.clientX-drag.x,e.clientY-drag.y);
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture','close'])win.addEventListener(event,stop);
+ return stop;
 }
 function openDetail(kind,key,index,...args){
  const ref=key?detailRef(key,index):null;if(key&&!ref)return;
@@ -1296,13 +1313,7 @@ function openDetail(kind,key,index,...args){
  detailWindows.set(id,win);document.body.append(win);win.show();raiseWindow(win);refreshDetail(win);
  const rect=win.getBoundingClientRect(),offset=((detailWindows.size-1)%8)*28;
  positionDetail(win,(document.documentElement.clientWidth-rect.width)/2+offset,(document.documentElement.clientHeight-rect.height)/2+offset);
- let drag=null;
- win.addEventListener('pointerdown',e=>{
-  raiseWindow(win);if(!canStartPreviewDrag(win,e))return;
-  const r=win.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};win.setPointerCapture(e.pointerId);e.preventDefault();
- });
- win.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId)positionDetail(win,e.clientX-drag.x,e.clientY-drag.y);});
- for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,()=>{drag=null;});
+ installPopupDrag(win);
  win.addEventListener('close',()=>{if(kind==='adminDesign')clearAdminDesignPoint();if(detailWindows.get(id)===win)detailWindows.delete(id);win.remove();});
  win.addEventListener('click',e=>handleDetailClick(win,e));return win;
 }
@@ -1381,7 +1392,7 @@ function themedPopup(kind,message,initial=''){
    canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);pick(e);});canvas.addEventListener('pointermove',e=>{if(canvas.hasPointerCapture(e.pointerId))pick(e);});
    light.addEventListener('input',()=>{lum=Number(light.value)/100;render(true);});hex.addEventListener('input',()=>{if(decode(hex.value))render(false);});
   }
-  try{win.showModal();}catch{cancel();return;}
+  try{win.showModal();installPopupDrag(win);}catch{cancel();return;}
   if(isPrompt){const field=win.querySelector('[data-theme-text]');field.focus();field.select();}
  });
  const result=themedPopupQueue.then(run);themedPopupQueue=result.catch(()=>{});return result;
@@ -2565,17 +2576,7 @@ function clampPopup(left,top){
  dialog.style.margin='0';dialog.style.right='auto';dialog.style.bottom='auto';
  dialog.style.left=Math.max(0,Math.min(left,w-rect.width))+'px';dialog.style.top=Math.max(0,Math.min(top,h-rect.height))+'px';
 }
-dialog.addEventListener('pointerdown',e=>{
- raiseWindow(dialog);if(dialog.querySelector('form:not(#clearMonthForm)')){
-  const heading=dialog.querySelector(':scope > .wallet-form > .wallet-row:first-child');
-  if(!heading?.contains(e.target)||e.target.closest('button,input,select,textarea,a,label,[contenteditable]')||e.button!==0)return;
- }else if(!canStartPreviewDrag(dialog,e))return;
- const r=dialog.getBoundingClientRect();popupDrag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
- dialog.setPointerCapture(e.pointerId);e.preventDefault();
-});
-dialog.addEventListener('pointermove',e=>{if(popupDrag&&e.pointerId===popupDrag.id)clampPopup(e.clientX-popupDrag.x,e.clientY-popupDrag.y);});
-const stopPopupDrag=()=>{popupDrag=null;};
-dialog.addEventListener('pointerup',stopPopupDrag);dialog.addEventListener('pointercancel',stopPopupDrag);dialog.addEventListener('lostpointercapture',stopPopupDrag);
+const stopPopupDrag=installPopupDrag(dialog,clampPopup);
 dialog.addEventListener('close',()=>{if(dialog.open)return;if(entryPair){returnToAddForm();return;}closePickers();stopPopupDrag();dialog.style.removeProperty('left');dialog.style.removeProperty('top');dialog.style.removeProperty('right');dialog.style.removeProperty('bottom');dialog.style.removeProperty('margin');});
 window.addEventListener('resize',()=>{fitCalendarAmounts();closePickers();if(dialog.open&&dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}for(const win of detailWindows.values()){const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);}});
 let dragSource=null,dropTarget=null,dragPreview=null,dropAfter=false;
@@ -2990,7 +2991,7 @@ document.addEventListener('click',async e=>{
 function adminMirrorWindows(){return [...detailWindows.values()].filter(w=>w.open&&w.detailSpec?.kind==='adminDesign');}
 function setMirrorFold(win,folded){
  const pane=win.querySelector('.admin-note-scroll'),footer=win.querySelector('.scroll-buttons'),button=win.querySelector('[data-mirror-fold]');
- if(folded&&pane&&!pane.hidden)win.dataset.mirrorScroll=String(pane.scrollTop);
+ if(folded&&pane&&!pane.hidden&&win.dataset.folded!=='true')win.dataset.mirrorScroll=String(pane.scrollTop);
  win.dataset.folded=String(folded);
  if(pane){pane.hidden=folded;if(!folded)pane.scrollTop=Number(win.dataset.mirrorScroll||0);}
  if(footer)footer.hidden=folded;
