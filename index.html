@@ -2788,9 +2788,9 @@ const adminDesignGuideSelectors={"paper":"body,.space-grid .entry-row,.wallet-fo
 const adminDesignUnique=new Set(["tertiary-font","tertiary","secondary","google-mark-weight","page","card","gap","compact-gap","row-padding","field-padding","login-icon-gap","login-pad-y","picker-min","scope-min","picker-height","picker-field-width","preview-min-width","preview-max-width","preview-max-height","general-popup-height","editor-width","switch-width","switch-height","switch-knob","switch-inset","balance-warning","unpaid","paid","extra-bill","blue-marker","green-marker","gold-marker","pink-marker","green","gold","pink","purple","yellow","white","paper","icon","past","teal","font","title","subtitle","small-heading","normal","small-text","heading-weight","regular-weight","body-leading","note-leading"]);
 function adminDesignHelp(key){const members=designMembers(key);return (adminDesignExplanations[key]||adminDesignFields[key][1])+(members.length>1?' Also used for: '+members.slice(1).map(k=>adminDesignFields[k][1].toLowerCase()).join(', ')+'.':'');}
 const adminDesignFontStacks={default:"'Google Sans',Arial,sans-serif",Arial:"Arial,sans-serif",Verdana:"Verdana,sans-serif",Tahoma:"Tahoma,sans-serif","Trebuchet MS":"'Trebuchet MS',sans-serif",Georgia:"Georgia,serif","Times New Roman":"'Times New Roman',serif","Courier New":"'Courier New',monospace"};
-let adminDesignDraft=null,adminDesignBase=null,adminDesignPointer=null,adminDesignReturn=null,adminDesignMergeDraft=null,adminDesignMergeUndo=[],adminDesignDragging=null;
+let adminDesignDraft=null,adminDesignBase=null,adminDesignReturn=null,adminDesignMergeDraft=null,adminDesignMergeUndo=[],adminDesignDragging=null;
 function validDesignValue(f,v){
- if(f[2]==='css')return safeElementValue(elementFieldMeta[f[0]]?.property,v);
+ if(elementFieldMeta[f[0]]){const m=elementFieldMeta[f[0]];if(f[2]==='number')return typeof v==='number'&&Number.isFinite(v)&&safeElementValue(m.property,String(v)+m.unit);if(f[2]==='colour')return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)&&safeElementValue(m.property,v);if(f[2]==='select')return f[6].some(x=>x[0]===v);return safeElementValue(m.property,v);}
  if(f[2]==='locked')return false;
  if(['date-format','time-format'].includes(f[0])&&typeof v==='string'&&v.startsWith('custom:'))return validCustomDesignFormat(f[0],v.slice(7));
  if(f[2]==='colour')return typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
@@ -2806,7 +2806,7 @@ function effectiveAdminDesign(){return adminDesignDraft||savedAdminDesign();}
 function designMergeCompatible(a,b){
  const f=adminDesignFields[a],g=adminDesignFields[b];
  if(!f||!g||a===b||f[2]==='locked'||f[2]!==g[2]||(adminDesignGroupFor[a]!==adminDesignGroupFor[b]&&!(elementFieldMeta[a]||elementFieldMeta[b]||adminDesignLockedSizing.has(a)||adminDesignLockedSizing.has(b))&&a!=='timed'&&b!=='timed'))return false;
- if(f[2]==='select')return JSON.stringify(f[6])===JSON.stringify(g[6])&&Boolean(f[4])===Boolean(g[4]);
+ if(f[2]==='select')return JSON.stringify(f[6])===JSON.stringify(g[6])&&(Boolean(f[4])===Boolean(g[4])||elementFieldMeta[a]?.property==='font-family'||elementFieldMeta[b]?.property==='font-family');
  if(f[2]==='number')return designUnit(f)===designUnit(g)&&Math.max(f[6],g[6])<=Math.min(f[7],g[7]);
  return f[2]==='colour'||(f[2]==='css'&&elementFieldMeta[a]?.property===elementFieldMeta[b]?.property);
 }
@@ -2828,9 +2828,9 @@ function designValue(key,values=effectiveAdminDesign(),merges=effectiveDesignMer
  if(root==='arrow-width'||root==='arrow-height')return values['icon-size']??values[resolveDesignKey('subtitle',merges)]??adminDesignFields[resolveDesignKey('subtitle',merges)]?.[3]??18;
  return adminDesignFields[root]?.[3];
 }
-function designFits(f,v){if(!validDesignValue(f,v))return false;if(f[2]!=='number')return true;const n=(v-f[6])/f[8];return Math.abs(n-Math.round(n))<1e-6;}
+function designFits(f,v){if(!validDesignValue(f,v))return false;if(f[2]!=='number'||elementFieldMeta[f[0]])return true;const n=(v-f[6])/f[8];return Math.abs(n-Math.round(n))<1e-6;}
 function mergedDesignField(key,merges=effectiveDesignMerges()){
- const members=designMembers(key,merges).map(k=>adminDesignFields[k]),f=members[0];if(members.length===1||f[2]!=='number')return f;
+ const allMembers=designMembers(key,merges).map(k=>adminDesignFields[k]),f=allMembers[0],members=allMembers.filter(m=>m===f||!elementFieldMeta[m[0]]);if(members.length===1||f[2]!=='number')return f;
  const strict=members.reduce((a,b)=>a[8]>=b[8]?a:b),step=strict[8],lo=Math.max(...members.map(x=>x[6])),hi=Math.min(...members.map(x=>x[7]));
  let first=null,last=null;const candidates=Math.floor((hi-strict[6])/step+1e-7);
  for(let i=Math.max(0,Math.ceil((lo-strict[6])/step-1e-7));i<=candidates;i++){const v=Number((strict[6]+i*step).toFixed(8));if(members.every(x=>designFits(x,v))){first??=v;last=v;}}
@@ -2839,7 +2839,7 @@ function mergedDesignField(key,merges=effectiveDesignMerges()){
 }
 function designState(data=adminData){return {values:savedAdminDesign(data),merges:savedDesignMerges(data),elementFields:copyElementFields(data?.designSettings?.elementFields||{})};}
 function beginDesignDraft(){if(adminDesignDraft===null){const current=designState();adminDesignBase=JSON.stringify(current);adminDesignDraft={...current.values};adminDesignMergeDraft={...current.merges};elementFieldsDraft=copyElementFields(current.elementFields);}}
-function clearDesignDraft(){elementFieldsDraft=null;registerElementFields(adminData?.designSettings?.elementFields||{});adminDesignDraft=null;adminDesignBase=null;adminDesignMergeDraft=null;adminDesignMergeUndo=[];adminDesignDragging=null;}
+function clearDesignDraft(){elementFieldsDraft=null;registerElementFields({...copyElementFields(adminData?.designSettings?.previousElementFields||{}),...copyElementFields(adminData?.designSettings?.elementFields||{})});adminDesignDraft=null;adminDesignBase=null;adminDesignMergeDraft=null;adminDesignMergeUndo=[];adminDesignDragging=null;}
 function applyAdminDesign(values=effectiveAdminDesign(),merges=effectiveDesignMerges()){
  const root=document.documentElement.style;
  for(const f of Object.values(adminDesignFields)){
@@ -2935,8 +2935,7 @@ function openAdminDesignLink(group,key){
  adminDesignReturn={task:adminTaskId,sub:adminSelectedSub,todo:adminSelectedTodo,explicit:adminSelectionExplicit,top:walletContent.querySelector('.admin-note-scroll')?.scrollTop||0,listTop:walletContent.querySelector('.admin-list')?.scrollTop||0};
  adminTaskId='design';adminSelectionExplicit=true;adminSelectedSub=sub.id;adminSelectedTodo=group;renderAdmin();
  const field=document.getElementById('design-'+key);field?.scrollIntoView({block:'nearest',inline:'nearest'});
- if(field)pointAdminDesign(key);
-}
+ }
 function returnAdminDesignLink(){
  const previous=adminDesignReturn;if(!previous)return;adminDesignReturn=null;adminTaskId=previous.task;adminSelectionExplicit=previous.explicit;adminSelectedSub=previous.sub;adminSelectedTodo=previous.todo;renderAdmin();
  const note=walletContent.querySelector('.admin-note-scroll'),list=walletContent.querySelector('.admin-list');if(note)note.scrollTop=previous.top;if(list)list.scrollTop=previous.listTop;
@@ -2987,6 +2986,7 @@ function copyElementFields(raw){
   if(!m||!safeElementSelector(m.selector)||!Object.hasOwn(elementPropertyGroups,m.property)||k!==elementKey(m.selector,m.property))continue;
   if(m.type==='number'&&typeof m.default==='number'&&Number.isFinite(m.default)&&['px','em','rem','%','s','ms',''].includes(m.unit)&&safeElementValue(m.property,String(m.default)+m.unit))out[k]={selector:m.selector,property:m.property,type:'number',default:m.default,unit:m.unit};
   else if(m.type==='colour'&&/^#[0-9a-f]{6}$/i.test(m.default)&&safeElementValue(m.property,m.default))out[k]={selector:m.selector,property:m.property,type:'colour',default:m.default,unit:''};
+  else if(m.type==='select'&&m.property==='font-family'&&Object.hasOwn(adminDesignFontStacks,m.default))out[k]={selector:m.selector,property:m.property,type:'select',default:m.default,unit:''};
   else if(m.type==='css'&&safeElementValue(m.property,m.default))out[k]={selector:m.selector,property:m.property,type:'css',default:m.default,unit:''};
  }
  return out;
@@ -2997,13 +2997,13 @@ function registerElementFields(raw){
  for(const [key,m] of Object.entries(copyElementFields(raw))){
   const [g,section]=elementPropertyGroups[m.property],group=elementGroupIds[g],label=m.selector.split('>').pop().trim()+' '+m.property;
   const f=[key,label,m.type,m.default,null,m.selector,Math.min(-10000,Number(m.default)||0),100000,.001,'',m.unit];
-  if(m.type==='colour')f[6]='';if(m.type==='css')f[6]=[];
+  if(m.type==='colour')f[6]='';if(m.type==='css')f[6]=[];if(m.type==='select')f[6]=adminDesignFields.font[6];
   elementFieldMeta[key]=m;adminDesignFields[key]=f;adminDesignGroupFor[key]=group;adminDesignSections[key]=section;adminDesignShortLabels[key]=label;adminDesignGroups[group].push(f);
  }
 }
 function elementCssValue(key,values,merges){
  const root=resolveDesignKey(key,merges),f=adminDesignFields[root],v=designValue(key,values,merges);if(!f)return '';
- return f[0]==='font'?adminDesignFontStacks[v]:f[2]==='number'?String(v)+designUnit(f):String(v);
+ return f[0]==='font'||elementFieldMeta[f[0]]?.property==='font-family'&&f[2]==='select'?adminDesignFontStacks[v]:f[2]==='number'?String(v)+designUnit(f):String(v);
 }
 function applyElementFields(values=effectiveAdminDesign(),merges=effectiveDesignMerges()){
  let style=document.getElementById('personal-element-styles');
@@ -3054,11 +3054,12 @@ function elementDescriptor(target,property){
   let changes=false;try{const sentinel=rf[2]==='colour'?'#123456':rf[0]==='font'?'monospace':rf[2]==='number'?(Number(v)+1)+designUnit(rf):'';if(sentinel){probe.setProperty(f[4],sentinel);changes=getComputedStyle(target).getPropertyValue(property).trim()!==computed;}}finally{if(old)probe.setProperty(f[4],old,priority);else probe.removeProperty(f[4]);}
   if(changes){current=root;break;}
  }
+ if(property==='font-family'&&current==='font'){meta.type='select';meta.default=designValue('font');meta.unit='';}
  return {key,selector,property,meta,current};
 }
 function elementCompatible(meta,f){
  if(!f||f[2]==='locked'||adminDesignHidden.has(f[0]))return false;
- if(meta.property==='font-family')return f[0]==='font';
+ if(meta.property==='font-family'&&meta.type==='select')return f[0]==='font'||elementFieldMeta[f[0]]?.property==='font-family'&&f[2]==='select';
  if(meta.type!==f[2])return false;
  const g=elementPropertyGroups[meta.property],section=adminDesignSections[f[0]];
  if(meta.type==='number')return designUnit(f)===meta.unit&&(g[1]===section||g[0]==='Shape'&&['Padding','Gap','Height & Width','Line & Thickness','Corner curve','Opacity'].includes(section));
@@ -3066,24 +3067,26 @@ function elementCompatible(meta,f){
  return elementFieldMeta[f[0]]?.property===meta.property;
 }
 function ensureElementField(row){
- beginDesignDraft();if(!elementFieldsDraft[row.key]){elementFieldsDraft[row.key]=row.meta;registerElementFields(elementFieldsDraft);}
+ beginDesignDraft();if(!elementFieldsDraft[row.key]){elementFieldsDraft[row.key]=row.meta;registerElementFields({...copyElementFields(adminData?.designSettings?.previousElementFields||{}),...elementFieldsDraft});}
  return adminDesignFields[row.key];
 }
 function setElementBinding(row,to){
  if(!designAdminMode||saving)return;
+ if(to&&(!elementCompatible(row.meta,adminDesignFields[resolveDesignKey(to)])||resolveDesignKey(to)===row.key))return;
  const f=ensureElementField(row);
- if(to){const root=resolveDesignKey(to);if(root===row.key||!elementCompatible(row.meta,adminDesignFields[root])||!designMergeCompatible(row.key,root)||!validDesignValue(f,designValue(root)))return;adminDesignMergeDraft[row.key]=root;delete adminDesignDraft[row.key];}
- else {delete adminDesignMergeDraft[row.key];const old=row.current?elementCssValue(row.current,effectiveAdminDesign(),effectiveDesignMerges()):String(row.meta.default)+(row.meta.type==='number'?row.meta.unit:'');let value=row.meta.type==='number'?parseFloat(old):row.meta.type==='colour'?cssColour(old)||row.meta.default:old;if(!validDesignValue(f,value))value=row.meta.default;adminDesignDraft[row.key]=value;}
+ if(to){const root=resolveDesignKey(to);if(root===row.key||!elementCompatible(row.meta,adminDesignFields[root])||!designMergeCompatible(row.key,root)||!validDesignValue(f,designValue(root)))return;adminDesignMergeDraft[row.key]=root;for(const child of Object.keys(adminDesignMergeDraft))if(adminDesignMergeDraft[child]===row.key)adminDesignMergeDraft[child]=root;delete adminDesignDraft[row.key];}
+ else {delete adminDesignMergeDraft[row.key];const old=row.current?elementCssValue(row.current,effectiveAdminDesign(),effectiveDesignMerges()):String(row.meta.default)+(row.meta.type==='number'?row.meta.unit:'');let value=row.meta.type==='number'?parseFloat(old):row.meta.type==='colour'?cssColour(old)||row.meta.default:row.meta.type==='select'?(row.current?designValue(row.current):row.meta.default):old;if(!validDesignValue(f,value))value=row.meta.default;adminDesignDraft[row.key]=value;}
  redrawDesignMerge();
 }
 function editElementValue(row,raw){
  if(!designAdminMode||saving)return;
  if(row.current&&row.current!==row.key){const f=adminDesignFields[row.current],v=f[2]==='number'?Number(raw):raw;if(!validDesignValue(f,v))return;const input=document.createElement('input');input.dataset.designKey=row.current;input.value=String(v);editAdminDesign(input);return;}
  const v=row.meta.type==='number'?Number(raw):String(raw);if(row.meta.type==='number'&&(!Number.isFinite(v)||String(raw).trim()===''))return;
- if(!safeElementValue(row.property,row.meta.type==='number'?String(v)+row.meta.unit:String(v)))return;
+ if(!safeElementValue(row.property,row.meta.type==='number'?String(v)+row.meta.unit:row.meta.type==='select'?adminDesignFontStacks[v]:String(v)))return;
  const f=ensureElementField(row);if(!validDesignValue(f,v))return;delete adminDesignMergeDraft[row.key];adminDesignDraft[row.key]=v;applyAdminDesign();syncAdminDesignInputs();
  if(viewName==='Admin'){const top=walletContent.querySelector('.admin-note-scroll')?.scrollTop||0;renderAdmin();const pane=walletContent.querySelector('.admin-note-scroll');if(pane)pane.scrollTop=top;}
  for(const w of adminMirrorWindows())refreshDetail(w);
+ if(designInspector?.open)renderElementInspector();
 }
 function inspectorTarget(){return designInspectorTarget?.isConnected?designInspectorTarget:designInspector?.elementSelector?document.querySelector(designInspector.elementSelector):null;}
 function closeDesignInspector(){clearAdminDesignPoint();if(designInspector){const w=designInspector;designInspector=null;designInspectorTarget=null;if(w.open)w.close();w.remove();}}
@@ -3093,9 +3096,21 @@ function outlineInspectedElement(){
  Object.assign(outline.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',border:'var(--design-guide-outline,2px) dashed var(--design-icon)'});
  document.body.append(outline);
 }
+function syncInspectorValues(source){
+ const win=designInspector;if(!win?.open||!win.elementRows)return;
+ for(const row of win.elementRows.values()){
+  if(!row.current)continue;
+  const key=resolveDesignKey(row.current);
+  if(source&&resolveDesignKey(source.dataset.designKey)!==key)continue;
+  const value=designValue(key),node=[...win.querySelectorAll('[data-element-property]')].find(n=>n.dataset.elementProperty===row.property);
+  if(!node)continue;const input=node.querySelector('[data-element-value]'),circle=node.querySelector('[data-element-colour]');
+  if(input&&input!==document.activeElement)input.value=String(value);
+  if(circle){circle.style.setProperty('--button-bg',String(value));circle.style.setProperty('--colour-value',String(value));}
+ }
+}
 function renderElementInspector(){
  const win=designInspector,target=inspectorTarget();if(!win||!target)return;
- const scroll=win.querySelector('.admin-note-scroll')?.scrollTop||0,cs=getComputedStyle(target),sections={};
+ const scroll=win.querySelector('.admin-note-scroll')?.scrollTop||0,folded=new Set([...win.querySelectorAll('[data-element-fold][aria-expanded=false]')].map(b=>b.dataset.elementFold)),cs=getComputedStyle(target),sections={};
  const properties=Object.keys(elementPropertyGroups).filter(p=>{const v=cs.getPropertyValue(p).trim();if(!v)return false;if(['stroke','fill','stroke-width'].includes(p)&&!target.closest('svg'))return false;if(p.startsWith('grid-template')&& !cs.display.includes('grid'))return false;if(p.endsWith('-gap')&&!/grid|flex/.test(cs.display))return false;if(p==='text-decoration-color'||p.startsWith('text-underline')||p==='text-decoration-thickness')return cs.textDecorationLine!=='none';return true;});
  win.elementRows=new Map();
  for(const prop of properties){const row=elementDescriptor(target,prop);if(!row)continue;win.elementRows.set(prop,row);const [g,section]=elementPropertyGroups[prop],group=g==='Shape'?section:g;(sections[group]??=[]).push(row);}
@@ -3103,11 +3118,11 @@ function renderElementInspector(){
   const {property,meta,current,key}=row,f=current?adminDesignFields[current]:null,v=current?designValue(current):meta.default,type=f?.[2]||meta.type,unit=f?.[2]==='number'?designUnit(f):meta.unit,label=property.replaceAll('-',' '),linked=current&&current!==key;
   const choices=Object.values(adminDesignFields).filter(f=>resolveDesignKey(f[0])===f[0]&&f[0]!==key&&elementCompatible(meta,f)).sort((a,b)=>adminAlpha(adminDesignLabel(a[0]),adminDesignLabel(b[0])));
   const selection='<select data-element-binding="'+esc(property)+'" aria-label="Link '+esc(label)+'"><option value=""'+(!linked?' selected':'')+'>Manual</option>'+choices.map(f=>'<option value="'+esc(f[0])+'"'+(linked&&current===f[0]?' selected':'')+'>'+esc(adminDesignLabel(f[0]))+'</option>').join('')+'</select>';
-  let control=type==='colour'?'<button type="button" data-element-colour="'+esc(property)+'" aria-label="'+esc(label)+'" style="--colour-value:'+esc(v)+';--button-bg:'+esc(v)+';width:var(--radius);height:var(--radius);border-radius:50%;padding:0"></button>':type==='select'&&f?'<select data-element-value="'+esc(property)+'">'+f[6].map(([k,n])=>'<option value="'+esc(k)+'"'+(v===k?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'<span class="design-value"><input type="'+(type==='number'?'number':'text')+'" data-element-value="'+esc(property)+'" aria-label="'+esc(label)+'" value="'+esc(v)+'"'+(type==='number'?' step="any"':'')+'>'+(type==='number'&&unit?'<span>'+esc(unit)+'</span>':'')+'</span>';
+  let control=type==='colour'?'<button type="button" data-element-colour="'+esc(property)+'" aria-label="'+esc(label)+'" style="--colour-value:'+esc(v)+';--button-bg:'+esc(v)+';width:var(--radius);height:var(--radius);border-radius:50%;padding:0"></button>':type==='select'?'<select data-element-value="'+esc(property)+'">'+(f?.[6]||adminDesignFields.font[6]).map(([k,n])=>'<option value="'+esc(k)+'"'+(v===k?' selected':'')+'>'+esc(n)+'</option>').join('')+'</select>':'<span class="design-value"><input type="'+(type==='number'?'number':'text')+'" data-element-value="'+esc(property)+'" aria-label="'+esc(label)+'" value="'+esc(v)+'"'+(type==='number'?' step="any"':'')+'>'+(type==='number'&&unit?'<span>'+esc(unit)+'</span>':'')+'</span>';
   return '<div class="wallet-row" data-element-property="'+esc(property)+'"><label>'+esc(label)+'</label>'+selection+control+'</div>';
  };
  const name=target.id==='mainPage'?'Main page':target.matches('h1')?'Wallet Room':target.getAttribute('aria-label')||target.localName+(target.classList.length?' · '+target.classList[0]:'');
- win.innerHTML='<div class="wallet-form"><div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><div class="wallet-actions">'+popupAction('save','Save personal CSS','data-element-save')+popupAction('close','Close','data-element-close')+'</div></div><div class="admin-note-scroll"><form class="wallet-form admin-design-form" data-admin-design-form>'+Object.entries(sections).map(([name,rows])=>'<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><button type="button" class="wallet-arrow" data-element-fold aria-expanded="true">'+popupIcon('down','var(--small-heading)')+'</button></div><div class="wallet-form">'+rows.map(rowHtml).join('')+'</div>').join('')+'</form></div>'+arrows+'</div>';
+ win.innerHTML='<div class="wallet-form"><div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><div class="wallet-actions">'+popupAction('save','Save personal CSS','data-element-save')+popupAction('close','Close','data-element-close')+'</div></div><div class="admin-note-scroll"><form class="wallet-form admin-design-form" data-admin-design-form>'+Object.entries(sections).map(([name,rows])=>'<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><button type="button" class="wallet-arrow" data-element-fold="'+esc(name)+'" aria-expanded="'+(!folded.has(name))+'">'+popupIcon(folded.has(name)?'right':'down','var(--small-heading)')+'</button></div><div class="wallet-form"'+(folded.has(name)?' hidden':'')+'>'+rows.map(rowHtml).join('')+'</div>').join('')+'</form></div>'+arrows+'</div>';
  win.querySelector('.admin-note-scroll').scrollTop=scroll;
 }
 function openElementInspector(target){
@@ -3119,7 +3134,7 @@ function openElementInspector(target){
  win.addEventListener('close',()=>{if(designInspector===win)closeDesignInspector();});
  win.addEventListener('mouseover',e=>{if(e.target.closest('[data-element-property]'))outlineInspectedElement();});
  win.addEventListener('mouseout',e=>{if(e.target.closest('[data-element-property]')&&!e.relatedTarget?.closest?.('[data-element-property]'))clearAdminDesignPoint();});
- win.addEventListener('change',e=>{const d=e.target.dataset,row=win.elementRows.get(d.elementBinding??d.elementValue);if(!row)return;if(d.elementBinding!==undefined)setElementBinding(row,e.target.value);else editElementValue(row,e.target.value);});
+ win.addEventListener('change',e=>{const d=e.target.dataset,row=win.elementRows.get(d.elementBinding??d.elementValue);if(!row)return;if(d.elementBinding!==undefined)setElementBinding(row,e.target.value);else{editElementValue(row,e.target.value);syncInspectorValues();}});
  win.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.elementClose!==undefined){closeDesignInspector();return;}
@@ -3136,7 +3151,7 @@ function isDesignControl(target){return !!target.closest('[data-element-inspecto
 function guardDesignClick(e){
  if(!designAdminMode)return;const target=e.target;if(!(target instanceof Element)||isDesignControl(target)||!target.closest('#mainPage,.wallet-dialog'))return;
  const nav=target.closest(designBrowseActions);
- if(nav&&!e.altKey)return;
+ if(nav&&(!e.altKey||nav.id==='adminSettings'||nav.id==='logout'))return;
  if(e.altKey&&target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete]'))return;
  e.preventDefault();e.stopImmediatePropagation();
  if(!saving)openElementInspector(target.closest('svg')||target);
@@ -3177,7 +3192,7 @@ function adminDesignForm(todo,prefix='design-'){
  const row=original=>{const f=mergedDesignField(original[0]);const [key,,type]=f,label=key==='font'?'Font family':adminDesignLabel(key),v=designValue(key),attrs=' id="'+prefix+key+'" data-design-key="'+key+'" aria-label="'+esc(label)+'"';
  const lockedValue='<span id="'+prefix+key+'" class="admin-locked-value" title="'+esc(adminDesignDisplay(key))+'">'+esc(type==='number'?v:adminDesignCompactValue(key))+'</span>';
  const control=type==='locked'?(type==='number'?'<span class="design-value">'+lockedValue+(designUnit(f)?'<span>'+esc(designUnit(f))+'</span>':'')+'</span>':lockedValue):type==='colour'?'<div style="min-width:0"><input type="hidden"'+attrs+' value="'+esc(v)+'"><button type="button" data-design-colour="'+esc(key)+'" aria-label="Choose colour for '+esc(label)+'" style="--button-bg:'+esc(v)+';--colour-value:'+esc(v)+'"></button></div>':type==='number'?'<span class="design-value"><input type="number"'+attrs+' value="'+esc(v)+'" min="'+f[6]+'" max="'+f[7]+'" step="'+f[8]+'" required>'+(designUnit(f)?'<span>'+esc(designUnit(f))+'</span>':'')+'</span>':type==='css'?'<input type="text"'+attrs+' value="'+esc(v)+'" required>':adminDesignSelect(f,prefix);
- const locked=adminDesignIsLocked(key),labelHtml='<label'+(key==='font'?' style="font-weight:var(--design-heading-weight,600)"':'')+(type==='colour'?'':' for="'+prefix+key+'"')+' tabindex="0" data-design-point="'+key+'"'+(locked?' aria-disabled="true"':key==='font'?'':' data-design-rename="'+key+'"')+(key==='font'?'':mergeAttrs(f))+(locked?'':uniqueLabel(f))+'>'+(key==='font'?'<span class="marker">'+esc(label)+'</span>':esc(label))+'</label>';return '<div class="admin-design-field'+(locked?' admin-inactive':'')+'"'+rowAttrs(f)+'>'+(type==='colour'?control+labelHtml:labelHtml+control)+'</div>';};
+ const locked=adminDesignIsLocked(key),labelHtml='<label'+(key==='font'?' style="font-weight:var(--design-heading-weight,600)"':'')+(type==='colour'?'':' for="'+prefix+key+'"')+' tabindex="0"'+(locked?' aria-disabled="true"':key==='font'?'':' data-design-rename="'+key+'"')+(key==='font'?'':mergeAttrs(f))+(locked?'':uniqueLabel(f))+'>'+(key==='font'?'<span class="marker">'+esc(label)+'</span>':esc(label))+'</label>';return '<div class="admin-design-field'+(locked?' admin-inactive':'')+'"'+rowAttrs(f)+'>'+(type==='colour'?control+labelHtml:labelHtml+control)+'</div>';};
  const grid=(items,kind,extra='')=>'<div class="admin-design-fields" data-kind="'+kind+'"'+extra+'>'+items.slice().sort((a,b)=>adminAlpha(adminDesignLabel(a[0]),adminDesignLabel(b[0]))||adminAlpha(a[0],b[0])).map(row).join('')+'</div>';
  const existingSections=adminDesignSectionOrder[todo.id],sectionNames=existingSections?[...new Set([...existingSections,...fields.map(f=>adminDesignSections[f[0]]).filter(Boolean)])]:undefined;
  const kind=todo.id==='backup-todo-design-defaults-palette'?'colour':todo.id==='backup-todo-design-defaults-typography'?'font':todo.id==='backup-todo-design-defaults-numbers'?'format':'other';
@@ -3237,17 +3252,18 @@ function syncAdminDesignInputs(source){
   if(source&&resolveDesignKey(f.dataset.designKey)!==resolveDesignKey(source.dataset.designKey)&&!['arrow-width','arrow-height'].includes(f.dataset.designKey))continue;
   f.value=String(designValue(f.dataset.designKey));const circle=f.parentElement.querySelector('[data-design-colour]');if(circle){circle.style.setProperty('--colour-value',f.value);circle.style.setProperty('--button-bg',f.value);}const p=f.closest('.admin-design-picker');if(p){const field=adminDesignFields[f.dataset.designKey];p.querySelector('.wallet-picker-button span').textContent=(field[6].find(x=>x[0]===f.value)?.[1]||f.value).replace(/^custom:/,'').replace(/^Locale /,'');p.querySelectorAll('[data-design-option]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.designOption===f.value)));}
  }
+ syncInspectorValues(source);
 }
 
-function clearAdminDesignPoint(){document.querySelectorAll('.admin-design-outline').forEach(e=>e.remove());document.querySelectorAll('.admin-design-target').forEach(e=>e.classList.remove('admin-design-target'));adminDesignPointer?.remove();adminDesignPointer=null;}
-function pointAdminDesign(){}
+function clearAdminDesignPoint(){document.querySelectorAll('.admin-design-outline').forEach(e=>e.remove());document.querySelectorAll('.admin-design-target').forEach(e=>e.classList.remove('admin-design-target'));}
 function editAdminDesign(field){
  if(!designAdminMode)return;
  const key=resolveDesignKey(field.dataset.designKey),f=adminDesignFields[key];if(!f||f[2]==='locked')return;
  const value=f[2]==='number'?(field.value===''?NaN:Number(field.value)):field.value;if(!validDesignValue(f,value)||!designMembers(key).every(k=>designFits(adminDesignFields[k],value)))return;
  beginDesignDraft();
- if((key==='arrow-width'||key==='arrow-height')?value===(adminDesignDraft['icon-size']??designValue('subtitle')):value===f[3])delete adminDesignDraft[key];else adminDesignDraft[key]=value;
- applyAdminDesign();syncAdminDesignInputs(field);refreshDesignReferences();if(['amount-format','account-symbol','date-format','date-locale','time-format','time-locale'].some(k=>designMembers(key).includes(k))&&ready){renderSummary(all().filter(e=>nameOf(e.item)));if(viewName!=='Admin')setView(viewName);for(const w of detailWindows.values())if(w.open&&w.detailSpec?.kind!=='adminDesign')refreshDetail(w);}pointAdminDesign(key);
+ if(elementFieldMeta[key])adminDesignDraft[key]=value;
+ else if((key==='arrow-width'||key==='arrow-height')?value===(adminDesignDraft['icon-size']??designValue('subtitle')):value===f[3])delete adminDesignDraft[key];else adminDesignDraft[key]=value;
+ applyAdminDesign();syncAdminDesignInputs(field);refreshDesignReferences();if(['amount-format','account-symbol','date-format','date-locale','time-format','time-locale'].some(k=>designMembers(key).includes(k))&&ready){renderSummary(all().filter(e=>nameOf(e.item)));if(viewName!=='Admin')setView(viewName);for(const w of detailWindows.values())if(w.open&&w.detailSpec?.kind!=='adminDesign')refreshDetail(w);}
 }
 async function saveAdminDesign(button,restore=false){
  if(saving||!adminData||!designAdminMode)return;
@@ -3517,7 +3533,7 @@ async function loadAdmin(retry=false){
  const current=generation,access=token,folder=folderId;adminError='';
  if(!access||Date.now()>=tokenExpiresAt){adminError='Reconnect to Google to open the planner.';markExpired();if(viewName==='Admin')renderAdmin();return;}
  setAdminLoadingButton(true);
- const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;registerElementFields(adminData.designSettings?.elementFields||{});applyAdminDesign();rememberLoginAppearance();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));syncAdminVisibility();if(viewName==='Admin'&&adminData.showAdmin===false)setView('Records');}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;setAdminLoadingButton(false);if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
+ const work=(async()=>{try{const loaded=await ensureAdmin(access,current,folder);checkSession(current);adminId=loaded.file;adminData=loaded.data;registerElementFields({...copyElementFields(adminData.designSettings?.previousElementFields||{}),...copyElementFields(adminData.designSettings?.elementFields||{})});applyAdminDesign();rememberLoginAppearance();if(ready)renderSummary(all().filter(e=>nameOf(e.item)));syncAdminVisibility();}catch(e){if(current===generation)adminError=e.message;}finally{if(current===generation){adminLoading=null;setAdminLoadingButton(false);if(viewName==='Admin')renderAdmin();refreshDetailWindows();}}})();
  adminLoading=work;return work;
 }
 async function commitAdmin(change,cssOnly=false){
