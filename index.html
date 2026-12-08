@@ -3113,15 +3113,29 @@ function outlineInspectedElement(){
  Object.assign(outline.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',border:'var(--design-guide-outline,2px) dashed var(--design-icon)'});
  document.body.append(outline);
 }
+function inspectorDisplayValue(row,target=inspectorTarget()){
+ if(row.members)return row.members.map(r=>inspectorDisplayValue(r,target)).join(', ');
+ const f=row.current?adminDesignFields[resolveDesignKey(row.current)]:null;
+ const actual=target?getComputedStyle(target).getPropertyValue(row.property).trim():String(row.meta.default);
+ const type=f?.[2]||row.meta.type;
+ if(type==='select'){const value=f?designValue(f[0]):row.meta.default;return (f?.[6]||adminDesignFields.font[6]).find(([k])=>k===value)?.[1]?.replace(/\s*\(current\)$/i,'')||actual;}
+ if(type==='colour')return cssColour(actual)||actual;
+ if(type==='number'){
+  const unit=f?designUnit(f):row.meta.unit;
+  if(f)return String(designValue(f[0]));
+  const match=actual.match(/^(-?(?:\d+(?:\.\d+)?|\.\d+))(px|em|rem|%|s|ms)?$/);
+  return match&&(match[2]||'')===unit?String(Number(match[1])):actual;
+ }
+ return actual;
+}
 function syncInspectorValues(source){
  const win=designInspector;if(!win?.open||!win.elementRows)return;
+ const target=inspectorTarget();
  for(const node of win.querySelectorAll('[data-element-property]')){
-  const row=win.elementRows.get(node.dataset.elementProperty);if(!row||row.members||!row.current)continue;
-  const key=resolveDesignKey(row.current);
-  if(source&&resolveDesignKey(source.dataset.designKey)!==key)continue;
-  const value=designValue(key),input=node.querySelector('[data-element-value]'),circle=node.querySelector('[data-element-colour]');
-  if(input&&input!==document.activeElement&&input.value&&input.getAttribute('aria-invalid')!=='true')input.value=String(value);
-  if(circle){circle.style.setProperty('--colour-value',String(value));circle.style.setProperty('--button-bg',String(value));}
+  const row=win.elementRows.get(node.dataset.elementProperty);if(!row)continue;
+  const input=node.querySelector('[data-element-value]'),circle=node.querySelector('[data-element-colour]'),value=inspectorDisplayValue(row,target);
+  if(input&&input!==document.activeElement&&input.getAttribute('aria-invalid')!=='true')input.value=value;
+  if(circle){circle.style.setProperty('--colour-value',value);circle.style.setProperty('--button-bg',value);}
  }
 }
 function elementInputLabel(prop){const names={'background-color':'Background','border-top-color':'Top border','border-bottom-color':'Bottom border','text-decoration-color':'Underline','grid-template-columns':'Columns','grid-template-rows':'Rows','text-underline-offset':'Underline gap','text-decoration-thickness':'Underline width','animation-timing-function':'Animation easing','animation-iteration-count':'Animation count','transition-timing-function':'Transition easing','border-top-width':'Top width','border-bottom-width':'Bottom width'};return names[prop]||shortCssLabel(prop.replaceAll('-',' '));}
@@ -3187,7 +3201,7 @@ function renderElementInspector(){
   const name=binding==='__mixed__'?'Mixed':choices.find(([k])=>k===binding)?.[1]||'Manual';
   const selection='<div class="wallet-picker admin-design-picker"><button type="button" class="wallet-picker-button" data-design-picker-toggle data-element-picker aria-label="Link '+esc(label)+'" aria-expanded="false"><span>'+esc(name)+'</span>'+popupIcon('down','var(--normal)')+'</button><div class="wallet-picker-options" hidden>'+choices.map(([k,n])=>'<button type="button" class="wallet-choice" data-element-option="'+esc(k)+'" aria-selected="'+(k===binding)+'">'+esc(n)+'</button>').join('')+'</div></div>';
   const first=type==='colour'?'<button type="button" data-element-colour="'+esc(property)+'" title="'+esc(label)+'" aria-label="'+esc(label)+'" style="--colour-value:'+esc(v)+';--button-bg:'+esc(v)+'"></button>':'<label>'+esc(label)+'</label>';
-  const typed=win.elementTyped.get(property)||'';
+  const typed=inspectorDisplayValue(row,target);
   const control='<input type="text" data-element-value="'+esc(property)+'" aria-label="'+esc(label)+'" value="'+esc(typed)+'" autocomplete="off" spellcheck="false"'+(type==='number'||row.members?' inputmode="decimal"':'')+'>';
   return '<div class="wallet-row" data-element-property="'+esc(property)+'">'+first+selection+control+'</div>';
  };
@@ -3207,7 +3221,7 @@ function openElementInspector(target){
  win.addEventListener('focusout',e=>{if(!e.relatedTarget?.closest?.('[data-element-property]'))clearAdminDesignPoint();});
  win.addEventListener('mouseout',e=>{if(e.target.closest('[data-element-property]')&&!e.relatedTarget?.closest?.('[data-element-property]'))clearAdminDesignPoint();});
  win.addEventListener('focusin',e=>{if(e.target.matches('[data-element-value][aria-invalid=true]')){e.target.value='';e.target.removeAttribute('aria-invalid');e.target.removeAttribute('title');}});
- win.addEventListener('change',e=>{const input=e.target,row=win.elementRows.get(input.dataset.elementValue);if(!row||input.getAttribute('aria-invalid')==='true')return;const raw=input.value.trim();if(!raw){win.elementTyped.delete(row.property);return;}const error=inspectorApplyInput(win,row,raw);if(error)inspectorWarning(input,error);else syncInspectorValues();});
+ win.addEventListener('change',e=>{const input=e.target,row=win.elementRows.get(input.dataset.elementValue);if(!row||input.getAttribute('aria-invalid')==='true')return;const raw=input.value.trim();if(!raw){win.elementTyped.delete(row.property);input.value=inspectorDisplayValue(row);return;}const error=inspectorApplyInput(win,row,raw);if(error)inspectorWarning(input,error);else syncInspectorValues();});
  win.addEventListener('submit',e=>{e.preventDefault();});
  win.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('[data-element-value]')){e.preventDefault();e.target.blur();}});
  win.addEventListener('click',async e=>{
