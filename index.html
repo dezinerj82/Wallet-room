@@ -1246,8 +1246,7 @@ function dismissOutsideWindows(target,editor,windows,blocked){
 }
 document.addEventListener('click',e=>{
  if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')){
-  const nav=e.target.closest(designBrowseActions),insidePopup=!!e.target.closest('.wallet-dialog');
-  if((insidePopup&&!e.altKey)||(!nav&&!(e.altKey&&e.target.closest(designPreviewActions))))return;
+  if(!e.target.closest(designBrowseActions)&&!e.target.closest(designPreviewActions))return;
  }
  if(e.target.closest('[data-theme-popup],[data-element-inspector]'))return;
  const scope=document.querySelector('[data-scope-popup]:not([hidden])');if(scope&&!scope.contains(e.target)){const save=scope.closest('form')?.querySelector('[data-save-entry]');closePickers();save?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return;}
@@ -3210,6 +3209,7 @@ function renderElementInspector(){
  win.querySelector('.admin-note-scroll').scrollTop=scroll;fitInspector(win);
 }
 function openElementInspector(target){
+ return; // Retired: element-by-element editing is no longer available.
  if(!designAdminMode||!adminData||saving)return;
  closeDesignInspector();designInspectorTarget=target;
  const win=document.createElement('dialog');win.className='wallet-dialog admin-design-mirror';win.dataset.elementInspector='';win.elementSelector=stableElementSelector(target);designInspector=win;
@@ -3241,11 +3241,9 @@ const designPreviewActions='[data-entry],[data-month-group],[data-day-group],[da
 function isDesignControl(target){return !!target.closest('[data-element-inspector],.admin-design-form,.admin-design-mirror,[data-theme-popup]');}
 function guardDesignClick(e){
  if(!designAdminMode)return;const target=e.target;if(!(target instanceof Element)||isDesignControl(target)||!target.closest('#mainPage,.wallet-dialog'))return;
- const nav=target.closest(designBrowseActions),insidePopup=!!target.closest('.wallet-dialog');
- if(nav&&(nav.id==='adminSettings'||nav.id==='logout'||(!insidePopup&&!e.altKey)|| (insidePopup&&e.altKey)))return;
- if(e.altKey&&target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete],[data-note-remove],[data-task-delete]'))return;
+ if(target.closest(designBrowseActions))return;
+ if(target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete],[data-note-remove],[data-task-delete]'))return;
  e.preventDefault();e.stopImmediatePropagation();
- if(!saving)openElementInspector(target.closest('svg')||target);
 }
 document.addEventListener('click',guardDesignClick,true);
 document.addEventListener('submit',e=>{if(designAdminMode&&!isDesignControl(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
@@ -3276,7 +3274,8 @@ document.addEventListener('invalid',e=>{
  if(body)setDesignSectionFold(body.dataset.designSectionBody,false);
 },true);
 function adminDesignForm(todo,prefix='design-'){
- const groupFields=adminDesignGroups[todo?.id];if(!groupFields)return '';const fields=groupFields.filter(f=>(!elementFieldMeta[f[0]]||Object.hasOwn(effectiveElementFields(),f[0]))&&resolveDesignKey(f[0])===f[0]&&!adminDesignHidden.has(f[0])&&f[0]!=='summary-count');
+ if(todo?.id==='backup-todo-design-defaults-shapes')return '';
+ const groupFields=adminDesignGroups[todo?.id];if(!groupFields)return '';const fields=groupFields.filter(f=>!elementFieldMeta[f[0]]&&resolveDesignKey(f[0])===f[0]&&!adminDesignHidden.has(f[0])&&f[0]!=='summary-count');
  const mergeAttrs=f=>['font','secondary','tertiary','tertiary-font','google-mark-weight'].includes(f[0])||f[2]==='locked'||adminDesignLockedSizing.has(f[0])||adminDesignSections[f[0]]==='Group color'?'':' draggable="true" data-design-merge-key="'+esc(f[0])+'"';
  const rowAttrs=f=>['font','secondary','tertiary','tertiary-font','google-mark-weight'].includes(f[0])||f[2]==='locked'||adminDesignLockedSizing.has(f[0])||adminDesignSections[f[0]]==='Group color'?'':' data-design-merge-row="'+esc(f[0])+'"';
  const uniqueLabel=f=>adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0])?' data-keep-separate':'';
@@ -3600,7 +3599,28 @@ function regroupAdminDesign(data){
   sub.note='CSS Settings: Color, Font, Shape and Format retain the shared forms. Admin mode is read-only for wallet records. Click a visible element to inspect its CSS; Alt-click opens its normal view-only action. The inspector and main settings share one draft. Link to a compatible setting or create a manual element property. Save personal appearance to Google Drive only. Existing numeric size locks are released. The old explanatory guides and per-note CSS reference lists are retired.';
   sub.updatedAt=new Date().toISOString();data.cssSettingsInspectorV22=true;
  }
- data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
+ if(!data.cssSettingsRetireInspectorV23){
+  const stamp=new Date().toISOString(),shapeId='backup-todo-design-defaults-shapes';
+  // Retain removed records privately for their notes/comments, not in the visible planner.
+  const retired=data.retiredPlannerEntries??=[];
+  for(const task of data.tasks){
+   for(const section of task.subtasks){
+    if(['Cancel','Cancelled'].includes(section.status)){retired.push({taskId:task.id,section});continue;}
+    if(section===sub){const remove=section.todos.filter(t=>t.id===shapeId||['Cancel','Cancelled'].includes(t.status));for(const todo of remove)retired.push({taskId:task.id,subtaskId:section.id,todo});section.todos=section.todos.filter(t=>!remove.includes(t));}
+   }
+   task.subtasks=task.subtasks.filter(s=>!['Cancel','Cancelled'].includes(s.status));
+  }
+  sub.note='CSS Settings: Color and Font remain editable. Format stays separate for date, time and amount display. Shape settings and the click-to-inspect CSS pop-up are retired. Existing saved appearance, layout and links are retained. Future shape changes are agreed individually and made in GitHub.';
+  sub.updatedAt=stamp;
+  const coverage=sub.todos.find(t=>t.id==='backup-todo-design-defaults-coverage');
+  if(coverage){coverage.note='Review Color and Font settings. Shape and the element CSS pop-up are retired. Future layout changes are agreed individually and made in GitHub. Keep existing saved appearance and financial data unchanged.';coverage.updatedAt=stamp;}
+  const admin=data.tasks.find(t=>t.id==='admin')?.subtasks.find(t=>t.id==='planner')?.todos.find(t=>t.id==='backup-todo-admin-planner-design-forms');
+  if(admin){admin.note='Color and Font keep the existing shared settings forms. Format remains available for display formats. Shape and the click-to-inspect CSS pop-up are retired. Existing saved values and links remain unchanged. Future shape changes are handled individually in GitHub.';admin.updatedAt=stamp;}
+  const windows=data.tasks.find(t=>t.id==='design')?.subtasks.find(t=>t.id==='backup-subtask-design-popups')?.todos.find(t=>t.id==='backup-todo-design-popups-windows');
+  if(windows){windows.note=(windows.note||'').split('\n\n').filter(p=>!p.includes('The CSS editor uses')).join('\n\n')+'\n\nThe element CSS pop-up is retired. Ordinary previews and forms retain their existing design.';windows.updatedAt=stamp;}
+  data.cssSettingsRetireInspectorV23=true;
+ }
+ data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).filter(f=>adminDesignGroupFor[f[0]]!=='backup-todo-design-defaults-shapes'&&!elementFieldMeta[f[0]]).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
 async function readAdmin(access,current,file){return validateAdmin(regroupAdminDesign(validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current))));}
@@ -3612,7 +3632,7 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
