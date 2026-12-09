@@ -133,7 +133,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-card.yellow { --accent:var(--design-yellow); --marker:var(--design-yellow-marker); }
 /* Shared highlight: the pill height follows font size and B3, independently of paragraph spacing. */
 .marker { display:inline-block; position:relative; isolation:isolate; padding:var(--stat-label-padding,0 var(--design-marker-pad-x,.18em)); width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
-.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title::before { content:""; position:absolute; inset-inline:var(--marker-inline-inset,calc(-1 * var(--design-marker-bleed))); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--hover-marker,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
+:is(button,summary):not(:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text::before,.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.accounting > span)::before,.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .space-title::before { content:""; position:absolute; inset-inline:var(--marker-inline-inset,calc(-1 * var(--design-marker-bleed))); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--hover-marker,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); font-size:var(--normal); gap:var(--gap); }
@@ -240,7 +240,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .entry-row > *:has(> .cell-text:not(:has(> .accounting))) { overflow:visible; }
 .entry-row .note-preview,.calendar-event .note-preview { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; font-size:var(--small-text); opacity:var(--design-note-opacity,.65); font-weight:var(--design-regular-weight,400); }
 .entry-row [data-note-history]:hover,.calendar-event [data-note-history]:hover { text-decoration:underline; text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
-.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) { --hover-marker:var(--design-hover); box-shadow:none; }
+.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) { --hover-marker:var(--design-hover); box-shadow:none; }
 .accounting { display:inline-grid; grid-template-columns:var(--stat-accounting-tracks,max-content minmax(0,1fr)); gap:var(--design-amount-gap,.15em); min-width:0; max-width:100%; white-space:nowrap; font-variant-numeric:tabular-nums; text-align:left; }
 .wallet-stat .accounting,.entry-row .accounting,.cell-text:has(> .accounting),.cell-text > .accounting { width:100%; }
 .entry-row .accounting { text-align:left; min-width:0; }
@@ -249,8 +249,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .space-grid .entry-row { display:flex; flex-direction:column; gap:var(--gap); align-items:stretch; justify-content:flex-start; padding:var(--card); border:var(--design-card-border,1px) solid var(--accent); border-radius:var(--radius); background:var(--paper); }
 .space-grid .entry-row > :not(.accounting) { min-width:0; max-width:100%; text-align:left; overflow-wrap:anywhere; }
 .space-grid .entry-row > :first-child { align-self:start; text-decoration:none; }
-.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > *::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > *::after { content:none; }
-.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"]) .space-title { display:inline-block; position:relative; isolation:isolate; background:transparent; }
+.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > *::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > *::after { content:none; }
+.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .space-title { display:inline-block; position:relative; isolation:isolate; background:transparent; }
 .space-grid .entry-row > :last-child { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--gap); font-size:var(--small-text); text-decoration:none; }
 .record-grid .record-summary { display:grid; min-width:var(--record-row-min-width,0); grid-template-columns:minmax(0,var(--design-record-name,1.2fr)) repeat(3,minmax(0,var(--design-record-date,1fr))) minmax(0,var(--design-record-note,1.4fr)); gap:var(--gap); align-items:center; }
 .record-summary > :not(.accounting) { min-width:0; width:100%; max-width:100%; justify-self:start; text-align:left; white-space:nowrap; overflow:visible; text-overflow:ellipsis; }
@@ -576,6 +576,26 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding-inline:var(--card);box-sizing:border-box}
  .entry-review-layout #notesField textarea{width:100%;max-width:100%;align-self:stretch;min-height:2.6em;max-height:6.5em;overflow-y:auto}
 }
+
+/* Share the Admin text highlight without changing any layout tracks or control dimensions. */
+.shared-focus-text{display:inline-block;position:relative;isolation:isolate;min-width:0;max-width:100%;white-space:nowrap;text-overflow:ellipsis;overflow:clip visible;--marker-inline-inset:0px}
+:is(button,summary):not(:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text,
+.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]),
+button.entry-row:not(.admin-list .entry-row):is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]){--hover-marker:var(--design-hover)}
+:is(button,summary):not(:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text,
+.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.marker,.accounting > span),
+button.entry-row:not(.admin-list .entry-row):is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) :is(.cell-text,.space-title,.accounting > span),
+button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui-selected]) > strong{ text-decoration:underline; text-decoration-color:var(--design-blue); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness) }
+button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui-selected]) > span::before{content:none}
+.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) > span{--hover-marker:var(--design-hover)}
+.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.marker,.accounting > span){position:relative;isolation:isolate}
+.calendar-event[data-paid-row="true"]:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.marker,.accounting > span),
+.record-summary[data-paid-record="true"]:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .cell-text,
+.wallet-months .wallet-row[data-paid-row="true"] > .entry-row:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.accounting > span){text-decoration-line:underline line-through!important;text-decoration-color:var(--design-blue)}
+#mainPage button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],.selected),
+.wallet-dialog button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],.selected){background:transparent;box-shadow:none}
+#mainPage .wallet-nav button[data-view] > .shared-focus-text{display:var(--nav-label-display,inline-block)}
+.wallet-dialog .wallet-picker-button:is(:hover,:active,:focus-visible,[aria-expanded="true"]) > .shared-focus-text{--hover-marker:var(--design-hover)}
 </style>
 <script>
 const loginStyleCache=(()=>{
@@ -1298,12 +1318,36 @@ function openWindow(){
   input.dataset.suggestions=input.getAttribute('list');input.removeAttribute('list');input.setAttribute('autocomplete','off');
  }
  dialog.dataset.pinned='false';installWindowPin(dialog);
- if(!dialog.open)dialog.show();raiseWindow(dialog);
+ if(!dialog.open)dialog.show();raiseWindow(dialog);bindSharedSource(dialog);
  fitNoteBox(dialog.querySelector('form'));
  if(dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}
 }
 const openDialog=html=>{dialog.innerHTML='<div class="wallet-form">'+html+'</div>';openWindow();};
 const detailWindows=new Map();let windowLayer=100;
+const sharedTextSelector='#mainPage .wallet-header button:not([data-popup-icon]),#mainPage .wallet-nav button:not([data-popup-icon]),.wallet-dialog [data-form-tab],.wallet-choice,.wallet-picker-button';
+function prepareSharedText(root){
+ const nodes=root.nodeType===1&&root.matches(sharedTextSelector)?[root,...root.querySelectorAll(sharedTextSelector)]:root.querySelectorAll?root.querySelectorAll(sharedTextSelector):[];
+ for(const button of nodes){
+  if(button.classList.contains('wallet-picker-button')||button.matches('[data-view]')){const label=button.querySelector(':scope > span');if(label)label.classList.add('shared-focus-text');continue;}
+  for(const node of [...button.childNodes])if(node.nodeType===3&&node.textContent.trim()){const label=document.createElement('span');label.className='shared-focus-text';label.textContent=node.textContent;node.replaceWith(label);}
+  if(button.querySelector(':scope > .shared-focus-text'))button.setAttribute('data-shared-text','');
+ }
+}
+const sharedTextObserver=new MutationObserver(records=>{for(const record of records){if(record.target.nodeType===1&&record.target.matches(sharedTextSelector))prepareSharedText(record.target);for(const node of record.addedNodes)if(node.nodeType===1)prepareSharedText(node);}});
+prepareSharedText(document.body);sharedTextObserver.observe(document.body,{childList:true,subtree:true});
+let sharedClickSource=null;
+const sharedSourceWindows=new Map();
+document.addEventListener('click',e=>{
+ sharedClickSource=e.target.closest('button.entry-row:not([data-category-toggle],[data-admin-todo]),button.calendar-event');
+ queueMicrotask(()=>{sharedClickSource=null;});
+},true);
+function bindSharedSource(win){
+ const row=sharedClickSource;if(!row||!win?.open)return;
+ const old=sharedSourceWindows.get(win);if(old&&old!==row&&!([...sharedSourceWindows.entries()].some(([w,r])=>w!==win&&w.open&&r===old)))old.removeAttribute('data-ui-selected');
+ sharedSourceWindows.set(win,row);row.setAttribute('data-ui-selected','');
+ if(!win.sharedSourceListener){win.sharedSourceListener=true;win.addEventListener('close',()=>{if(win.open)return;const source=sharedSourceWindows.get(win);sharedSourceWindows.delete(win);if(source&&!([...sharedSourceWindows.entries()].some(([w,r])=>w.open&&r===source)))source.removeAttribute('data-ui-selected');});}
+}
+
 function raiseWindow(win){win.style.zIndex=String(++windowLayer);}
 function updateWindowPin(win){
  const pin=win.querySelector('[data-window-pin]');if(!pin)return;
@@ -1422,10 +1466,10 @@ function installPopupDrag(win,move=(left,top)=>positionDetail(win,left,top)){
 function openDetail(kind,key,index,...args){
  const ref=key?detailRef(key,index):null;if(key&&!ref)return;
  const id=detailKey(kind,ref,args);let win=detailWindows.get(id);
- if(win?.open){raiseWindow(win);refreshDetail(win);return win;}
+ if(win?.open){raiseWindow(win);refreshDetail(win);bindSharedSource(win);return win;}
  if(win){detailWindows.delete(id);win.remove();}
  win=document.createElement('dialog');win.className='wallet-dialog'+(kind==='adminDesign'?' admin-design-mirror':'');win.dataset.detailWindow='';win.dataset.pinned='false';win.detailSpec={kind,ref,args,name:key?nameOf(list(key)[index]):'Main bill'};
- detailWindows.set(id,win);document.body.append(win);win.show();raiseWindow(win);refreshDetail(win);
+ detailWindows.set(id,win);document.body.append(win);win.show();raiseWindow(win);refreshDetail(win);bindSharedSource(win);
  const rect=win.getBoundingClientRect(),offset=((detailWindows.size-1)%8)*28;
  positionDetail(win,(document.documentElement.clientWidth-rect.width)/2+offset,(document.documentElement.clientHeight-rect.height)/2+offset);
  installPopupDrag(win);
@@ -3836,6 +3880,12 @@ function regroupAdminDesign(data){
   for(const item of [editor,contracts])if(item){item.note=(item.note||'')+'\n\nContract: remove the separate Total display and its spacing. The existing calculated Amount and Save calculations remain unchanged.';item.updatedAt=stamp;}
   data.entryContractTotalV28=true;
  }
+ if(!data.sharedTextFocusV29){
+  const stamp=new Date().toISOString(),design=data.tasks.find(t=>t.id==='design'),review=design?.subtasks.find(t=>t.id==='review-2026-12-08');
+  const highlight=review?.todos.find(t=>t.id==='review-2026-12-09-highlight-underline'),coverage=design?.subtasks.find(t=>t.id==='backup-subtask-design-defaults')?.todos.find(t=>t.id==='backup-todo-design-defaults-coverage');
+  for(const item of [highlight,coverage])if(item){item.note=(item.note||'')+'\n\nReuse the Admin text-sized highlight and underline for hover, click and selected text throughout page lists, Calendar events, navigation and pop-up lists/tabs/choices. Keep the same shared marker height, underline thickness and font-relative offset. Selected preview rows retain their highlight while the linked window is open. Keep existing layout tracks, date circles, payment switches and status colours. Live visual checks pending.';item.updatedAt=stamp;}
+  data.sharedTextFocusV29=true;
+ }
  data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).filter(f=>adminDesignGroupFor[f[0]]!=='backup-todo-design-defaults-shapes'&&!elementFieldMeta[f[0]]).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
@@ -3848,7 +3898,7 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||(!raw.entryServiceActionsV27&&data.entryServiceActionsV27)||(!raw.entryContractTotalV28&&data.entryContractTotalV28)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||(!raw.entryServiceActionsV27&&data.entryServiceActionsV27)||(!raw.entryContractTotalV28&&data.entryContractTotalV28)||(!raw.sharedTextFocusV29&&data.sharedTextFocusV29)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
