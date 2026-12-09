@@ -382,8 +382,8 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form:has(.item-summary-fields) > .item-summary-actions { margin-top:var(--gap); }
 .wallet-form .item-summary-heading { min-width:0; overflow-wrap:anywhere; font-size:var(--subtitle); font-weight:var(--design-heading-weight,600); }
 .wallet-form .item-summary-heading > p { margin:0; }
-.wallet-dialog:has(.note-history-content) { overflow:hidden; }
-.wallet-form:has(.note-history-content) { max-height:calc(min(85dvh,var(--design-preview-max-height,calc(2000 / 3 * var(--unit)))) - 2 * var(--card) - 2px); }
+.wallet-dialog:not(.has-inline-detail):has(.note-history-content) { overflow:hidden; }
+.wallet-form:not(:has([data-inline-extension])):has(.note-history-content) { max-height:calc(min(85dvh,var(--design-preview-max-height,calc(2000 / 3 * var(--unit)))) - 2 * var(--card) - 2px); }
 .wallet-form:has(.note-history-content) > h2 { flex-shrink:0; overflow-wrap:anywhere; }
 .wallet-form .note-history-content { display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; padding-right:var(--compact-gap); }
 .wallet-form .note-history-content > div { display:flex; flex-direction:column; flex-shrink:0; gap:var(--gap); }
@@ -490,6 +490,15 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 [data-design-merge-key] { cursor:grab; }
 [data-design-merge-key]:active { cursor:grabbing; }
 [data-design-drop] > label { background:var(--design-hover); text-decoration:underline; text-decoration-color:var(--design-blue); }
+@media (min-width:1440px){
+ .wallet-dialog.has-inline-detail{max-height:min(85dvh,calc(var(--design-preview-max-height,500px) + 250px))}
+ [data-inline-extension]{height:250px;min-height:0;display:flex;flex-direction:column;gap:var(--compact-gap);flex:none}
+ [data-inline-extension] .inline-detail-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+ [data-inline-extension] .note-history-content{overflow:visible;gap:var(--gap);padding:0}
+ [data-inline-extension] .note-history-content > div{gap:var(--compact-gap)}
+ [data-inline-extension] .record-date-group > [data-category-toggle]{padding:0}
+ .wallet-dialog [aria-expanded=true][data-popup-icon] svg{stroke:var(--teal)}
+}
 </style>
 <script>
 const loginStyleCache=(()=>{
@@ -901,9 +910,9 @@ function noteCreationDate(value){
  if(validDate(value))return mainBillDate(value);
  const d=new Date(value);return Number.isNaN(d.getTime())?'':mainBillDate(dayKey(d));
 }
-function renderNoteHistory(identity){
+function renderNoteHistory(identity,inline=false){
  let label='Note History';try{label=JSON.parse(identity)[2]||label;}catch{}
- return '<div class="wallet-row"><div class="wallet-actions"><button type="button" data-close data-popup-icon="close" aria-label="Close" title="Close" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('close')+'</button></div></div><h2>'+esc(label)+'</h2><div class="note-history-content">'+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div class="note-text" data-note-edit="'+esc(n.id)+'" role="button" tabindex="0">'+esc(n.text)+'</div></div>').join('')+'</div>';
+ return (inline?'':'<div class="wallet-row"><div class="wallet-actions"><button type="button" data-close data-popup-icon="close" aria-label="Close" title="Close" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('close')+'</button></div></div><h2>'+esc(label)+'</h2>')+'<div class="note-history-content">'+notesFor(identity).map(n=>'<div><small class="muted">'+esc(noteCreationDate(n.createdAt)||'Date unknown')+'</small><div class="note-text" data-note-edit="'+esc(n.id)+'" role="button" tabindex="0">'+esc(n.text)+'</div></div>').join('')+'</div>';
 }
 const savingsKey=e=>String(e.item.accountId||'legacy:'+nameOf(e.item));
 const itemOrderKey=e=>isSpace(e)?String(e.item.id||seriesKey(e)):e.key==='savings'?'savings:'+savingsKey(e):seriesKey(e);
@@ -1255,6 +1264,21 @@ document.addEventListener('click',e=>{
 function detailRef(key,index){const item=list(key)[index];return item?{key,id:item.id||null,signature:item.id?'':JSON.stringify(item)}:null;}
 function detailIndex(ref){return ref?list(ref.key).findIndex(x=>ref.id?x.id===ref.id:JSON.stringify(x)===ref.signature):-1;}
 function detailKey(kind,ref,args){return JSON.stringify([kind,ref?.key,ref?.id||ref?.signature,args]);}
+function renderInlineDetail(win,kind,scroll=0){
+ const form=win.querySelector(':scope > .wallet-form');if(!form)return;
+ form.querySelector('[data-inline-extension]')?.remove();
+ const buttons=[...form.querySelectorAll('button[data-schedule],button[data-savings-schedule],button[data-note-history]')];
+ const active=buttons.find(b=>kind==='schedule'&&b.hasAttribute('data-schedule')||kind==='savingsSchedule'&&b.hasAttribute('data-savings-schedule')||kind==='notes'&&b.hasAttribute('data-note-history'));
+ buttons.forEach(b=>b.setAttribute('aria-expanded',String(b===active)));
+ win.dataset.inlineDetail=active?kind:'';win.classList.toggle('has-inline-detail',!!active);if(!active)return;
+ let html='';
+ if(kind==='schedule'){const [key,index]=active.dataset.schedule.split(':');html=renderSchedule(key,Number(index),true);}
+ else if(kind==='savingsSchedule')html=renderSavingsSchedule(Number(active.dataset.savingsSchedule),true);
+ else {win.inlineNoteIdentity=active.dataset.noteHistory;html=renderNoteHistory(win.inlineNoteIdentity,true);}
+ form.insertAdjacentHTML('beforeend','<div data-inline-extension><div class="wallet-scroll inline-detail-scroll">'+html+'</div><div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-inline-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+popupIcon(n<0?'up':'down')+'</button>').join('')+'</div></div>');
+ form.querySelector('.inline-detail-scroll').scrollTop=scroll;
+}
+function toggleInlineDetail(win,kind){const r=win.getBoundingClientRect();renderInlineDetail(win,win.dataset.inlineDetail===kind?'':kind);positionDetail(win,r.left,r.top);}
 function refreshDetail(win){
  const d=win.detailSpec,index=detailIndex(d.ref);
  let html='';
@@ -1270,11 +1294,13 @@ function refreshDetail(win){
   else if(d.kind==='savingsSchedule')html=renderSavingsSchedule(index);
   else if(d.kind==='iou')html=renderIOU(d.ref.key,index);
  }
+ const inlineKind=win.dataset.inlineDetail||'',inlineScroll=win.querySelector('.inline-detail-scroll')?.scrollTop||0;
  const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0,mirrorScroll=win.querySelector('.admin-note-scroll')?.scrollTop||0;
  win.innerHTML='<div class="wallet-form">'+(html||dialogHead(d.name)+'<p class="muted">Item no longer exists.</p>')+'</div>';
  installWindowPin(win);
  if(d.kind==='adminDesign'){const range=win.querySelector('[data-mirror-opacity]');if(range)range.value=win.dataset.mirrorOpacity||'100';const pane=win.querySelector('.admin-note-scroll');if(pane)pane.scrollTop=mirrorScroll;}
  win.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i]);
+ if(inlineKind)renderInlineDetail(win,inlineKind,inlineScroll);
  const noteContent=win.querySelector('.note-history-content');if(noteContent)noteContent.scrollTop=noteScroll;
  const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);
 }
@@ -1341,8 +1367,8 @@ function placeBelowPreview(parent,child){
  else positionDetail(child,r.left,r.bottom+gap);
 }
 async function handleDetailClick(win,e){
- const edit=e.target.closest('[data-note-edit]');if(edit&&!saving){const identity=win.detailSpec.args[0],n=notesFor(identity).find(a=>a.id===edit.dataset.noteEdit);if(!n)return;edit.outerHTML='<div class="wallet-form" data-note-editor="'+esc(n.id)+'"><textarea rows="3">'+esc(n.text)+'</textarea><div class="wallet-actions"><button type="button" data-note-save data-popup-icon="save" aria-label="Save" title="Save" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('save')+'</button><button type="button" data-note-remove data-popup-icon="delete" aria-label="Delete" title="Delete" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('delete')+'</button><button type="button" data-note-cancel data-popup-icon="close" aria-label="Cancel" title="Cancel" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('close')+'</button></div></div>';return;}
- const note=e.target.closest('[data-note-history]');if(note&&!saving){showNoteHistory(note.dataset.noteHistory,win);return;}
+ const edit=e.target.closest('[data-note-edit]');if(edit&&!saving){const identity=edit.closest('[data-inline-extension]')?win.inlineNoteIdentity:win.detailSpec.args[0],n=notesFor(identity).find(a=>a.id===edit.dataset.noteEdit);if(!n)return;edit.outerHTML='<div class="wallet-form" data-note-editor="'+esc(n.id)+'"><textarea rows="3">'+esc(n.text)+'</textarea><div class="wallet-actions"><button type="button" data-note-save data-popup-icon="save" aria-label="Save" title="Save" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('save')+'</button><button type="button" data-note-remove data-popup-icon="delete" aria-label="Delete" title="Delete" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('delete')+'</button><button type="button" data-note-cancel data-popup-icon="close" aria-label="Cancel" title="Cancel" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('close')+'</button></div></div>';return;}
+ const note=e.target.closest('[data-note-history]');if(note&&!saving){if(!mobileLayout.matches&&win.detailSpec.kind==='item'&&note.matches('button'))toggleInlineDetail(win,'notes');else showNoteHistory(note.dataset.noteHistory,win);return;}
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.hasAttribute('data-close')){win.close();return;}
  if(saving)return;
@@ -1354,15 +1380,16 @@ async function handleDetailClick(win,e){
   else if(d.adminDesignLink!==undefined&&adminDesignGroups[d.adminDesignLink]){const pinned=win.dataset.pinned,rect=win.getBoundingClientRect();win.close();const next=openDetail('adminDesign',null,null,d.adminDesignLink);if(next){next.dataset.pinned=pinned;updateWindowPin(next);positionDetail(next,rect.left,rect.top);next.querySelector('[data-design-key="'+d.adminDesignField+'"]')?.scrollIntoView({block:'nearest'});}}
   return;
  }
- const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!await themeConfirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
+ const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!await themeConfirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,noteEditor.closest('[data-inline-extension]')?win.inlineNoteIdentity:win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
  if(d.pay){togglePayment(d.pay);return;}
  if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';if(designAdminMode){b.setAttribute('aria-expanded',String(!collapsed));if(b.nextElementSibling)b.nextElementSibling.hidden=collapsed;b.querySelector('span:last-child').innerHTML=popupIcon(collapsed?'right':'down','var(--small-heading)');return;}commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
  // Resolve fresh indexes at render time; every successful save refreshes these windows.
  if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}
  if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);return;}
  if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));return;}
- if(d.schedule){const [k,i]=d.schedule.split(':');placeBelowPreview(win,openDetail('schedule',k,Number(i)));return;}
- if(d.savingsSchedule!==undefined){placeBelowPreview(win,openDetail('savingsSchedule','savings',Number(d.savingsSchedule)));return;}
+ if(d.inlineScroll!==undefined){win.querySelector('.inline-detail-scroll')?.scrollBy({top:Number(d.inlineScroll)*180,behavior:'smooth'});return;}
+ if(d.schedule){if(!mobileLayout.matches&&win.detailSpec.kind==='item'){toggleInlineDetail(win,'schedule');return;}const [k,i]=d.schedule.split(':');placeBelowPreview(win,openDetail('schedule',k,Number(i)));return;}
+ if(d.savingsSchedule!==undefined){if(!mobileLayout.matches){toggleInlineDetail(win,'savingsSchedule');return;}placeBelowPreview(win,openDetail('savingsSchedule','savings',Number(d.savingsSchedule)));return;}
  if(!prepareDetailEdit())return;
  if(d.edit){const [k,i]=d.edit.split(':');openEntry(k,Number(i),true,'',b.hasAttribute('data-weekly-edit'));placeBelowPreview(win,dialog);}
  else if(d.delete){const [k,i]=d.delete.split(':');trashEntry(k,Number(i));}
@@ -1858,12 +1885,12 @@ function paymentScheduleGroups(entries,from=''){
   return {...g,amount:g.amount===null?null:roundMoney(g.amount),date:weekly?weeklyDueDate(first,g.month):billScheduleDate(first.item),weekly,status:paid?'Cleared':iou?'Uncleared':'',paid,iou};
  }).sort((a,b)=>a.date.localeCompare(b.date));
 }
-function renderGroupedSchedule(name,entries,fallback){
+function renderGroupedSchedule(name,entries,fallback,inline=false){
  const groups=paymentScheduleGroups(entries);
- if(!groups.length)return dialogHead(name)+'<p class="muted">No payments.</p>';
+ if(!groups.length)return (inline?'':dialogHead(name))+'<p class="muted">No payments.</p>';
  const years=new Map(),seed=entries[0],legacyScope=seed?.item.seriesId||seed?.item.historySetId||(seed?sharedBillKey(seed):name),scope=seed&&categoryOf(seed)==='Expense'?sharedBillKey(seed):legacyScope;
  for(const g of groups){const y=g.date.slice(0,4);if(!years.has(y))years.set(y,[]);years.get(y).push(g);}
- return dialogHead(name)+[...years].map(([year,rows])=>{
+ return (inline?'':dialogHead(name))+[...years].map(([year,rows])=>{
   const key='schedule:'+JSON.stringify([scope,year]),collapsed=!!(walletData?.settings?.scheduleCollapsed?.[key]??walletData?.settings?.scheduleCollapsed?.['schedule:'+JSON.stringify([legacyScope,year])]);
   return '<div class="record-date-group"><button type="button" class="entry-row" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(year)+'</strong><span aria-hidden="true">'+popupIcon(collapsed?'right':'down','var(--small-heading)')+'</span></button><div data-category-rows'+(collapsed?' hidden':'')+'>'+rows.map(g=>{
    const first=g.members[0],style=g.paid?'color:var(--design-paid);text-decoration:line-through':g.iou?'color:var(--design-unpaid)':'';
@@ -1871,12 +1898,12 @@ function renderGroupedSchedule(name,entries,fallback){
   }).join('')+'</div></div>';
  }).join('');
 }
-function renderSchedule(key,index){
+function renderSchedule(key,index,inline=false){
  const e={key,index,item:list(key)[index]};if(!e.item)return;
- if(categoryOf(e)==='Expense')return renderGroupedSchedule(nameOf(e.item),billScheduleMembers(e),'Monthly');
+ if(categoryOf(e)==='Expense')return renderGroupedSchedule(nameOf(e.item),billScheduleMembers(e),'Monthly',inline);
  const info=isSavingsContribution(e)?contributionSeries(e):seriesInfo(e);
  const setId=e.item.seriesId||e.item.historySetId,ids=new Set(info.members.map(a=>a.item.id).filter(Boolean)),carried=all().filter(a=>(setId&&(a.item.seriesId===setId||a.item.historySetId===setId)||a.item.carryOf&&ids.has(a.item.carryOf))&&!info.members.some(b=>b.key===a.key&&b.index===a.index));
- return renderGroupedSchedule(nameOf(e.item),[...info.members,...carried],'Monthly');
+ return renderGroupedSchedule(nameOf(e.item),[...info.members,...carried],'Monthly',inline);
 }
 const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
@@ -2545,9 +2572,9 @@ function renderSavings(index,ym=currentMonth()){
  const account=nameOf(x),balance=savingsBalance(all(),ym,account);
  return '<div class="wallet-row"><h2>'+esc(account)+'</h2><div class="wallet-actions"><button type="button" data-savings-schedule="'+index+'" data-popup-icon="schedule" aria-label="Payment schedule" title="Payment schedule" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('schedule')+'</button><button data-delete="savings:'+index+'" data-popup-icon="delete" aria-label="Delete" title="Delete" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('delete')+'</button><button data-savings-adjust="'+index+'" data-popup-icon="edit" aria-label="Edit" title="Edit" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('edit')+'</button><button data-close data-popup-icon="close" aria-label="Close" title="Close" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('close')+'</button></div></div><div class="wallet-row popup-data-row" style="--popup-tracks:repeat(2,minmax(0,1fr))">'+popupCell('<strong>Balance</strong>')+popupCell(accounting(balance))+'</div><details><summary>History</summary>'+ordered(all().filter(e=>e.key==='savings'&&nameOf(e.item)===account)).reverse().map(e=>'<div class="wallet-row popup-data-row" style="--popup-tracks:repeat(2,minmax(0,1fr))">'+popupCell(esc((tableDate(dateOf(e.item))||'No date')+' '+(e.item.kind==='adjustment'?'Adjustment':e.item.kind==='balance'?(monthKey(dateOf(e.item))>ym?'Projected balance':'Balance'):'Added')))+popupCell(accounting(amountOf(e.item)))+'</div>').join('')+'</details>'+noteSummary({key:'savings',index,item:x});
 }
-function renderSavingsSchedule(index){
+function renderSavingsSchedule(index,inline=false){
  const seed=list('savings')[index];if(!seed)return '';
- return renderGroupedSchedule(nameOf(seed),all().filter(e=>isSavingsContribution(e)&&nameOf(e.item)===nameOf(seed)),'Monthly');
+ return renderGroupedSchedule(nameOf(seed),all().filter(e=>isSavingsContribution(e)&&nameOf(e.item)===nameOf(seed)),'Monthly',inline);
 }
 function editSavingsBalance(index){
  const seed=list('savings')[index];if(!seed)return;const account=nameOf(seed),ym=currentMonth(),old=savingsBalance(all(),ym,account),group=seed.group||list('savings').find(a=>nameOf(a)===account&&String(a.group||'').trim())?.group||'';
