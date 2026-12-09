@@ -228,8 +228,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 }
 
 .wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
-.wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; }
-.wallet-scroll::-webkit-scrollbar { display:none; }
+.wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; min-width:0; }
+.wallet-scroll::-webkit-scrollbar,.wallet-picker-options::-webkit-scrollbar,.wallet-date-grid::-webkit-scrollbar,.wallet-dialog textarea::-webkit-scrollbar { display:none; }
 .scroll-buttons { display:flex; justify-content:center; gap:var(--gap); flex:none; margin-top:auto; }
 #mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow,.wallet-dialog .scroll-buttons button { background:transparent; padding:var(--compact-gap); flex:none; } #mainPage .scroll-buttons button,#mainPage button.wallet-arrow { font-size:var(--small-text); }
 .scroll-buttons svg,.wallet-arrow svg,.wallet-picker-button svg,#deductionField [data-picker-toggle] svg { width:var(--design-arrow-width,calc(1.4 * 52 / 3 * var(--unit))); height:var(--design-arrow-height,calc(52 / 3 * var(--unit))); stroke:var(--design-icon); stroke-width:var(--design-icon-stroke); fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; }
@@ -326,10 +326,10 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
 /* Extend the scroll paint area into existing card padding, without moving the text or changing the columns. */
 .calendar-mobile-detail > .wallet-scroll { margin-inline:calc(-1 * var(--compact-gap)); padding-inline:var(--compact-gap); }
-.wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:var(--design-card-border,1px) solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:max-content; max-width:var(--popup-viewport-width,90vw); height:fit-content; max-height:min(85dvh,var(--design-general-popup-height,calc(1224 * var(--unit)))); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:auto; }
-.wallet-dialog:not(.admin-design-mirror):not(:has(form:not(#clearMonthForm))) { width:max-content; min-width:min(var(--popup-viewport-width,90vw),var(--design-preview-min-width,calc(1600 / 3 * var(--unit)))); max-width:min(var(--popup-viewport-width,90vw),var(--design-preview-max-width,calc(2000 / 3 * var(--unit)))); max-height:min(85dvh,var(--design-preview-max-height,calc(2000 / 3 * var(--unit)))); }
-.wallet-dialog:not(.admin-design-mirror):has(form:not(#clearMonthForm,#walletEntry)) { width:max-content; max-width:var(--popup-viewport-width,90vw); }
-.wallet-dialog:has(#walletEntry) { width:min(720px,94vw); max-width:94vw; box-sizing:border-box; }
+.wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:var(--design-card-border,1px) solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:hidden; }
+
+
+.wallet-dialog[data-theme-popup] { height:fit-content; }
 .wallet-dialog button.selected { background:var(--selected-bg,var(--button-outline)); box-shadow:var(--selected-shadow,none); color:var(--selected-color,inherit); }
 .wallet-dialog > .wallet-form > .wallet-row:first-child { flex-wrap:wrap; cursor:move; touch-action:none; position:sticky; top:0; z-index:2; background:var(--white); flex-shrink:0; user-select:none; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:auto; justify-content:flex-end; }
@@ -347,17 +347,17 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form button.wallet-picker-button { justify-content:space-between; text-align:left; gap:var(--gap); font-weight:var(--picker-weight,400); font-size:var(--picker-font,inherit); background:var(--picker-bg,var(--paper)); border:var(--picker-border,1px solid var(--design-field-border)); border-bottom:var(--picker-bottom,var(--picker-border,1px solid var(--design-field-border))); border-radius:var(--picker-radius,var(--field-padding)); padding:var(--picker-padding,var(--field-padding)); }
 .wallet-form select { appearance:none; padding-right:var(--radius); }
 .wallet-select-field{position:relative;display:block;min-width:0;width:100%}
-.wallet-select-field > svg{position:absolute;right:var(--field-padding);top:50%;transform:translateY(-50%);pointer-events:none}
-.wallet-form .wallet-select-field > select{padding-right:calc(var(--field-padding) + var(--normal) + var(--compact-gap))}
+
+
 .wallet-picker-button svg.wallet-field-icon { width:var(--normal); height:var(--normal); fill:none; stroke-width:var(--design-icon-stroke); stroke-linecap:round; }
-.wallet-picker-options { position:fixed; inset:auto; margin:0; z-index:110; background:var(--white); color:var(--teal); font:inherit; border:var(--design-card-border,1px) solid var(--design-blue); border-radius:var(--radius); padding:var(--card); box-shadow:0 calc(20 / 3 * var(--unit)) calc(20 * var(--unit)) #194b5920; min-width:0; overflow:auto; max-height:min(70dvh,calc(1008 * var(--unit))); display:flex; flex-direction:column; gap:var(--gap); }
+.wallet-picker-options { position:fixed; inset:auto; margin:0; z-index:110; background:var(--white); color:var(--teal); font:inherit; border:var(--design-card-border,1px) solid var(--design-blue); border-radius:var(--radius); padding:var(--card); box-shadow:0 calc(20 / 3 * var(--unit)) calc(20 * var(--unit)) #194b5920; min-width:0; overflow:auto; scrollbar-width:none; max-height:min(70dvh,calc(1008 * var(--unit))); display:flex; flex-direction:column; gap:var(--gap); }
 .wallet-dialog button.wallet-choice { font-weight:var(--design-regular-weight,400); background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--design-button-pad-y) var(--design-marker-bleed); text-align:left; }
 .wallet-dialog button.wallet-choice:is(:hover,:active,[aria-selected="true"]) { background:var(--button-outline); }
-.wallet-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); text-align:center; }
+.wallet-date-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--compact-gap); text-align:center; min-height:0; overflow:auto; scrollbar-width:none; }
 .wallet-dialog .wallet-date-grid button { font-weight:var(--design-regular-weight,400); padding:0; min-width:0; width:fit-content; justify-self:center; font-size:var(--picker-date-text); background:transparent; }
 .wallet-dialog .wallet-date-grid button[aria-current="date"] { font-weight:var(--design-heading-weight,600); text-decoration:underline; text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
 .wallet-dialog .wallet-date-grid button:is(:hover,:active,:focus-visible) { box-shadow:none; text-decoration:underline; text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
-.wallet-picker-options .wallet-row input[data-manual-month] { padding:var(--design-manual-month-pad-y,calc(16 / 3 * var(--unit))) var(--design-manual-month-pad-x,calc(8 / 3 * var(--unit))); text-align:center; width:var(--design-month-input-width,10em); font-size:inherit; background:transparent; border:0; font-weight:var(--design-heading-weight,600); }
+.wallet-picker-options .wallet-row input[data-manual-month] { padding:var(--design-manual-month-pad-y,calc(16 / 3 * var(--unit))) var(--design-manual-month-pad-x,calc(8 / 3 * var(--unit))); text-align:center; width:var(--design-month-input-width,10em); min-width:0; flex:1; font-size:inherit; background:transparent; border:0; font-weight:var(--design-heading-weight,600); }
 .wallet-date-input { display:flex; align-items:center; gap:var(--gap); border:1px solid var(--design-field-border); border-radius:var(--field-padding); background:var(--paper); }
 .wallet-form .wallet-date-input input { border:0; background:transparent; }
 .wallet-form .wallet-date-input button { background:transparent; flex:none; }
@@ -368,8 +368,8 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .reconnect-notice span { font-size:var(--small-text); opacity:1; flex:1; min-width:0; overflow-wrap:anywhere; }
 .wallet-time-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
 .wallet-time-grid input { text-align:center; }
-.wallet-picker-options .wallet-row { gap:var(--gap); align-items:center; }
-.wallet-picker-options .wallet-actions { margin-top:0; }
+.wallet-picker-options .wallet-row { gap:var(--gap); align-items:center; flex:none; }
+.wallet-picker-options .wallet-actions { margin-top:0; flex:none; }
 .wallet-form .record-grid { flex:none; }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(var(--entry-columns,3),minmax(0,1fr)); gap:var(--gap); align-content:start; }
 .wallet-form #weeklyField { --checkbox-accent:var(--design-timed); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
@@ -399,14 +399,14 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form:has(.item-summary-fields) > .item-summary-actions { margin-top:var(--gap); }
 .wallet-form .item-summary-heading { min-width:0; overflow-wrap:anywhere; font-size:var(--subtitle); font-weight:var(--design-heading-weight,600); }
 .wallet-form .item-summary-heading > p { margin:0; }
-.wallet-dialog:not(.has-inline-detail):has(.note-history-content) { overflow:hidden; }
-.wallet-form:not(:has([data-inline-extension])):has(.note-history-content) { max-height:calc(min(85dvh,var(--design-preview-max-height,calc(2000 / 3 * var(--unit)))) - 2 * var(--card) - 2px); }
+
+
 .wallet-form:has(.note-history-content) > h2 { flex-shrink:0; overflow-wrap:anywhere; }
-.wallet-form .note-history-content { display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; padding-right:var(--compact-gap); }
+.wallet-form .note-history-content { display:flex; flex-direction:column; gap:var(--gap); min-height:0; overflow:visible; padding:0; }
 .wallet-form .note-history-content > div { display:flex; flex-direction:column; flex-shrink:0; gap:var(--gap); }
 .wallet-form .note-history-content .muted { opacity:1; color:var(--design-grey-blue); }
 .wallet-form .note-history-content .note-text { white-space:pre-wrap; overflow-wrap:anywhere; }
-.wallet-form #notesField textarea { overflow-y:hidden; resize:none; }
+.wallet-form #notesField textarea { overflow-y:auto; resize:none; scrollbar-width:none; }
 .wallet-form [role=status]:empty { display:none; }
 .wallet-form [data-form-error]:not(:empty) { color:var(--design-unpaid); opacity:.85; font-size:inherit; }
 .wallet-form .entry-footer { margin-top:auto; }
@@ -428,13 +428,13 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .wallet-stats { grid-template-columns:repeat(5,minmax(var(--design-summary-mobile-min,120px),1fr)); overflow-x:auto; flex:none; }
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--compact-gap); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
  :root { --popup-viewport-width:94vw; --record-row-min-width:var(--design-record-mobile-min,calc(800 * var(--unit))); --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,var(--design-month-mobile-height,400px)); --month-payment-tracks:minmax(0,var(--design-month-mobile-name,50fr)) minmax(0,var(--design-month-mobile-amount,35fr)) minmax(0,var(--design-month-mobile-switch,15fr)); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:1px solid var(--design-blue); --summary-panel-radius:var(--design-summary-mobile-radius,calc(16 * var(--unit))); --summary-panel-padding:var(--design-summary-mobile-outer-pad,calc(32 / 3 * var(--unit))) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:1px solid var(--design-grid); --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:var(--design-summary-mobile-pad-y,calc(4 * var(--unit))) var(--design-summary-mobile-pad-x,calc(8 / 3 * var(--unit))); --summary-card-gap:var(--design-summary-mobile-gap,calc(8 * var(--unit))); --summary-label-align:center; --summary-label-padding:var(--design-summary-mobile-label-y,calc(8 / 3 * var(--unit))) var(--design-summary-mobile-label-x,calc(4 * var(--unit))); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
- .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--design-weekday-gap,5px); } .wallet-dialog:has(#walletEntry) { width:min(var(--design-editor-width,720px),94vw); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:var(--design-trash-mobile-min,calc(480 * var(--unit))); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
+ .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--design-weekday-gap,5px); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:var(--design-trash-mobile-min,calc(480 * var(--unit))); overflow-x:auto; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
 }
 
 .admin-design-form.wallet-form { gap:var(--gap); --marker:var(--design-tertiary); }
 .admin-design-form > .wallet-row > strong.marker,.admin-design-fields[data-kind=font-family] label > .marker { font-size:var(--design-tertiary-font); }
-.wallet-dialog.admin-design-mirror { opacity:var(--mirror-opacity,1); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); overflow:hidden; }
-.wallet-dialog.admin-design-mirror > .wallet-form { min-width:0; min-height:0; height:100%; }
+.wallet-dialog.admin-design-mirror { opacity:var(--mirror-opacity,1); }
+.wallet-dialog > .wallet-form { min-width:0; min-height:0; height:100%; }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row { min-width:0; }
 #mainPage [data-design-merge-undo] > span,.wallet-dialog [data-design-merge-undo] > span{display:none}
 #mainPage [data-design-merge-undo] > svg,.wallet-dialog [data-design-merge-undo] > svg{display:block}
@@ -510,9 +510,9 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 [data-design-merge-key]:active { cursor:grabbing; }
 [data-design-drop] > label { background:var(--design-hover); text-decoration:underline; text-decoration-color:var(--design-blue); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
 @media (min-width:1440px){
- .wallet-dialog.has-inline-detail{max-height:min(85dvh,calc(var(--design-preview-max-height,500px) + 250px))}
- [data-inline-extension]{height:250px;min-height:0;display:flex;flex-direction:column;gap:var(--compact-gap);flex:none}
- [data-inline-extension] .inline-detail-scroll{flex:1;min-height:0;overflow:auto;scrollbar-width:none}
+
+ [data-inline-extension]{min-height:0;display:flex;flex-direction:column;gap:var(--compact-gap);flex:none}
+
  [data-inline-extension] .note-history-content{overflow:visible;gap:var(--gap);padding:0}
  [data-inline-extension] .note-history-content > div{gap:var(--compact-gap)}
  [data-inline-extension] .record-date-group > [data-category-toggle]{padding:0}
@@ -547,20 +547,20 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .admin-comments .wallet-form textarea{height:auto;min-height:calc(2lh + var(--design-underline-thickness));max-height:calc(5lh + var(--design-underline-thickness));overflow-y:auto;border-bottom-width:var(--design-underline-thickness);field-sizing:content}
 }
 @media (min-width:1440px){
- .entry-review-layout{gap:var(--compact-gap)}
- .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card);margin-top:calc(var(--card) - var(--compact-gap));min-width:0;width:100%}
- .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--gap);min-width:0;box-sizing:border-box;padding:0 var(--card) var(--card)}
+ .entry-review-layout{gap:var(--gap)}
+ .entry-review-split{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);margin:0;min-width:0;width:100%}
+ .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--gap);min-width:0;box-sizing:border-box;padding:0}
  .entry-review-layout .recurrence-fields{gap:var(--compact-gap)}
  .entry-review-layout #serviceCatalog{row-gap:var(--gap)}
  .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout #serviceCatalog,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr);min-width:0}
- .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour])){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--compact-gap);align-items:center;min-width:0;width:100%;box-sizing:border-box;white-space:nowrap}
+ .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour],.wallet-select-field)){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--compact-gap);align-items:center;min-width:0;width:100%;box-sizing:border-box;white-space:nowrap}
  .entry-review-layout .recurrence-fields :is(label,.wallet-picker) > *{min-width:0;max-width:100%}
  .entry-review-layout .recurrence-fields .wallet-picker-options{max-width:none}
  .entry-review-layout .wallet-picker-button > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  .entry-review-layout .wallet-picker-button > svg{flex:none}
  .entry-review-layout .recurrence-fields .wallet-date-input > button{padding:0 var(--compact-gap)}
- .entry-review-layout .recurrence-fields .wallet-select-field > select{padding-right:calc(var(--normal) + var(--compact-gap))}
- .entry-review-layout .recurrence-fields .wallet-select-field > svg{right:0}
+
+
  .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
  .entry-review-layout [hidden]{display:none!important}
  .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button){border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
@@ -588,7 +588,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:calc(var(--design-switch-width) - var(--design-switch-knob) - var(--design-switch-inset) - 1px)}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
- .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding-inline:var(--card);box-sizing:border-box}
+ .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding:0;box-sizing:border-box}
  .entry-review-layout #notesField textarea{width:100%;max-width:100%;align-self:stretch;min-height:calc(2lh + 2 * var(--compact-gap) + var(--design-underline-thickness));max-height:calc(5lh + 2 * var(--compact-gap) + var(--design-underline-thickness));overflow-y:auto}
 }
 
@@ -1332,12 +1332,21 @@ async function commitWallet(change){
   });
  }finally{saving=false;logout.disabled=reconnecting;saveProgress(false);refreshReconnect();refreshDetailWindows();}
 }
+function layoutPopup(win){
+ const form=win.querySelector(':scope > .wallet-form');if(!form||win.classList.contains('admin-design-mirror')||form.querySelector(':scope > [data-popup-scroll-body]'))return;
+ const body=document.createElement('div');body.className='wallet-form wallet-scroll';body.dataset.popupScrollBody='';
+ const children=[...form.children],header=children[0]?.matches('.wallet-row')?children[0]:null,entry=form.matches('[data-entry-editor]'),name=entry&&children[1]?.matches('.wallet-row')?children[1]:null;
+ const footer=children.find(el=>el.matches('.scroll-buttons'));
+ for(const child of children)if(child!==header&&child!==name&&child!==footer)body.append(child);
+ form.append(body);if(footer)form.append(footer);else form.insertAdjacentHTML('beforeend',arrows);
+}
+function scrollPopup(win,dir){win.querySelector('[data-popup-scroll-body]')?.scrollBy({top:Number(dir)*180,behavior:'smooth'});}
 function openWindow(){
  closePickers();
  for(const input of dialog.querySelectorAll('input[list]')){
   input.dataset.suggestions=input.getAttribute('list');input.removeAttribute('list');input.setAttribute('autocomplete','off');
  }
- dialog.dataset.pinned='false';installWindowPin(dialog);
+ dialog.dataset.pinned='false';layoutPopup(dialog);syncThemedSelects(dialog);installWindowPin(dialog);
  if(!dialog.open)dialog.show();raiseWindow(dialog);bindSharedSource(dialog);
  fitNoteBox(dialog.querySelector('form'));
  if(dialog.style.left){const r=dialog.getBoundingClientRect();clampPopup(r.left,r.top);}
@@ -1416,8 +1425,8 @@ function renderInlineDetail(win,kind,scroll=0){
  if(kind==='schedule'){const [key,index]=active.dataset.schedule.split(':');html=renderSchedule(key,Number(index),true);}
  else if(kind==='savingsSchedule')html=renderSavingsSchedule(Number(active.dataset.savingsSchedule),true);
  else {win.inlineNoteIdentity=active.dataset.noteHistory;html=renderNoteHistory(win.inlineNoteIdentity,true);}
- form.insertAdjacentHTML('beforeend','<div data-inline-extension><div class="wallet-scroll inline-detail-scroll">'+html+'</div><div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-inline-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+popupIcon(n<0?'up':'down')+'</button>').join('')+'</div></div>');
- form.querySelector('.inline-detail-scroll').scrollTop=scroll;
+ const pane=form.querySelector('[data-popup-scroll-body]')||form;pane.insertAdjacentHTML('beforeend','<div data-inline-extension>'+html+'</div>');
+ const extension=pane.querySelector('[data-inline-extension]');pane.scrollTop=scroll||Math.max(0,extension.getBoundingClientRect().top-pane.getBoundingClientRect().top+pane.scrollTop);
 }
 function toggleInlineDetail(win,kind){const r=win.getBoundingClientRect();renderInlineDetail(win,win.dataset.inlineDetail===kind?'':kind);positionDetail(win,r.left,r.top);}
 function refreshDetail(win){
@@ -1435,14 +1444,14 @@ function refreshDetail(win){
   else if(d.kind==='savingsSchedule')html=renderSavingsSchedule(index);
   else if(d.kind==='iou')html=renderIOU(d.ref.key,index);
  }
- const inlineKind=win.dataset.inlineDetail||'',inlineScroll=win.querySelector('.inline-detail-scroll')?.scrollTop||0;
+ const inlineKind=win.dataset.inlineDetail||'',inlineScroll=win.querySelector('[data-popup-scroll-body]')?.scrollTop||0;
  const opened=[...win.querySelectorAll('details')].map(x=>x.open),noteScroll=win.querySelector('.note-history-content')?.scrollTop||0,mirrorScroll=win.querySelector('.admin-note-scroll')?.scrollTop||0;
  win.innerHTML='<div class="wallet-form">'+(html||dialogHead(d.name)+'<p class="muted">Item no longer exists.</p>')+'</div>';
- installWindowPin(win);
+ layoutPopup(win);installWindowPin(win);
  if(d.kind==='adminDesign'){const range=win.querySelector('[data-mirror-opacity]');if(range)range.value=win.dataset.mirrorOpacity||'100';const pane=win.querySelector('.admin-note-scroll');if(pane)pane.scrollTop=mirrorScroll;}
  win.querySelectorAll('details').forEach((x,i)=>x.open=!!opened[i]);
  if(inlineKind)renderInlineDetail(win,inlineKind,inlineScroll);
- const noteContent=win.querySelector('.note-history-content');if(noteContent)noteContent.scrollTop=noteScroll;
+ const noteContent=win.querySelector('[data-popup-scroll-body]');if(noteContent)noteContent.scrollTop=inlineScroll;
  const r=win.getBoundingClientRect();positionDetail(win,r.left,r.top);
 }
 function refreshDetailWindows(){for(const win of detailWindows.values())if(win.open)refreshDetail(win);}
@@ -1528,7 +1537,7 @@ async function handleDetailClick(win,e){
  if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}
  if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);return;}
  if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));return;}
- if(d.inlineScroll!==undefined){win.querySelector('.inline-detail-scroll')?.scrollBy({top:Number(d.inlineScroll)*180,behavior:'smooth'});return;}
+ if(d.scroll!==undefined){scrollPopup(win,d.scroll);return;}
  if(d.schedule){if(!mobileLayout.matches&&win.detailSpec.kind==='item'){toggleInlineDetail(win,'schedule');return;}const [k,i]=d.schedule.split(':');placeBelowPreview(win,openDetail('schedule',k,Number(i)));return;}
  if(d.savingsSchedule!==undefined){if(!mobileLayout.matches){toggleInlineDetail(win,'savingsSchedule');return;}placeBelowPreview(win,openDetail('savingsSchedule','savings',Number(d.savingsSchedule)));return;}
  if(!prepareDetailEdit())return;
@@ -1566,7 +1575,7 @@ function themedPopup(kind,message,initial=''){
   win.addEventListener('close',()=>{if(!done)cancel();});
   win.addEventListener('click',e=>{if(e.target!==win)return;const r=win.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)cancel();});
   form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;finish(isColour?win.querySelector('[data-colour-hex]').value.toLowerCase():isPrompt?win.querySelector('[data-theme-text]').value:true);};
-  document.body.append(win);
+  document.body.append(win);layoutPopup(win);win.querySelector('.scroll-buttons')?.remove();
   if(isColour){
    const canvas=win.querySelector('canvas'),ctx=canvas.getContext('2d'),light=win.querySelector('[data-colour-light]'),hex=win.querySelector('[data-colour-hex]'),preview=win.querySelector('[data-colour-preview]');
    let hue=0,sat=0,lum=.5;
@@ -1954,7 +1963,7 @@ function picker(label,n,v,choices){
 function fillDate(p,y,m){
  p.dataset.year=y;p.dataset.month=m;const first=new Date(y,m,1),count=new Date(y,m+1,0).getDate();
  const selected=pickerInput(p.closest('.wallet-picker')).value;
- p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'</div><div class="wallet-actions">'+popupAction('right','Go','data-go-month')+''+popupAction('clear','Clear','data-choice=""')+'</div>';
+ p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'<span></span>'.repeat(42-first.getDay()-count)+'</div><div class="wallet-actions">'+popupAction('right','Go','data-go-month')+''+popupAction('clear','Clear','data-choice=""')+'</div>';
 }
 function goPickerMonth(p){
  const input=p.querySelector('[data-manual-month]'),v=input.value.trim(),parts=v.match(/^(\d{4})[-\s]+([a-z]+|\d{1,2})$/i);
@@ -1967,17 +1976,18 @@ function fillTime(p,value){
  const parts=(value||'08:00').split(':');
  p.innerHTML='<div class="wallet-time-grid"><label>Hour<input type="number" min="0" max="23" step="1" value="'+esc(parts[0])+'" data-hour></label><label>Minute<input type="number" min="0" max="59" step="1" value="'+esc(parts[1])+'" data-minute></label></div><div class="wallet-actions">'+popupAction('clear','Clear','data-choice=""')+''+popupAction('check','Set','data-time-set')+'</div>';
 }
-function pickerInput(w){return w.querySelector('input[type=hidden],input[data-direct-date]');}
+function pickerInput(w){return w.querySelector('select,input[type=hidden],input[data-direct-date]');}
 function hideFloating(p){if(p.matches(':popover-open'))p.hidePopover();p.hidden=true;}
 function positionFloating(p,anchor){
  const r=anchor.getBoundingClientRect(),w=document.documentElement.clientWidth,h=document.documentElement.clientHeight;
  const scope=p.hasAttribute('data-scope-popup'),edge=8,gap=6;
- const width=Math.min(Math.max(r.width,scope?adminDesignNumeric('scope-min',200):adminDesignNumeric('picker-min',180)),Math.max(0,w-2*edge));
+ const calendar=!!p.querySelector('.wallet-date-grid'),style=getComputedStyle(p),normal=parseFloat(style.fontSize)||13,card=parseFloat(style.paddingLeft)||20,compact=parseFloat(style.getPropertyValue('--compact-gap'))||8;
+ const calendarWidth=7*(normal+2*compact)+6*compact+2*card+2;
+ const width=Math.min(Math.max(r.width,calendar?calendarWidth:scope?adminDesignNumeric('scope-min',200):adminDesignNumeric('picker-min',180)),Math.max(0,w-2*edge));
  const limit=Math.max(0,Math.min(adminDesignNumeric('picker-height',360),h-2*edge));
  p.style.width=width+'px';p.style.maxHeight=limit+'px';
  const ph=p.getBoundingClientRect().height,below=Math.max(0,h-r.bottom-edge-gap),above=Math.max(0,r.top-edge-gap);
- const down=below>=ph||below>=above,room=down?below:above;
- p.style.maxHeight=Math.min(limit,room)+'px';
+ const down=below>=ph||below>=above;
  const actual=p.getBoundingClientRect(),top=down?r.bottom+gap:r.top-gap-actual.height;
  p.style.top=Math.max(edge,Math.min(h-edge-actual.height,top))+'px';p.style.left=Math.max(edge,Math.min(scope?r.right-actual.width:r.left,w-edge-actual.width))+'px';
 }
@@ -1987,7 +1997,7 @@ function showFloating(p,anchor){
  positionFloating(p,anchor);
 }
 function closePickers(){document.querySelectorAll('.wallet-dialog .wallet-picker-options').forEach(p=>{hideFloating(p);p.parentElement.querySelector('[data-picker-toggle]')?.setAttribute('aria-expanded','false');});}
-function choosePicker(w,value){const input=pickerInput(w);input.value=value;input.setCustomValidity('');const span=w.querySelector('.wallet-picker-button span');if(span)span.textContent=value?pickerNameLabel(w.dataset.pickerName,value):'Select '+w.dataset.pickerName;w.querySelectorAll('.wallet-choice').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.choice===value)));closePickers();w.querySelector('[data-picker-toggle]').focus();}
+function choosePicker(w,value){const input=pickerInput(w);if(input.matches('select')){if(input.disabled)return;input.value=value;syncThemedSelects(w.parentElement);closePickers();w.querySelector('[data-picker-toggle]').focus();input.dispatchEvent(new Event('input',{bubbles:true}));input.dispatchEvent(new Event('change',{bubbles:true}));return;}input.value=value;input.setCustomValidity('');const span=w.querySelector('.wallet-picker-button span');if(span)span.textContent=value?pickerNameLabel(w.dataset.pickerName,value):'Select '+w.dataset.pickerName;w.querySelectorAll('.wallet-choice').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.choice===value)));closePickers();w.querySelector('[data-picker-toggle]').focus();}
 function suggestInput(input){
  const values=[...document.getElementById(input.dataset.suggestions)?.options||[]].map(o=>o.value);
  const found=values.filter(v=>v.toLowerCase().includes(input.value.toLowerCase())&&v!==input.value);
@@ -2079,7 +2089,8 @@ function renderSchedule(key,index,inline=false){
 }
 const inputField=(label,n,v='',type='text',attrs='')=>'<label>'+esc(label)+'<input name="'+n+'" type="'+type+'" value="'+esc(v)+'" '+attrs+'></label>';
 const textField=(label,n,v='',rows=3)=>'<label>'+esc(label)+'<textarea name="'+n+'" rows="'+rows+'">'+esc(v)+'</textarea></label>';
-const selectField=(label,n,opts,v)=>'<label>'+esc(label)+'<span class="wallet-select-field"><select name="'+n+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select>'+popupIcon('down','var(--normal)','wallet-field-icon')+'</span></label>';
+const selectField=(label,n,opts,v)=>'<label>'+esc(label)+'<span class="wallet-select-field wallet-picker" data-picker-name="'+esc(n)+'"><select hidden name="'+esc(n)+'">'+opts.map(o=>'<option value="'+esc(o[0])+'"'+(o[0]===v?' selected':'')+'>'+esc(o[1])+'</option>').join('')+'</select><button type="button" class="wallet-picker-button" data-picker-toggle aria-expanded="false" aria-label="'+esc(label)+'"><span>'+esc((opts.find(o=>o[0]===v)||opts[0]||[])[1]||'')+'</span>'+popupIcon('down','var(--normal)','wallet-field-icon')+'</button><span class="wallet-picker-options" hidden>'+opts.map(o=>'<button type="button" class="wallet-choice" data-choice="'+esc(o[0])+'" aria-selected="'+(o[0]===v)+'">'+esc(o[1])+'</button>').join('')+'</span></span></label>';
+function syncThemedSelects(root){for(const w of root.querySelectorAll('.wallet-select-field')){const select=w.querySelector('select'),button=w.querySelector('[data-picker-toggle]');if(!select||!button)continue;button.disabled=select.disabled;const label=button.querySelector('span');const value=select.selectedOptions[0]?.textContent||'';if(label.textContent!==value)label.textContent=value;w.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.choice===select.value)));}}
 const listOptions=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).map(v=>'<option value="'+esc(v)+'"></option>').join('');
 function fitNoteBox(form){
  const el=form?.querySelector('#notesField textarea');if(!el||!el.getClientRects().length)return;
@@ -2275,7 +2286,7 @@ function syncContractForm(form){
  else if(form.dataset.contractMode==='true'){amount.value=form.dataset.manualAmount||'';frequency.value=form.dataset.manualFrequency||'None';interval.value=form.dataset.manualInterval||'1';end.value=form.dataset.manualEnd||'';form.dataset.scheduleSignature='';}
  if(has&&form.dataset.contractMode!=='true')form.dataset.contractMode='true';else if(!has)form.dataset.contractMode='false';
  amount.readOnly=has;frequency.disabled=has||!['Expense','Income','Savings'].includes(form.elements.category.value);interval.readOnly=has;end.readOnly=has;
- const endButton=form.querySelector('[data-picker-name="endDate"] [data-picker-toggle]');if(endButton)endButton.disabled=has;
+ const endButton=form.querySelector('[data-picker-name="endDate"] [data-picker-toggle]');if(endButton)endButton.disabled=has;syncThemedSelects(form);
 }
 function entryScopePrompt(form){
  closePickers();const p=form.querySelector('[data-scope-popup]'),anchor=form.querySelector('[data-save-entry]');showFloating(p,anchor);p.querySelector('[data-save-scope]').focus({preventScroll:true});
@@ -2813,6 +2824,7 @@ mainPage.addEventListener('click',async e=>{const note=e.target.closest('[data-n
 async function handleEditorClick(e,win=dialog){
  const b=e.target.closest('button');if(!b||saving)return;const d=b.dataset,w=b.closest('.wallet-picker');
  if(b.hasAttribute('data-window-pin')){toggleWindowPin(win);}
+ else if(d.scroll!==undefined){scrollPopup(win,d.scroll);}
  else if(d.billColourChoice!==undefined&&w?.dataset.pickerName==='billGroupColour'){
   if(d.billColourChoice&&!billGroupColours.includes(d.billColourChoice))return;
   choosePicker(w,d.billColourChoice);const form=w.closest('form[data-entry-editor]');if(form){refreshEntryGroupColour(form);w.querySelectorAll('[data-bill-colour-choice]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.billColourChoice===d.billColourChoice)));}
@@ -2842,7 +2854,7 @@ async function handleEditorClick(e,win=dialog){
  else if(d.savingsAdjust!==undefined)editSavingsBalance(Number(d.savingsAdjust));
  else if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);}else if(d.schedule){const [k,i]=d.schedule.split(':');showSchedule(k,Number(i));}else if(d.edit){const [k,i]=d.edit.split(':');openEntry(k,Number(i),true,'',b.hasAttribute('data-weekly-edit'));}else if(d.entry){const [k,i]=d.entry.split(':');openEntry(k,Number(i));}
  else if(w&&b.hasAttribute('data-picker-toggle')){
- const p=w.querySelector('.wallet-picker-options'),was=p.hidden;closePickers();if(!was)return;const v=pickerInput(w).value,n=w.dataset.pickerName;
+ const p=w.querySelector('.wallet-picker-options'),was=p.hidden;closePickers();if(!was)return;syncThemedSelects(w.parentElement);const v=pickerInput(w).value,n=w.dataset.pickerName;
  if(['date','startDate','endDate','serviceDate'].includes(n)||/^(?:contract(?:Start|End)|serviceRowDate)\d+$/.test(n)){const dt=v?new Date(v.slice(0,10)+'T12:00:00'):new Date();const date=Number.isNaN(dt.getTime())?new Date():dt;fillDate(p,date.getFullYear(),date.getMonth());}
  else if(n==='time')fillTime(p,v);
  showFloating(p,w.querySelector('.wallet-date-input')||b);b.setAttribute('aria-expanded','true');
@@ -4007,6 +4019,12 @@ function regroupAdminDesign(data){
   if(item){const c=item.comments?.find(c=>c.id==='f4c4bc34-83ad-43f3-89a9-3cd15dfabe75');if(c?.status==='Pending'){c.status='Complete';c.updatedAt=stamp;}item.note=(item.note||'')+'\n\nDesktop Service: show the predicted next service date for monthly repeats when Payment date is blank. Last service date plus the repeat interval, clamped to the month end. Display only, directly under the last service date value on the existing x/+ row, using the same Normal size, icon colour and shared gap with no extra row or padding. Existing icons, payment date, stored records and mobile layout unchanged.';item.updatedAt=stamp;}
   data.serviceForecastV42=true;
  }
+ if(!data.sharedPopupV43){
+  const design=data.tasks.find(t=>t.id==='design'),stamp=new Date().toISOString(),notes='Main pop-up windows use the existing CSS pop-out frame, 400 × 500px, C2 (20px) on all sides. Keep header/actions and scroll arrows outside the scrolling content. Hide scrollbars. Desktop Add/Edit: Payment above Basic/Advance/Service/Contract, then Note, in one column; retain the existing 40:60 fields. Reuse themed dropdown choices; date picker is wider with G3 spacing and fixed month/action rows. Keep smaller pickers content-sized and clamp to viewport. Supersedes old 720px editor and expanding preview size rules. Source updated; browser check remains separate.';
+  for(const sub of design?.subtasks||[]){for(const todo of sub.todos||[]){if(['review-2026-12-08-5','review-2026-12-08-7','review-2026-12-08-1'].includes(todo.id)){todo.note=(todo.note||'')+'\n\n'+notes;todo.updatedAt=stamp;}}}
+  const checks=data.tasks.find(t=>t.id==='checks')?.subtasks.flatMap(x=>x.todos).find(x=>x.id==='backup-todo-checks-audit-visual');if(checks){checks.note=(checks.note||'')+'\n\nReview unified pop-up size, equal padding, stationary arrows, themed Repeat dropdown and wider calendar. '+notes;checks.updatedAt=stamp;}
+  data.sharedPopupV43=true;
+ }
  data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).filter(f=>adminDesignGroupFor[f[0]]!=='backup-todo-design-defaults-shapes'&&!elementFieldMeta[f[0]]).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
@@ -4019,7 +4037,7 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||(!raw.entryServiceActionsV27&&data.entryServiceActionsV27)||(!raw.entryContractTotalV28&&data.entryContractTotalV28)||(!raw.sharedTextFocusV29&&data.sharedTextFocusV29)||(!raw.recordGroupAlignmentV30&&data.recordGroupAlignmentV30)||(!raw.sharedSettingsCoverageV31&&data.sharedSettingsCoverageV31)||(!raw.calendarListBarV32&&data.calendarListBarV32)||(!raw.formTabHighlightV33&&data.formTabHighlightV33)||(!raw.calendarListRatioV34&&data.calendarListRatioV34)||(!raw.sharedCssCleanupV35&&data.sharedCssCleanupV35)||(!raw.billEditTransitionV36&&data.billEditTransitionV36)||(!raw.groupColourSwatchesV37&&data.groupColourSwatchesV37)||(!raw.calendarSharedOrderV38&&data.calendarSharedOrderV38)||(!raw.plannerLabelsV39&&data.plannerLabelsV39)||(!raw.plannerHoverV40&&data.plannerHoverV40)||(!raw.sharedButtonShapeV41&&data.sharedButtonShapeV41)||(!raw.serviceForecastV42&&data.serviceForecastV42)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Project Planner.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||(!raw.entryServiceActionsV27&&data.entryServiceActionsV27)||(!raw.entryContractTotalV28&&data.entryContractTotalV28)||(!raw.sharedTextFocusV29&&data.sharedTextFocusV29)||(!raw.recordGroupAlignmentV30&&data.recordGroupAlignmentV30)||(!raw.sharedSettingsCoverageV31&&data.sharedSettingsCoverageV31)||(!raw.calendarListBarV32&&data.calendarListBarV32)||(!raw.formTabHighlightV33&&data.formTabHighlightV33)||(!raw.calendarListRatioV34&&data.calendarListRatioV34)||(!raw.sharedCssCleanupV35&&data.sharedCssCleanupV35)||(!raw.billEditTransitionV36&&data.billEditTransitionV36)||(!raw.groupColourSwatchesV37&&data.groupColourSwatchesV37)||(!raw.calendarSharedOrderV38&&data.calendarSharedOrderV38)||(!raw.plannerLabelsV39&&data.plannerLabelsV39)||(!raw.plannerHoverV40&&data.plannerHoverV40)||(!raw.sharedButtonShapeV41&&data.sharedButtonShapeV41)||(!raw.serviceForecastV42&&data.serviceForecastV42)||(!raw.sharedPopupV43&&data.sharedPopupV43)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Project Planner.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
