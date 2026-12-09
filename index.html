@@ -520,6 +520,32 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .admin-status{padding:var(--design-button-pad-y) var(--button-padding)}
  .admin-comments .wallet-form textarea{height:auto;min-height:2.6em;max-height:6.5em;overflow-y:auto;border-bottom-width:var(--design-underline-thickness);field-sizing:content}
 }
+@media (min-width:1440px){
+ .entry-review-layout{gap:var(--compact-gap)}
+ .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--compact-gap);min-width:0}
+ .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--compact-gap);min-width:0}
+ .entry-review-layout .recurrence-fields{gap:var(--compact-gap)}
+ .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr)}
+ .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--compact-gap);align-items:center}
+ .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
+ .entry-review-layout [hidden]{display:none!important}
+ .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button){border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
+ .entry-review-layout .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
+ .entry-review-layout .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
+ .entry-review-layout .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
+ .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:wrap}
+ .entry-review-options [data-form-tab],.entry-payment-label{font-size:var(--normal);font-weight:var(--design-heading-weight,600);border-radius:9999px;padding:var(--design-button-pad-y) var(--button-padding);box-shadow:none!important;background:transparent}
+ .entry-payment-label,.entry-review-options [data-form-tab].selected{background:var(--entry-group-colour);width:fit-content;color:var(--teal)}
+ .entry-review-layout #weeklyField{grid-template-columns:minmax(0,1fr);gap:var(--compact-gap)}
+ .entry-review-layout #weeklyField label{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--compact-gap)}
+ .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:32px;height:18px;border:1px solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
+ .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:var(--design-blue)}
+ .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
+ .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:15px}
+ .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap)}
+ .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap)}
+ .entry-review-layout #notesField textarea{min-height:2.6em;max-height:6.5em;overflow-y:auto}
+}
 </style>
 <script>
 const loginStyleCache=(()=>{
@@ -1932,7 +1958,19 @@ const selectField=(label,n,opts,v)=>'<label>'+esc(label)+'<select name="'+n+'">'
 const listOptions=values=>[...new Set(values.filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b))).map(v=>'<option value="'+esc(v)+'"></option>').join('');
 function fitNoteBox(form){
  const el=form?.querySelector('#notesField textarea');if(!el||!el.getClientRects().length)return;
- el.style.height='auto';el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px';
+ if(!form.classList.contains('entry-review-layout')){el.style.height='auto';el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px';return;}
+ const style=getComputedStyle(el),line=parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.3,edges=el.offsetHeight-el.clientHeight;
+ el.style.height='auto';const win=form.closest('dialog'),limit=win?parseFloat(getComputedStyle(win).maxHeight):NaN,other=win?win.scrollHeight-el.scrollHeight:0,available=Number.isFinite(limit)?limit-other:5*line+edges;
+ el.style.height=Math.ceil(Math.max(2*line+edges,Math.min(5*line+edges,el.scrollHeight+edges,available)))+'px';el.style.overflowY='auto';
+}
+function arrangeEntryReview(form){
+ if(mobileLayout.matches||form.elements.category.value==='My Space')return;
+ form.classList.add('entry-review-layout');
+ const payment=form.querySelector(':scope > .recurrence-fields'),tabs=form.querySelector('[data-form-tab="basic"]').closest('.wallet-row'),panels=[...form.querySelectorAll(':scope > [data-form-panel]')],note=form.querySelector('#notesField');
+ const split=document.createElement('div');split.className='entry-review-split';payment.before(split);
+ const left=document.createElement('div'),right=document.createElement('div');left.className='entry-review-payment';right.className='entry-review-options';split.append(left,right);
+ left.innerHTML='<div class="entry-payment-label">Payment</div>';left.append(payment);right.append(tabs,...panels);split.after(note);
+ for(const el of form.querySelectorAll('#weeklyField input[type=number]')){const i=el.name.slice(5),check=form.elements['week'+i],label=el.closest('label'),caption=label.querySelector('span');caption.textContent=weekdays[Number(i)];label.append(check);check.setAttribute('role','switch');check.setAttribute('aria-label','Repeat on '+weekdays[Number(i)]);}
 }
 function entryTab(form,tab){
  closePickers();const scope=form.querySelector('[data-scope-popup]');if(scope)scope.hidden=true;form.querySelectorAll('[data-form-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.formTab===tab);b.setAttribute('aria-pressed',String(b.dataset.formTab===tab));});
@@ -1994,7 +2032,9 @@ function renderServiceCatalog(form){
  const box=form.querySelector('#serviceCatalog');if(!box||!serviceState(form))return;
  const parent=form._labelSelected||'',draft=serviceDraft(form),visible=draft.filter(s=>(s.labelId||'')===parent);
  if(!visible.length){const row=newServiceRow(parent);draft.push(row);visible.push(row);}
- box.innerHTML='<span>Label</span><span>Amount</span><span>Last service date</span>'+visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:3;align-items:stretch"><input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"><input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount">'+serviceDatePicker(s.date)+'</div>').join('');
+ if(form.classList.contains('entry-review-layout')){
+  box.innerHTML=visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:1"><label>Label<input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"></label><label>Amount<input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount"></label>'+serviceDatePicker(s.date).replace('<span hidden>Last service date</span>','<span>Last service date</span>')+'</div>').join('');
+ }else box.innerHTML='<span>Label</span><span>Amount</span><span>Last service date</span>'+visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:3;align-items:stretch"><input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"><input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount">'+serviceDatePicker(s.date)+'</div>').join('');
  refreshServiceChoices(form);
 }
 function makeServiceState(id,key,form){
@@ -2200,7 +2240,7 @@ function entryGroupColour(form){
 }
 function refreshEntryGroupColour(form){
  const button=form.querySelector('[data-bill-colour-toggle]');if(!button)return;
- button.style.setProperty('--button-bg',entryGroupColour(form));button.style.setProperty('--button-outline',entryGroupColour(form));
+ form.style.setProperty('--entry-group-colour',entryGroupColour(form));button.style.setProperty('--button-bg',entryGroupColour(form));button.style.setProperty('--button-outline',entryGroupColour(form));
  const i=billGroupColours.indexOf(form.elements.billGroupColour.value),label='Group colour: '+(i<0?'Automatic':'Group '+(i+1));button.title=label;button.setAttribute('aria-label',label);
 }
 function billGroupColourPicker(x,ref){
@@ -2247,11 +2287,12 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  '<p class="muted" role="status" data-form-error aria-live="polite"></p>'+
  '<div class="wallet-picker-options scope-popup" data-scope-popup hidden><strong>Apply change</strong><div class="wallet-actions"><button type="button" data-save-scope="one">This payment only</button><button type="button" data-save-scope="future">This payment onward</button></div></div></form>';
  const form=dialog.querySelector('form');
+ arrangeEntryReview(form);
  form._draftBillId=crypto.randomUUID();form._originalLabelId=x.labelId||'';form._originalServiceId=x.serviceId||'';form.dataset.originalSavingsAccount=form.elements.savingsAccount.value;form.dataset.originalSavingsAmount=form.elements.savingsAmount.value;
  form.noValidate=true;form.dataset.legacyContribution=String(!!ref&&isSavingsContribution(ref));form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
  form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;
  form.dataset.scheduleSignature=e?recurringFormSignature(form):'';
- form.addEventListener('input',ev=>{if(ev.target.name==='notes')fitNoteBox(form);if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='serviceDate'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
+ form.addEventListener('input',ev=>{if(ev.target.name==='notes')fitNoteBox(form);if(form.classList.contains('entry-review-layout')&&/^price[0-6]$/.test(ev.target.name)){form.elements['week'+ev.target.name.slice(5)].checked=ev.target.value!=='';syncDefaultEnd(form);}if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='serviceDate'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
  form.elements.frequency.onchange=()=>{syncEntryForm(form);syncDefaultEnd(form);};
  form.elements.subject.oninput=()=>refreshSuggestions(form);form.elements.mainBill.onchange=()=>{form.querySelector('#mainField span').innerHTML=popupIcon('star','var(--subtitle)',form.elements.mainBill.checked?'main-selected':'');refreshEntryGroupColour(form);};
  form.elements.reminderValue.oninput=()=>{form.dataset.reminderEdited='true';};
