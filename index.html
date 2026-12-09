@@ -424,8 +424,8 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 .wallet-dialog.admin-design-mirror { opacity:var(--mirror-opacity,1); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); overflow:hidden; }
 .wallet-dialog.admin-design-mirror > .wallet-form { min-width:0; min-height:0; height:100%; }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row { min-width:0; }
-#mainPage [data-design-merge-undo] > svg,.wallet-dialog [data-design-merge-undo] > span{display:none}
-.wallet-dialog [data-design-merge-undo] > svg{display:block}
+#mainPage [data-design-merge-undo] > span,.wallet-dialog [data-design-merge-undo] > span{display:none}
+#mainPage [data-design-merge-undo] > svg,.wallet-dialog [data-design-merge-undo] > svg{display:block}
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row > .wallet-actions { flex:none; flex-wrap:nowrap; }
 .wallet-dialog.admin-design-mirror .admin-design-reference-row .admin-action { background:transparent; font-weight:var(--design-regular-weight,400); white-space:normal; text-align:left; justify-content:flex-start; padding:0; text-decoration:underline; text-decoration-color:var(--design-blue); text-underline-offset:var(--design-underline-offset,.3em); text-decoration-thickness:var(--design-underline-thickness,2px); }
 .wallet-dialog.admin-design-mirror .admin-design-reference-row .admin-action:hover { background:var(--design-hover); }
@@ -519,9 +519,11 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .record-flow .entry-row{break-inside:avoid}
  .record-flow .record-date-group > [data-category-toggle]{break-after:avoid;padding:0}
  .record-flow .record-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--compact-gap)}
+ .wallet-view[aria-label="Records"] [data-category-rows] > .record-summary:not(:last-child){margin-bottom:var(--compact-gap)}
  .record-flow .trash-summary{gap:var(--compact-gap)}
  .record-flow .trash-summary > button{padding:var(--compact-gap)}
- .admin-list td{height:calc(var(--design-todo-font) * 1.3 + var(--compact-gap))}
+ .admin-list table{border-spacing:0 var(--compact-gap);margin-block:calc(-1 * var(--compact-gap))}
+ .admin-list td:not([colspan]){height:auto;min-height:0}
  .admin-list tr:not(:first-child) > td[colspan="2"]{height:calc(var(--admin-heading-height) + var(--gap))}
  .admin-task-tabs button > span,.admin-list button > span{padding-inline:.22em}
  .admin-list .admin-subject > span{--marker-inset:1px 0}
@@ -531,7 +533,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 @media (min-width:1440px){
  .entry-review-layout{gap:var(--compact-gap)}
  .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card);margin-top:calc(var(--card) - var(--compact-gap));min-width:0;width:100%}
- .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--compact-gap);min-width:0;box-sizing:border-box;padding:0 var(--card) var(--card)}
+ .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--gap);min-width:0;box-sizing:border-box;padding:0 var(--card) var(--card)}
  .entry-review-layout .recurrence-fields{gap:var(--compact-gap)}
  .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout #serviceCatalog,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr);min-width:0}
  .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour])){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--compact-gap);align-items:center;min-width:0;width:100%;box-sizing:border-box}
@@ -560,8 +562,8 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:15px}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
- .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap)}
- .entry-review-layout #notesField textarea{width:300px;max-width:100%;align-self:flex-start;min-height:2.6em;max-height:6.5em;overflow-y:auto}
+ .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:calc((100% - var(--card))/2);padding-inline:var(--card);box-sizing:border-box}
+ .entry-review-layout #notesField textarea{width:100%;max-width:100%;align-self:stretch;min-height:2.6em;max-height:6.5em;overflow-y:auto}
 }
 </style>
 <script>
@@ -1677,7 +1679,6 @@ function restoreTrash(index,confirmed=false){
 const title=t=>'<h3><span class="marker">'+esc(t)+'</span></h3>';
 const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',merge:'<path d="M6 3v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v5M6 21v-5a4 4 0 0 1 4-4m4 5 4 4 4-4"/>',check:'<path d="m5 12 4 4L19 6"/>',clear:'<path d="m7 21-4-4 12-13 6 6L10 21H7Zm0-8 7 7M10 21h11"/>',extend:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>',power:'<path d="M12 2v10M6 5a9 9 0 1 0 12 0"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M21 10h-6a2 2 0 0 0 0 4h6M15 12h.01"/>',clearBill:'<path d="m3 5 2 2 3-4M11 5h10M3 12l2 2 3-4m3 2h10M3 19l2 2 3-4m3 2h10"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',popout:'<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
 const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" '+attrs+' data-popup-icon="'+name+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon(name)+'</button>';
-const mainAction=(label,attrs='',type='button',title=label)=>'<button type="'+type+'" '+attrs+' aria-label="'+esc(title)+'" title="'+esc(title)+'">'+esc(label)+'</button>';
 const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+triangle(n<0?'up':'down')+'</button>').join('')+'</div>';
@@ -1787,7 +1788,7 @@ function upcomingRecordRows(entries,from=today()){
 }
 function renderTrashRow(t,index){
  const name=nameOf(t.item)||'Note',items=t.items||[],range=items.map(x=>dateOf(x)).filter(Boolean).sort(),date=range.length>1?tableDate(range[0])+' – '+tableDate(range.at(-1)):tableDate(dateOf(t.item)),key='trash:'+t.id,collapsed=!collapsedRecordCategories.has(key);
- const base='<div class="entry-row trash-summary"><span title="'+esc(name)+'">'+esc(name)+'</span><span title="'+esc(date||'')+'">'+esc(date||'')+'</span><button type="button" data-restore-trash="'+index+'" aria-label="Restore" title="Restore">Restore</button></div>';
+ const base='<div class="entry-row trash-summary"><span title="'+esc(name)+'">'+esc(name)+'</span><span title="'+esc(date||'')+'">'+esc(date||'')+'</span>'+popupAction('restore','Restore','data-restore-trash="'+index+'"')+'</div>';
  if(!items.length||t.accountDeleted)return base;
  return '<div class="record-date-group">'+base+'<button type="button" class="entry-row" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(items.length+' payments')+'</strong><span aria-hidden="true">'+popupIcon(collapsed?'right':'down','var(--small-heading)')+'</span></button><div'+(collapsed?' hidden':'')+'>'+ordered(items.map(item=>({item}))).map(e=>'<div class="entry-row trash-summary"><span>'+esc(tableDate(dateOf(e.item)))+'</span>'+accounting(amountOf(e.item))+'<span></span></div>').join('')+'</div></div>';
 }
@@ -1810,13 +1811,13 @@ function setView(view){
  const ym=currentMonth();
  walletContent.innerHTML=[0,1,2].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),['','green','purple'][offset],monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.some(isUncleared)?'color:var(--design-past-uncleared,var(--design-unpaid))':'')+'" '+(x.members.some(isUncleared)?'data-past-uncleared ':'')+'title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
  }else if(view==='My Space'){
- walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions">'+mainAction('Add','data-add-space','button','Add My Space')+'</div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
+ walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions">'+popupAction('add','Add My Space','data-add-space')+'</div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
  }else if(view==='Records'){
  walletContent.classList.add('wallet-card','wallet-panel');
  walletContent.innerHTML='<div class="wallet-row">'+title('Records')+'</div><div class="record-grid invisible-columns" style="--record-columns:1"><div class="wallet-scroll"><div class="record-flow">'+recordRows(entries,entries,false,'master')+'</div></div>'+arrows;
  }else if(view==='Trash'){
  const trash=list('trash'),size=Math.ceil(trash.length/3);
- walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions"><button type="button" data-empty-trash'+(trash.length?'':' disabled')+'>Empty Trash</button></div></div>'+(trash.length?(mobileLayout.matches?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<div class="record-grid" style="--record-columns:1"><div class="wallet-scroll"><div class="record-flow">'+trash.map(renderTrashRow).join('')+'</div></div>'+arrows):'<p class="muted" style="--message-size:var(--system-text)">Trash is empty.</p>');
+ walletContent.classList.add('wallet-card','wallet-panel');walletContent.innerHTML='<div class="wallet-row">'+title('Trash')+'<div class="wallet-actions">'+popupAction('delete','Empty Trash','data-empty-trash'+(trash.length?'':' disabled'))+'</div></div>'+(trash.length?(mobileLayout.matches?'<div class="record-grid" style="--record-columns:3">'+[0,1,2].map(col=>'<div class="wallet-scroll">'+trash.slice(col*size,(col+1)*size).map((t,i)=>renderTrashRow(t,col*size+i)).join('')+'</div>').join('')+'</div>':'<div class="record-grid" style="--record-columns:1"><div class="wallet-scroll"><div class="record-flow">'+trash.map(renderTrashRow).join('')+'</div></div>'+arrows):'<p class="muted" style="--message-size:var(--system-text)">Trash is empty.</p>');
  }else if(view==='Admin'){renderAdmin();if(!adminLoading&&(enteringAdmin||!adminData&&!adminError))loadAdmin(enteringAdmin);}else if(view==='Calendar'){renderCalendar(entries);}
  watchRecordFlow();refreshClearBill();refreshDetailWindows();
 }
@@ -3848,13 +3849,13 @@ function adminComments(sel){
  const selected=sel.todo||sel.sub;if(!selected)return '';
  const draft=adminDrafts.get(selected.id)||'';
  const rows=(selected.comments||[]).map(c=>'<div class="admin-comment"><div><time class="admin-comment-date" datetime="'+esc(c.createdAt||'')+'">'+esc(adminCommentDate(c.createdAt))+'</time><div class="admin-preview-note">'+(c.status==='Cancelled'?'<s>'+esc(c.text)+'</s>':esc(c.text))+'</div></div>'+adminBadge(c.status)+'</div>').join('');
- return '<div class="admin-preview admin-comments"><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(adminTaskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"><div class="wallet-row"><strong class="marker">Comments</strong><div class="wallet-actions">'+mainAction('Save','data-admin-comment-save','submit','Save comment')+'</div></div><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><p data-form-error role="status" hidden></p></form><div class="admin-comment-list">'+rows+'</div></div>';
+ return '<div class="admin-preview admin-comments"><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(adminTaskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"><div class="wallet-row"><strong class="marker">Comments</strong><div class="wallet-actions">'+popupAction('save','Save comment','data-admin-comment-save','submit')+'</div></div><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><p data-form-error role="status" hidden></p></form><div class="admin-comment-list">'+rows+'</div></div>';
 }
 function renderAdmin(){
  clearAdminDesignPoint();walletContent.classList.add('wallet-card','wallet-panel');
  const oldTop=walletContent.querySelector('[data-admin-scroll]')?.scrollTop||0,oldTabs=walletContent.querySelector('.admin-task-tabs')?.scrollTop||0;
  const heading='<div class="wallet-row">'+title('Project Planner')+'</div>';
- if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions"><button type="button" data-admin-retry>Retry</button></div>' :'')+arrows;return;}
+ if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions">'+popupAction('restore','Retry','data-admin-retry')+'</div>' :'')+arrows;return;}
  if(!adminTask())adminTaskId=adminOrderedTasks()[0]?.id||'';
  const task=adminTask(),tabs='<div class="admin-task-tabs" role="tablist" aria-label="Project tasks">'+adminOrderedTasks().map(t=>'<button type="button" role="tab" data-admin-task="'+esc(t.id)+'" aria-selected="'+(t.id===adminTaskId)+'" title="'+esc(t.title)+'"><span>'+esc(t.title)+'</span></button>').join('')+'</div>';
  if(!task){walletContent.innerHTML=heading+tabs+arrows;return;}
@@ -3868,8 +3869,8 @@ function renderAdmin(){
  }).join('');
  let detail='';
  if(selected){
-  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled?adminDesignForm(sel.todo):'',designActions=designGroup?mainAction('Restore','data-admin-design-restore','button','Restore previous design')+mainAction('Pop out','data-admin-design-popout','button','Open floating CSS form')+mainAction('Save','data-admin-design-save','button','Save design settings'):designForm?(adminDesignReturn?mainAction('Back','data-admin-design-back','button','Back to note'):'')+mainAction('Pop out','data-admin-design-popout','button','Open floating CSS form')+mainAction('Save','data-admin-design-save','button','Save design settings'):'';
-  detail='<div class="wallet-row"><strong class="marker'+(cancelled?' admin-inactive':'')+'" title="'+esc(subject)+'">'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+designActions+(!cancelled&&sel.todo&&!designForm&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?mainAction('Cancel','data-admin-retire','button','Request cancellation'):'')+'</div></div><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'" >'+(designForm||('<p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div>';
+  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled?adminDesignForm(sel.todo):'',designActions=designGroup?popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):designForm?(adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):'';
+  detail='<div class="wallet-row"><strong class="marker'+(cancelled?' admin-inactive':'')+'" title="'+esc(subject)+'">'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+designActions+(!cancelled&&sel.todo&&!designForm&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'" >'+(designForm||('<p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div>';
  }
  const listArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="list" data-scroll='),rightArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="right" data-scroll=');
  walletContent.innerHTML=heading+'<div class="admin-body"><div class="admin-split">'+tabs+'<div class="admin-column"><div class="admin-list" data-admin-scroll><table><colgroup><col><col style="width:var(--design-planner-status-column,30%)"></colgroup><tbody>'+rows+'</tbody></table></div>'+listArrows+'</div><div class="admin-column"><div class="admin-right"><div class="admin-preview">'+detail+'</div>'+adminComments(sel)+'</div>'+rightArrows+'</div></div></div>';
