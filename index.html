@@ -595,6 +595,9 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 #mainPage button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],.selected),
 .wallet-dialog button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],.selected){background:transparent;box-shadow:none}
 #mainPage .wallet-nav button[data-view] > .shared-focus-text{display:var(--nav-label-display,inline-block)}
+@media(min-width:1440px){#mainPage .wallet-nav button[data-view]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"]){background:transparent;box-shadow:none}}
+.calendar-mobile-week > button.calendar-cell:is(:hover,:active,:focus-visible,[aria-expanded="true"]) > .calendar-day{text-decoration:underline;text-decoration-color:var(--design-blue);text-underline-offset:var(--design-underline-offset);text-decoration-thickness:var(--design-underline-thickness)}
+.calendar-mobile-week > button.calendar-cell:is(:hover,:active,:focus-visible):not([aria-expanded="true"]) > .calendar-day{background:var(--design-hover)!important}
 .wallet-dialog .wallet-picker-button:is(:hover,:active,:focus-visible,[aria-expanded="true"]) > .shared-focus-text{--hover-marker:var(--design-hover)}
 </style>
 <script>
@@ -1339,7 +1342,7 @@ let sharedClickSource=null;
 const sharedSourceWindows=new Map();
 document.addEventListener('click',e=>{
  sharedClickSource=e.target.closest('button.entry-row:not([data-category-toggle],[data-admin-todo]),button.calendar-event');
- queueMicrotask(()=>{sharedClickSource=null;});
+ const row=sharedClickSource;setTimeout(()=>{if(sharedClickSource===row)sharedClickSource=null;},0);
 },true);
 function bindSharedSource(win){
  const row=sharedClickSource;if(!row||!win?.open)return;
