@@ -522,7 +522,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 }
 @media (min-width:1440px){
  .entry-review-layout{gap:var(--compact-gap)}
- .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--compact-gap);min-width:0}
+ .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:calc(var(--gap) - var(--compact-gap));min-width:0}
  .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--compact-gap);min-width:0}
  .entry-review-layout .recurrence-fields{gap:var(--compact-gap)}
  .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr)}
@@ -544,7 +544,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:15px}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap)}
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap)}
- .entry-review-layout #notesField textarea{min-height:2.6em;max-height:6.5em;overflow-y:auto}
+ .entry-review-layout #notesField textarea{width:300px;max-width:100%;align-self:flex-start;min-height:2.6em;max-height:6.5em;overflow-y:auto}
 }
 </style>
 <script>
