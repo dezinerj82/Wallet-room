@@ -284,6 +284,7 @@ small,.record-summary small { font-size:var(--small-text); }
 #clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); grid-template-columns:minmax(0,7fr) minmax(0,2fr) minmax(0,1fr); gap:var(--compact-gap); }
 #clearMonthForm .clear-paid-part { display:block; color:var(--design-muted); background:var(--design-neutral); border-radius:var(--small-radius); width:fit-content; padding:var(--design-clear-paid-pad,calc(2.6667 * var(--unit))) var(--compact-gap); }
 .record-date-group { margin-bottom:var(--compact-gap); }
+.wallet-view[aria-label="Records"] .record-date-group { margin-bottom:var(--gap); }
 .record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:var(--compact-gap) var(--row-padding); font-weight:var(--design-heading-weight,600); }
 .record-date-group > .entry-row[data-category-toggle] > span { color:var(--design-blue); font-size:var(--small-heading); text-decoration:none; }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; font-weight:var(--design-heading-weight,600); }
@@ -319,7 +320,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:1px solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:max-content; max-width:var(--popup-viewport-width,90vw); height:fit-content; max-height:min(85dvh,var(--design-general-popup-height,calc(1224 * var(--unit)))); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:auto; }
 .wallet-dialog:not(.admin-design-mirror):not(:has(form:not(#clearMonthForm))) { width:max-content; min-width:min(var(--popup-viewport-width,90vw),var(--design-preview-min-width,calc(1600 / 3 * var(--unit)))); max-width:min(var(--popup-viewport-width,90vw),var(--design-preview-max-width,calc(2000 / 3 * var(--unit)))); max-height:min(85dvh,var(--design-preview-max-height,calc(2000 / 3 * var(--unit)))); }
 .wallet-dialog:not(.admin-design-mirror):has(form:not(#clearMonthForm,#walletEntry)) { width:max-content; max-width:var(--popup-viewport-width,90vw); }
-.wallet-dialog:has(#walletEntry) { width:var(--entry-width,var(--design-editor-width,calc(960 * var(--unit)))); max-width:94vw; }
+.wallet-dialog:has(#walletEntry) { width:min(720px,94vw); max-width:94vw; box-sizing:border-box; }
 .wallet-dialog button.selected { background:var(--selected-bg,var(--button-outline)); box-shadow:var(--selected-shadow,none); color:var(--selected-color,inherit); }
 .wallet-dialog > .wallet-form > .wallet-row:first-child { flex-wrap:wrap; cursor:move; touch-action:none; position:sticky; top:0; z-index:2; background:var(--white); flex-shrink:0; user-select:none; }
 .wallet-dialog > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:auto; justify-content:flex-end; }
@@ -527,27 +528,36 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 }
 @media (min-width:1440px){
  .entry-review-layout{gap:var(--compact-gap)}
- .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap);margin-top:calc(var(--gap) - var(--compact-gap));min-width:0}
- .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--compact-gap);min-width:0}
+ .entry-review-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card);margin-top:calc(var(--card) - var(--compact-gap));min-width:0;width:100%}
+ .entry-review-payment,.entry-review-options{display:flex;flex-direction:column;gap:var(--compact-gap);min-width:0;box-sizing:border-box;padding:0 var(--card) var(--card)}
  .entry-review-layout .recurrence-fields{gap:var(--compact-gap)}
- .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr)}
- .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--compact-gap);align-items:center}
+ .entry-review-payment > .recurrence-fields,.entry-review-options > .form-tab,.entry-review-layout #contractRows,.entry-review-layout #serviceCatalog,.entry-review-layout [data-contract-row]{grid-template-columns:minmax(0,1fr);min-width:0}
+ .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour])){display:grid;grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--compact-gap);align-items:center;min-width:0;width:100%;box-sizing:border-box}
+ .entry-review-layout .recurrence-fields :is(label,.wallet-picker) > *{min-width:0;max-width:100%}
+ .entry-review-layout .recurrence-fields .wallet-picker-options{max-width:none}
+ .entry-review-layout .wallet-picker-button > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .entry-review-layout .wallet-picker-button > svg{flex:none}
+ .entry-review-layout .recurrence-fields .wallet-date-input > button{padding:0 var(--compact-gap)}
+ .entry-review-layout .recurrence-fields select{padding-right:18px;background-position:right 0 center;background-size:16px 16px}
  .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
  .entry-review-layout [hidden]{display:none!important}
  .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button){border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
  .entry-review-layout .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
  .entry-review-layout .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
  .entry-review-layout .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
- .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:wrap}
+ .entry-review-options > .wallet-row{min-width:0;flex-wrap:wrap;gap:var(--compact-gap)}
+ .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:wrap;min-width:0}
  .entry-review-options [data-form-tab],.entry-payment-label{font-size:var(--normal);font-weight:var(--design-heading-weight,600);border-radius:9999px;padding:var(--design-button-pad-y) var(--button-padding);box-shadow:none!important;background:transparent}
  .entry-payment-label,.entry-review-options [data-form-tab].selected{background:var(--entry-group-colour);width:fit-content;color:var(--teal)}
  .entry-review-layout #weeklyField{grid-template-columns:minmax(0,1fr);gap:var(--compact-gap)}
- .entry-review-layout #weeklyField label{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--compact-gap)}
+ .entry-review-layout #weeklyField label{grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--compact-gap)}
+ .entry-review-layout #weeklyField .weekly-value{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;min-width:0}
+ .entry-review-layout #weeklyField .weekly-value input[type=number]{min-width:0;width:100%;padding-inline:0}
  .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:32px;height:18px;border:1px solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
  .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:var(--design-blue)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:15px}
- .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap)}
+ .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap)}
  .entry-review-layout #notesField textarea{width:300px;max-width:100%;align-self:flex-start;min-height:2.6em;max-height:6.5em;overflow-y:auto}
 }
@@ -576,7 +586,7 @@ const loginStyleCache=(()=>{
 </div>
 </main>
 <main id="mainPage" hidden>
-<header class="wallet-card wallet-header wallet-row"><h1>Wallet Room</h1><div class="wallet-actions"><button type="button" id="reconnectGoogle" hidden>Reconnect to Google</button><button type="button" id="adminSettings" aria-label="Enter Admin mode" title="Enter Admin mode" aria-pressed="false">Settings</button><button type="button" id="addItem"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:var(--small-heading);height:var(--small-heading);flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Item</button><button id="logout" type="button" hidden>Sign out</button></div></header>
+<header class="wallet-card wallet-header wallet-row"><h1>Wallet Room</h1><div class="wallet-actions"><button type="button" id="reconnectGoogle" hidden>Reconnect to Google</button><button type="button" id="adminSettings" aria-label="Enter Admin mode" title="Enter Admin mode" aria-pressed="false">Settings</button><button type="button" id="addItem">Add Item</button><button id="logout" type="button" hidden>Sign out</button></div></header>
 <section class="wallet-stats" aria-label="Summary">
 <div class="wallet-card wallet-stat" data-summary="income"><span class="marker">Income</span><strong></strong></div>
 <div class="wallet-card wallet-stat" data-summary="available"><span class="marker">Available</span><strong></strong></div>
@@ -777,7 +787,7 @@ function mergeReviewData(data,kind,context,next){
 function showMergeChoice(form,kind,context,next){
  closePickers();
  const saved=form,restore=()=>{dialog.replaceChildren(saved);openWindow();};
- openDialog(dialogHead(next+' already exists.')+'<div class="wallet-actions"><button type="button" data-change-merge-name>Change name</button><button type="button" data-merge-review>Merge</button></div>');
+ openDialog(dialogHead(next+' already exists.')+'<div class="wallet-actions">'+popupAction('edit','Change name','data-change-merge-name')+''+popupAction('merge','Merge','data-merge-review')+'</div>');
  dialog.querySelector('[data-change-merge-name]').onclick=restore;
  dialog.querySelector('[data-merge-review]').onclick=()=>showMergeReview(saved,kind,context,next);
  dialog.querySelector('[data-close]').onclick=e=>{e.stopPropagation();restore();};
@@ -1462,7 +1472,7 @@ function themedPopup(kind,message,initial=''){
   const win=document.createElement('dialog');win.className='wallet-dialog';win.dataset.themePopup='';win.setAttribute('aria-label',kind==='colour'?'Choose colour':kind==='prompt'?'Edit':kind==='confirm'?'Confirm':'Notice');
   const isColour=kind==='colour',isPrompt=kind==='prompt',isAlert=kind==='alert';
   const controls=isColour?'<div class="wallet-row" style="justify-content:center"><canvas width="180" height="180" aria-label="Colour wheel" style="width:min(180px,100%);height:auto;aspect-ratio:1;cursor:crosshair;touch-action:none"></canvas></div><label>Lightness<input type="range" min="0" max="100" step="1" data-colour-light style="accent-color:var(--design-icon);padding:0;border:0;background:transparent"></label><div class="wallet-row"><span data-colour-preview style="display:inline-block;width:var(--radius);height:var(--radius);border-radius:50%;border:1px solid var(--design-field-border);flex:none"></span><input data-colour-hex aria-label="Hex colour" type="text" maxlength="7" required pattern="#[0-9a-fA-F]{6}" value="'+esc(initial)+'"></div>':isPrompt?'<input data-theme-text type="text" aria-label="'+esc(message)+'" value="'+esc(initial)+'" autocomplete="off">':'';
-  win.innerHTML='<form class="wallet-form">'+dialogHead(isColour?'Choose colour':isPrompt?'Edit':isAlert?'Notice':'Confirm')+'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(message)+'</p>'+controls+'<div class="wallet-actions"><button type="submit">'+(isAlert?'OK':isColour?'Apply':isPrompt?'Save':'Confirm')+'</button></div></form>';
+  win.innerHTML='<form class="wallet-form">'+dialogHead(isColour?'Choose colour':isPrompt?'Edit':isAlert?'Notice':'Confirm')+'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(message)+'</p>'+controls+'<div class="wallet-actions">'+popupAction(isPrompt?'save':'check',isAlert?'OK':isColour?'Apply':isPrompt?'Save':'Confirm','','submit')+'</div></form>';
   const form=win.querySelector('form'),cancel=()=>finish(kind==='confirm'?false:null);
   let done=false;function finish(value){if(done)return;done=true;win.close();win.remove();resolve(session===generation?value:kind==='confirm'?false:null);}
   win.querySelector('[data-close]').onclick=cancel;
@@ -1553,7 +1563,7 @@ function detachBill(data,x,uncleared,newDate='',keepStatus=false){
 }
 function clearMonth(){
  const ym=currentMonth();
- openDialog(dialogHead(monthLabel(new Date(ym+'-01T12:00:00')),'','clearMonthForm').replace('aria-label="Save" title="Save"','aria-label="Clear Bill" title="Clear Bill"')+'<form id="clearMonthForm" class="wallet-form" data-month="'+esc(ym)+'"><div class="wallet-form" style="gap:var(--compact-gap)" data-clear-bill-rows>'+renderClearBillRows(clearBillEntries(ym))+'</div><p class="muted" role="status"></p></form>');
+ openDialog(dialogHead(monthLabel(new Date(ym+'-01T12:00:00')),'','clearMonthForm').replace('data-popup-icon="save" aria-label="Save" title="Save"','data-popup-icon="clearBill" aria-label="Clear Bill" title="Clear Bill"').replace(popupIcon('save'),popupIcon('clearBill'))+'<form id="clearMonthForm" class="wallet-form" data-month="'+esc(ym)+'"><div class="wallet-form" style="gap:var(--compact-gap)" data-clear-bill-rows>'+renderClearBillRows(clearBillEntries(ym))+'</div><p class="muted" role="status"></p></form>');
  const form=dialog.querySelector('form');form.onsubmit=async ev=>{
   ev.preventDefault();if(saving||reconnecting)return;
   if(currentMonth()!==ym){showError(Error('Month already changed.'));return;}
@@ -1663,8 +1673,9 @@ function restoreTrash(index,confirmed=false){
 
 
 const title=t=>'<h3><span class="marker">'+esc(t)+'</span></h3>';
-const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',popout:'<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
+const popupIcon=(name,size='var(--design-icon-size)',className='')=>'<svg viewBox="0 0 24 24" class="'+className+'" style="width:'+size+';height:'+size+';flex:none" fill="none" stroke="var(--design-icon)" stroke-width="var(--design-icon-stroke)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+({edit:'<path d="m16 3 5 5L8 21H3v-5L16 3Zm-3 3 5 5"/>',merge:'<path d="M6 3v5a4 4 0 0 0 4 4h4a4 4 0 0 1 4 4v5M6 21v-5a4 4 0 0 1 4-4m4 5 4 4 4-4"/>',check:'<path d="m5 12 4 4L19 6"/>',clear:'<path d="m7 21-4-4 12-13 6 6L10 21H7Zm0-8 7 7M10 21h11"/>',extend:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>',power:'<path d="M12 2v10M6 5a9 9 0 1 0 12 0"/>',wallet:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M21 10h-6a2 2 0 0 0 0 4h6M15 12h.01"/>',clearBill:'<path d="m3 5 2 2 3-4M11 5h10M3 12l2 2 3-4m3 2h10M3 19l2 2 3-4m3 2h10"/>',delete:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>',save:'<path d="M4 3h13l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',cancel:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',folder:'<path d="M3 7V5h7l3 3h8v12H3z"/>',schedule:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2M8 17h2"/>',note:'<rect x="5" y="3" width="13" height="18" rx="1"/><path d="M3 7h4M3 12h4M3 17h4M10 8h5m-5 4h5m-5 4h3"/>',bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z" fill="'+(className==='main-selected'?'var(--design-blue)':'none')+'"/>',add:'<path d="M12 5v14M5 12h14"/>',restore:'<path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8"/>',popout:'<path d="M13 4h7v7M20 4l-9 9M10 5H4v15h15v-6"/>',pin:'<path d="M9 3h6l-1 3v5l4 4H6l4-4V6L9 3ZM12 15v7"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>',left:'<path d="m15 6-6 6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/>',time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',view:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'}[name]||'')+'</svg>';
 const popupAction=(name,label,attrs='',type='button')=>'<button type="'+type+'" '+attrs+' data-popup-icon="'+name+'" aria-label="'+esc(label)+'" title="'+esc(label)+'" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon(name)+'</button>';
+const mainAction=(label,attrs='',type='button',title=label)=>'<button type="'+type+'" '+attrs+' aria-label="'+esc(title)+'" title="'+esc(title)+'">'+esc(label)+'</button>';
 const triangle=dir=>popupIcon(dir);
 const directionButton=(dir,attr,label)=>'<button type="button" class="wallet-arrow" '+attr+' aria-label="'+label+'">'+triangle(dir)+'</button>';
 const arrows='<div class="scroll-buttons">'+[-1,1].map(n=>'<button type="button" data-scroll="'+n+'" aria-label="'+(n<0?'Scroll up':'Scroll down')+'">'+triangle(n<0?'up':'down')+'</button>').join('')+'</div>';
@@ -1774,7 +1785,7 @@ function upcomingRecordRows(entries,from=today()){
 }
 function renderTrashRow(t,index){
  const name=nameOf(t.item)||'Note',items=t.items||[],range=items.map(x=>dateOf(x)).filter(Boolean).sort(),date=range.length>1?tableDate(range[0])+' – '+tableDate(range.at(-1)):tableDate(dateOf(t.item)),key='trash:'+t.id,collapsed=!collapsedRecordCategories.has(key);
- const base='<div class="entry-row trash-summary"><span title="'+esc(name)+'">'+esc(name)+'</span><span title="'+esc(date||'')+'">'+esc(date||'')+'</span><button type="button" data-restore-trash="'+index+'" data-popup-icon="restore" aria-label="Restore" title="Restore" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('restore')+'</button></div>';
+ const base='<div class="entry-row trash-summary"><span title="'+esc(name)+'">'+esc(name)+'</span><span title="'+esc(date||'')+'">'+esc(date||'')+'</span><button type="button" data-restore-trash="'+index+'" aria-label="Restore" title="Restore">Restore</button></div>';
  if(!items.length||t.accountDeleted)return base;
  return '<div class="record-date-group">'+base+'<button type="button" class="entry-row" data-category-toggle="'+esc(key)+'" aria-expanded="'+(!collapsed)+'"><strong>'+esc(items.length+' payments')+'</strong><span aria-hidden="true">'+popupIcon(collapsed?'right':'down','var(--small-heading)')+'</span></button><div'+(collapsed?' hidden':'')+'>'+ordered(items.map(item=>({item}))).map(e=>'<div class="entry-row trash-summary"><span>'+esc(tableDate(dateOf(e.item)))+'</span>'+accounting(amountOf(e.item))+'<span></span></div>').join('')+'</div></div>';
 }
@@ -1797,7 +1808,7 @@ function setView(view){
  const ym=currentMonth();
  walletContent.innerHTML=[0,1,2].map(offset=>{const m=shiftMonth(ym,offset),d=new Date(m+'-01T12:00:00');return panel(monthLabel(d),['','green','purple'][offset],monthlyEntries(entries,m) .map(x=>{const paid=x.members.filter(canPay).length>0&&x.members.filter(canPay).every(isPaid);return paymentRow('<button class="entry-row"'+dragAttr(x.e)+' data-month-group="'+x.e.key+':'+x.e.index+':'+m+'" style="'+(x.members.some(isUncleared)?'color:var(--design-past-uncleared,var(--design-unpaid))':'')+'" '+(x.members.some(isUncleared)?'data-past-uncleared ':'')+'title="'+esc(x.members.map(e=>money(amountOf(e.item))+' '+(e.item.originMonth?e.item.originMonth:displayDate(dateOf(e.item)))).join('\n'))+'"><span><span class="cell-text">'+paidText(nameOf(x.e.item),paid)+'</span></span><span><span class="cell-text">'+accounting(x.amount)+'</span></span></button>',x.members);}).join(''));}).join('');
  }else if(view==='My Space'){
- walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions">'+popupAction('add','Add My Space','data-add-space')+'</div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
+ walletContent.classList.add('wallet-card','wallet-panel','purple');walletContent.innerHTML='<div class="wallet-row">'+title('My Space')+'<div class="wallet-actions">'+mainAction('Add','data-add-space','button','Add My Space')+'</div></div><div class="wallet-scroll space-grid">'+sortItems(entries.filter(e=>isSpace(e)&&!isInactive(e)),true).map(spaceRow).join('')+'</div>'+arrows;
  }else if(view==='Records'){
  walletContent.classList.add('wallet-card','wallet-panel');
  walletContent.innerHTML='<div class="wallet-row">'+title('Records')+'</div><div class="record-grid invisible-columns" style="--record-columns:1"><div class="wallet-scroll"><div class="record-flow">'+recordRows(entries,entries,false,'master')+'</div></div>'+arrows;
@@ -1855,7 +1866,7 @@ function picker(label,n,v,choices){
 function fillDate(p,y,m){
  p.dataset.year=y;p.dataset.month=m;const first=new Date(y,m,1),count=new Date(y,m+1,0).getDate();
  const selected=pickerInput(p.closest('.wallet-picker')).value;
- p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'</div><div class="wallet-actions"><button type="button" data-go-month>Go</button><button type="button" data-choice="">Clear</button></div>';
+ p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'</div><div class="wallet-actions">'+popupAction('right','Go','data-go-month')+''+popupAction('clear','Clear','data-choice=""')+'</div>';
 }
 function goPickerMonth(p){
  const input=p.querySelector('[data-manual-month]'),v=input.value.trim(),parts=v.match(/^(\d{4})[-\s]+([a-z]+|\d{1,2})$/i);
@@ -1866,7 +1877,7 @@ function goPickerMonth(p){
 }
 function fillTime(p,value){
  const parts=(value||'08:00').split(':');
- p.innerHTML='<div class="wallet-time-grid"><label>Hour<input type="number" min="0" max="23" step="1" value="'+esc(parts[0])+'" data-hour></label><label>Minute<input type="number" min="0" max="59" step="1" value="'+esc(parts[1])+'" data-minute></label></div><div class="wallet-actions"><button type="button" data-choice="">Clear</button><button type="button" data-time-set>Set</button></div>';
+ p.innerHTML='<div class="wallet-time-grid"><label>Hour<input type="number" min="0" max="23" step="1" value="'+esc(parts[0])+'" data-hour></label><label>Minute<input type="number" min="0" max="59" step="1" value="'+esc(parts[1])+'" data-minute></label></div><div class="wallet-actions">'+popupAction('clear','Clear','data-choice=""')+''+popupAction('check','Set','data-time-set')+'</div>';
 }
 function pickerInput(w){return w.querySelector('input[type=hidden],input[data-direct-date]');}
 function hideFloating(p){if(p.matches(':popover-open'))p.hidePopover();p.hidden=true;}
@@ -1996,7 +2007,7 @@ function arrangeEntryReview(form){
  const split=document.createElement('div');split.className='entry-review-split';payment.before(split);
  const left=document.createElement('div'),right=document.createElement('div');left.className='entry-review-payment';right.className='entry-review-options';split.append(left,right);
  left.innerHTML='<div class="entry-payment-label">Payment</div>';left.append(payment);right.append(tabs,...panels);split.after(note);
- for(const el of form.querySelectorAll('#weeklyField input[type=number]')){const i=el.name.slice(5),check=form.elements['week'+i],label=el.closest('label'),caption=label.querySelector('span');caption.textContent=weekdays[Number(i)];label.append(check);check.setAttribute('role','switch');check.setAttribute('aria-label','Repeat on '+weekdays[Number(i)]);}
+ for(const el of form.querySelectorAll('#weeklyField input[type=number]')){const i=el.name.slice(5),check=form.elements['week'+i],label=el.closest('label'),caption=label.querySelector('span');caption.textContent=weekdays[Number(i)];const value=document.createElement('span');value.className='weekly-value';value.append(el,check);label.append(value);check.setAttribute('role','switch');check.setAttribute('aria-label','Repeat on '+weekdays[Number(i)]);}
 }
 function entryTab(form,tab){
  closePickers();const scope=form.querySelector('[data-scope-popup]');if(scope)scope.hidden=true;form.querySelectorAll('[data-form-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.formTab===tab);b.setAttribute('aria-pressed',String(b.dataset.formTab===tab));});
@@ -3835,7 +3846,7 @@ function adminComments(sel){
  const selected=sel.todo||sel.sub;if(!selected)return '';
  const draft=adminDrafts.get(selected.id)||'';
  const rows=(selected.comments||[]).map(c=>'<div class="admin-comment"><div><time class="admin-comment-date" datetime="'+esc(c.createdAt||'')+'">'+esc(adminCommentDate(c.createdAt))+'</time><div class="admin-preview-note">'+(c.status==='Cancelled'?'<s>'+esc(c.text)+'</s>':esc(c.text))+'</div></div>'+adminBadge(c.status)+'</div>').join('');
- return '<div class="admin-preview admin-comments"><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(adminTaskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"><div class="wallet-row"><strong class="marker">Comments</strong><div class="wallet-actions">'+popupAction('save','Save comment','data-admin-comment-save','submit')+'</div></div><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><p data-form-error role="status" hidden></p></form><div class="admin-comment-list">'+rows+'</div></div>';
+ return '<div class="admin-preview admin-comments"><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(adminTaskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"><div class="wallet-row"><strong class="marker">Comments</strong><div class="wallet-actions">'+mainAction('Save','data-admin-comment-save','submit','Save comment')+'</div></div><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><p data-form-error role="status" hidden></p></form><div class="admin-comment-list">'+rows+'</div></div>';
 }
 function renderAdmin(){
  clearAdminDesignPoint();walletContent.classList.add('wallet-card','wallet-panel');
@@ -3855,8 +3866,8 @@ function renderAdmin(){
  }).join('');
  let detail='';
  if(selected){
-  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled?adminDesignForm(sel.todo):'',designActions=designGroup?popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):designForm?(adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):'';
-  detail='<div class="wallet-row"><strong class="marker'+(cancelled?' admin-inactive':'')+'" title="'+esc(subject)+'">'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+designActions+(!cancelled&&sel.todo&&!designForm&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?popupAction('cancel','Request cancellation','data-admin-retire'):'')+'</div></div><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'" >'+(designForm||('<p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div>';
+  const subject=sel.todo?selected.subject:selected.title,config=adminConfig(selected.configuration),cancelled=sel.sub.status==='Cancel'||selected.status==='Cancel',designGroup=sel.sub.id==='backup-subtask-design-defaults'&&!sel.todo,designForm=!cancelled?adminDesignForm(sel.todo):'',designActions=designGroup?mainAction('Restore','data-admin-design-restore','button','Restore previous design')+mainAction('Pop out','data-admin-design-popout','button','Open floating CSS form')+mainAction('Save','data-admin-design-save','button','Save design settings'):designForm?(adminDesignReturn?mainAction('Back','data-admin-design-back','button','Back to note'):'')+mainAction('Pop out','data-admin-design-popout','button','Open floating CSS form')+mainAction('Save','data-admin-design-save','button','Save design settings'):'';
+  detail='<div class="wallet-row"><strong class="marker'+(cancelled?' admin-inactive':'')+'" title="'+esc(subject)+'">'+(cancelled?'<s>'+esc(subject)+'</s>':esc(subject))+'</strong><div class="wallet-actions">'+designActions+(!cancelled&&sel.todo&&!designForm&&!(selected.comments||[]).some(c=>c.kind==='cancel-request'&&c.status==='Pending')?mainAction('Cancel','data-admin-retire','button','Request cancellation'):'')+'</div></div><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'" >'+(designForm||('<p class="admin-preview-note">'+esc(selected.note||'')+'</p>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div>';
  }
  const listArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="list" data-scroll='),rightArrows=arrows.replaceAll('data-scroll=','data-admin-scroll-pane="right" data-scroll=');
  walletContent.innerHTML=heading+'<div class="admin-body"><div class="admin-split">'+tabs+'<div class="admin-column"><div class="admin-list" data-admin-scroll><table><colgroup><col><col style="width:var(--design-planner-status-column,30%)"></colgroup><tbody>'+rows+'</tbody></table></div>'+listArrows+'</div><div class="admin-column"><div class="admin-right"><div class="admin-preview">'+detail+'</div>'+adminComments(sel)+'</div>'+rightArrows+'</div></div></div>';
