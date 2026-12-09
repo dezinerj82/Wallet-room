@@ -560,8 +560,8 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-options > .wallet-row{min-width:0;flex-wrap:nowrap;gap:var(--compact-gap)}
  .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:nowrap;min-width:0;width:100%;justify-content:flex-start}
  .entry-review-options > .wallet-row [data-form-tab]{flex:none;white-space:nowrap}
- .entry-review-layout [data-contract-row] > .wallet-actions{gap:var(--compact-gap);flex-wrap:nowrap}
- .entry-review-layout [data-contract-row] > .wallet-actions > :is([data-contract-remove],[data-contract-row-add]){padding:0;margin:0;align-self:center;background:transparent}
+ .entry-review-layout :is([data-contract-row],[data-service-row]) > .wallet-actions{gap:var(--compact-gap);flex-wrap:nowrap}
+ .entry-review-layout :is([data-contract-row],[data-service-row]) > .wallet-actions > :is([data-contract-remove],[data-contract-row-add],[data-service-remove],[data-service-row-add]){padding:0;margin:0;align-self:center;background:transparent}
  .entry-review-options [data-form-tab],.entry-payment-label{font-size:var(--normal);font-weight:var(--design-heading-weight,600);border-radius:9999px;padding:var(--design-button-pad-y) var(--button-padding);box-shadow:none!important;background:transparent}
  .entry-payment-label,.entry-review-options [data-form-tab].selected{background:var(--entry-group-colour);width:fit-content;color:var(--teal)}
  .entry-review-layout #weeklyField{grid-template-columns:minmax(0,1fr);gap:var(--compact-gap)}
@@ -2021,13 +2021,13 @@ function arrangeEntryReview(form){
  const split=document.createElement('div');split.className='entry-review-split';payment.before(split);
  const left=document.createElement('div'),right=document.createElement('div');left.className='entry-review-payment';right.className='entry-review-options';split.append(left,right);
  left.innerHTML='<div class="entry-payment-label">Payment</div>';left.append(payment);right.append(tabs,...panels);split.after(note);
- const servicePanel=form.querySelector('[data-form-panel="service"]'),serviceAdd=form.querySelector('[data-service-add]');if(servicePanel&&serviceAdd){const actions=document.createElement('div');actions.className='wallet-actions';actions.append(serviceAdd);servicePanel.append(actions);}
+ const serviceAdd=form.querySelector('[data-service-add]');if(serviceAdd){const actions=serviceAdd.parentElement;serviceAdd.remove();if(!actions.children.length)actions.remove();}
  const contractAdd=form.querySelector('[data-contract-add]'),contractRows=form.querySelector('#contractRows');if(contractAdd&&contractRows){const fallback=contractAdd.parentElement;fallback.classList.add('field-full');contractRows.after(fallback);syncContractActions(form);}
  for(const el of form.querySelectorAll('#weeklyField input[type=number]')){const i=el.name.slice(5),check=form.elements['week'+i],label=el.closest('label'),caption=label.querySelector('span');caption.textContent=weekdays[Number(i)];const value=document.createElement('span');value.className='weekly-value';value.append(el,check);label.append(value);check.setAttribute('role','switch');check.setAttribute('aria-label','Repeat on '+weekdays[Number(i)]);}
 }
 function entryTab(form,tab){
  closePickers();const scope=form.querySelector('[data-scope-popup]');if(scope)scope.hidden=true;form.querySelectorAll('[data-form-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.formTab===tab);b.setAttribute('aria-pressed',String(b.dataset.formTab===tab));});
- form.querySelectorAll('[data-form-panel]').forEach(p=>p.hidden=p.dataset.formPanel!==tab);syncContractActions(form);const serviceAdd=form.querySelector('[data-service-add]');if(serviceAdd)serviceAdd.hidden=tab!=='service'||form.elements.category.value!=='Expense';if(tab==='basic'){captureServiceDraft(form);refreshServiceChoices(form);fitNoteBox(form);}
+ form.querySelectorAll('[data-form-panel]').forEach(p=>p.hidden=p.dataset.formPanel!==tab);syncContractActions(form);const serviceAdd=form.querySelector('[data-service-add]:not([data-service-row-add])');if(serviceAdd)serviceAdd.hidden=tab!=='service'||form.elements.category.value!=='Expense';if(tab==='basic'){captureServiceDraft(form);refreshServiceChoices(form);fitNoteBox(form);}
 }
 function entryOptions(form,n,values){
  const w=form.querySelector('[data-picker-name="'+n+'"]'),input=pickerInput(w),p=w.querySelector('.wallet-picker-options');
@@ -2086,7 +2086,7 @@ function renderServiceCatalog(form){
  const parent=form._labelSelected||'',draft=serviceDraft(form),visible=draft.filter(s=>(s.labelId||'')===parent);
  if(!visible.length){const row=newServiceRow(parent);draft.push(row);visible.push(row);}
  if(form.classList.contains('entry-review-layout')){
-  box.innerHTML=visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:1"><label>Label<input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"></label><label>Amount<input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount"></label>'+serviceDatePicker(s.date).replace('<span hidden>Last service date</span>','<span>Last service date</span>')+'</div>').join('');
+  box.innerHTML=visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:1"><label>Label<input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"></label><label>Amount<input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount"></label>'+serviceDatePicker(s.date).replace('<span hidden>Last service date</span>','<span>Last service date</span>')+'<div class="wallet-actions field-full"><button type="button" data-service-remove aria-label="Remove service" title="Remove service">'+popupIcon('close','var(--normal)')+'</button><button type="button" data-service-add data-service-row-add aria-label="Add service" title="Add service">'+popupIcon('add','var(--normal)')+'</button></div></div>').join('');
  }else box.innerHTML='<span>Label</span><span>Amount</span><span>Last service date</span>'+visible.map(s=>'<div data-service-row="'+esc(s.id)+'" class="field-full recurrence-fields" style="--entry-columns:3;align-items:stretch"><input type="text" data-service-label value="'+esc(s.label)+'" aria-label="Service label"><input type="number" min="0" step="any" data-service-price value="'+esc(s.price??'')+'" aria-label="Service amount">'+serviceDatePicker(s.date)+'</div>').join('');
  refreshServiceChoices(form);
 }
@@ -2125,6 +2125,7 @@ function syncServiceCatalog(form){
  serviceState(form).key=key;box.querySelectorAll('input,select').forEach(i=>i.disabled=!expense);
 }
 function selectEntryLabel(form,value,isNew=false){
+ form._serviceChoiceChanged=true;
  captureServiceDraft(form);
  const e=form.elements,prior=form._labelSelected||'',wasService=!!selectedService(form);let main=null,service=null;
  if(isNew){main=labelDraft(form).find(l=>sameName(l.label,value));if(!main){main={id:crypto.randomUUID(),label:value};labelDraft(form).push(main);}}
@@ -2138,10 +2139,20 @@ function selectEntryLabel(form,value,isNew=false){
  form._serviceSettingsBaseline=serviceSettingsSnapshot(form);
  renderServiceCatalog(form);syncEntryForm(form);syncDefaultEnd(form);
 }
-function addServiceDraft(form){
+function addServiceDraft(form,afterId=''){
  if(!serviceState(form))syncServiceCatalog(form);captureServiceDraft(form);
- const row=newServiceRow(form._labelSelected||'');serviceDraft(form).push(row);renderServiceCatalog(form);
+ const row=newServiceRow(form._labelSelected||''),draft=serviceDraft(form),index=draft.findIndex(s=>s.id===afterId);
+ if(index>=0)draft.splice(index+1,0,row);else draft.push(row);
+ renderServiceCatalog(form);
  form.querySelector('[data-service-row="'+row.id+'"] [data-service-label]')?.focus();
+}
+function removeServiceDraft(form,id){
+ if(!form||!serviceState(form))return;
+ captureServiceDraft(form);const draft=serviceDraft(form),index=draft.findIndex(s=>s.id===id);
+ if(index<0)return;
+ closePickers();draft.splice(index,1);
+ if(form._serviceSelected===id){form._serviceSelected='';form.elements.serviceDate.value='';form._serviceSettingsBaseline=serviceSettingsSnapshot(form);}
+ renderServiceCatalog(form);syncDefaultEnd(form);
 }
 function readEntryServices(form){
  if(form.elements.category.value!=='Expense')return [];
@@ -2418,7 +2429,8 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   if(['Expense','Income','Savings'].includes(category)&&!(x.reminderUnit==='Months'&&form.dataset.reminderEdited!=='true')){updated.reminderValue=v.reminderValue===''||v.reminderValue==null?null:Number(v.reminderValue);updated.reminderUnit='Days';updated.reminderDays=updated.reminderValue;}
   if(deposit){updated.depositAccountId=list('savings').find(a=>nameOf(a)===name)?.accountId;if(amount!==null&&amount<0){showError(Error('Check the deposit amount.'));return;}}else delete updated.depositAccountId;
   if(category==='Expense'){updated.serviceDate=v.serviceDate||'';}else{delete updated.mainBill;delete updated.savingsAccount;delete updated.savingsAmount;delete updated.serviceDate;delete updated.serviceMonths;delete updated.serviceSchedule;}
-  updated.recurring=recurring;updated.interval=interval;updated.frequency=recurring?v.frequency:'None';if(recurring&&v.frequency==='Monthly'&&position&&!hasContracts)updated.monthPosition=position;else delete updated.monthPosition;if(category==='Expense'&&mainLabel){updated.labelId=mainLabel.id;updated.subject=mainLabel.label;}else delete updated.labelId;if(category==='Expense'&&selected){updated.serviceId=selected.id;updated.serviceLabel=selected.label;updated.subject=mainLabel?.label||selected.label;if(x.serviceId!==selected.id)delete updated.serviceNoteId;}else{delete updated.serviceId;delete updated.serviceLabel;if(x.serviceId)delete updated.serviceNoteId;}updated.endDate=recurring?v.endDate||'':'';updated.weekdays=week;
+  updated.recurring=recurring;updated.interval=interval;updated.frequency=recurring?v.frequency:'None';if(recurring&&v.frequency==='Monthly'&&position&&!hasContracts)updated.monthPosition=position;else delete updated.monthPosition;if(category==='Expense'&&mainLabel){updated.labelId=mainLabel.id;updated.subject=mainLabel.label;}else delete updated.labelId;if(category==='Expense'&&selected){updated.serviceId=selected.id;updated.serviceLabel=selected.label;updated.subject=mainLabel?.label||selected.label;if(x.serviceId!==selected.id)delete updated.serviceNoteId;}else{delete updated.serviceId;delete updated.serviceLabel;if(x.serviceId)delete updated.serviceNoteId;}if(category==='Expense'&&e&&x.serviceId&&!selected&&!form._serviceChoiceChanged&&!services.some(s=>s.id===x.serviceId)&&updated.paid){for(const k of ['serviceId','serviceLabel','serviceDate','serviceNoteId','labelId','subject']){if(Object.hasOwn(x,k))updated[k]=x[k];else delete updated[k];}}
+  updated.endDate=recurring?v.endDate||'':'';updated.weekdays=week;
   if(hasContracts){updated.contracts=contracts;updated.recurring=true;updated.frequency='Monthly';updated.interval=1;updated.endDate=contractPlan.end;updated.weekdays={};updated.amount=contractTotal(contracts,validDate(date)?date:contractPaymentDate(contracts,date,currentMonth()));}else delete updated.contracts;
   const duplicateSignature=JSON.stringify([category,group,name,date,v.endDate||contractPlan?.end||'',updated.serviceId||updated.labelId||'']);
   let replace=null;
@@ -2719,7 +2731,8 @@ async function handleEditorClick(e,win=dialog){
  }
  else if(d.pay){togglePayment(d.pay);}
  else if(d.renewRule){handleRenewal(d.renewRule,d.renewAction);}
- else if(b.hasAttribute('data-service-add')){addServiceDraft(b.closest('form[data-entry-editor]'));}
+ else if(b.hasAttribute('data-service-add')){addServiceDraft(b.closest('form[data-entry-editor]'),b.closest('[data-service-row]')?.dataset.serviceRow||'');}
+ else if(b.hasAttribute('data-service-remove')){removeServiceDraft(b.closest('form[data-entry-editor]'),b.closest('[data-service-row]')?.dataset.serviceRow);}
  else if(b.hasAttribute('data-reminder-toggle')){const p=b.parentElement.querySelector('.wallet-picker-options'),was=p.hidden;closePickers();if(was){showFloating(p,b);b.setAttribute('aria-expanded','true');p.querySelector('input').focus({preventScroll:true});}}
  else if(b.hasAttribute('data-reminder-save')){const p=b.closest('.wallet-picker-options'),input=p.querySelector('input');if(!input.reportValidity())return;closePickers();}
  else if(b.hasAttribute('data-contract-add')){const form=b.closest('form[data-entry-editor]');if(form){if(!readContracts(form).length){form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;}const row=b.closest('[data-contract-row]');if(row)row.insertAdjacentHTML('afterend',contractRow());else form.querySelector('#contractRows').insertAdjacentHTML('beforeend',contractRow());syncEntryForm(form);}}
@@ -3810,6 +3823,13 @@ function regroupAdminDesign(data){
   if(shapes){shapes.note=(shapes.note||'')+'\n\nDefault for websites we build: short two- or three-word labels, including planner labels, and single-line display for form labels. Do not rename existing labels without agreement.';shapes.updatedAt=stamp;}
   data.entryFieldRatioV26=true;
  }
+ if(!data.entryServiceActionsV27){
+  const stamp=new Date().toISOString(),design=data.tasks.find(t=>t.id==='design'),bills=data.tasks.find(t=>t.id==='bills');
+  const review=design?.subtasks.find(t=>t.id==='review-2026-12-08');
+  const editor=review?.todos.find(t=>t.id==='review-2026-12-08-5'),service=review?.todos.find(t=>t.id==='review-2026-12-09-service-layout'),serviceTab=bills?.subtasks.find(t=>t.id==='backup-subtask-bills-services')?.todos.find(t=>t.id==='backup-todo-bills-services-service-form');
+  for(const item of [editor,service,serviceTab])if(item){item.note=(item.note||'')+'\n\nDesktop Service: x and + below every group, same icon size as Contract, G3 between. Plus inserts a blank group after the current group; removing the last leaves a blank group. Removing a saved service updates only the catalogue on Save; past payment records and notes are retained. Visual and saved-service checks pending. Mobile unchanged.';item.updatedAt=stamp;}
+  data.entryServiceActionsV27=true;
+ }
  data.cssSettingLabels=Object.fromEntries(Object.values(adminDesignFields).filter(f=>adminDesignGroupFor[f[0]]!=='backup-todo-design-defaults-shapes'&&!elementFieldMeta[f[0]]).map(f=>[f[0],{label:adminDesignLabel(f[0],data),defaultLabel:f[1],explanation:adminDesignExplanations[f[0]],group:adminDesignGroupFor[f[0]],section:adminDesignSections[f[0]],cssVariable:f[4],selector:f[5],originalGroup:adminDesignOriginalGroups[f[0]],definition:f,visible:!adminDesignHidden.has(f[0])&&f[0]!=='summary-count',keepSeparate:adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0]),locked:adminDesignLockedSizing.has(f[0])||f[2]==='locked',guideSelector:Object.hasOwn(adminDesignGuideSelectors,f[0])?adminDesignGuideSelectors[f[0]]:f[5]}]));
  return data;
 }
@@ -3822,7 +3842,7 @@ async function ensureAdmin(access,current,folder){
   if(!file){const boundary='wallet_admin_'+crypto.randomUUID(),metadata={name:'wallet-admin.json',mimeType:'application/json',parents:[folder],appProperties:{walletRoom:'admin-v1'}},body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify(adminSeed())+'\r\n--'+boundary+'--\r\n';const created=await drive('upload/drive/v3/files?uploadType=multipart&fields=id',access,current,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+boundary},body});file=created.id;if(!file)throw Error('Planner file creation could not be confirmed.');}
   const readRaw=async()=>validateAdmin(await drive('drive/v3/files/'+encodeURIComponent(file)+'?alt=media',access,current));
   const raw=await readRaw(),data=validateAdmin(regroupAdminDesign(JSON.parse(JSON.stringify(raw))));
-  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
+  if((!raw.cssSettingsCleanupV2&&data.cssSettingsCleanupV2)||(!raw.cssSettingsNotesV3&&data.cssSettingsNotesV3)||(!raw.cssSettingsReviewV4&&data.cssSettingsReviewV4)||(!raw.cssSettingsPaletteV5&&data.cssSettingsPaletteV5)||(!raw.cssSettingsLayoutV6&&data.cssSettingsLayoutV6)||(!raw.cssSettingsTableV7&&data.cssSettingsTableV7)||(!raw.cssSettingsPopupsV8&&data.cssSettingsPopupsV8)||(!raw.cssSettingsTodoSortV9&&data.cssSettingsTodoSortV9)||(!raw.adminManualOrderV10&&data.adminManualOrderV10)||(!raw.adminThreeStatusV11&&data.adminThreeStatusV11)||(!raw.cssSettingsFontColourV12&&data.cssSettingsFontColourV12)||(!raw.cssSettingsTertiarySortV13&&data.cssSettingsTertiarySortV13)||(!raw.cssSettingsTertiaryFontV14&&data.cssSettingsTertiaryFontV14)||(!raw.cssSettingsMinMaxV15&&data.cssSettingsMinMaxV15)||(!raw.cssSettingsCalendarLoginV16&&data.cssSettingsCalendarLoginV16)||(!raw.cssSettingsLoginProgressV17&&data.cssSettingsLoginProgressV17)||(!raw.cssSettingsApprovedDefaultsV18&&data.cssSettingsApprovedDefaultsV18)||(!raw.cssSettingsPopupLabelsV19&&data.cssSettingsPopupLabelsV19)||(!raw.cssSettingsSectionFoldV20&&data.cssSettingsSectionFoldV20)||(!raw.cssSettingsEntryHeaderV21&&data.cssSettingsEntryHeaderV21)||(!raw.cssSettingsInspectorV22&&data.cssSettingsInspectorV22)||(!raw.cssSettingsRetireInspectorV23&&data.cssSettingsRetireInspectorV23)||(!raw.cssSettingsInactiveV24&&data.cssSettingsInactiveV24)||(!raw.entryTabsContractActionsV25&&data.entryTabsContractActionsV25)||(!raw.entryFieldRatioV26&&data.entryFieldRatioV26)||(!raw.entryServiceActionsV27&&data.entryServiceActionsV27)||raw.tasks.some(t=>t.status==='In progress'||t.subtasks.some(sub=>sub.status==='In progress'||sub.todos.some(n=>n.status==='In progress')))){if(JSON.stringify(await readRaw())!==JSON.stringify(raw))throw Error('Planner changed elsewhere. Please reopen Admin.');await drive('upload/drive/v3/files/'+encodeURIComponent(file)+'?uploadType=media&fields=id',access,current,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});return {file,data:await readAdmin(access,current,file)};}
   return {file,data};
  });
 }
