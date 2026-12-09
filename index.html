@@ -17,7 +17,7 @@
  --gap:16px;
  --radius:calc(32 * var(--unit));
  --pill:10px;
- --compact-gap:calc(6.6667 * var(--unit));
+ --compact-gap:8px;
  --row-padding:5px;
  --button-padding:10px;
  --small-radius:5px;
@@ -54,6 +54,7 @@
  --design-muted:#828282;
  --design-neutral:#f4f6f5;
  --design-switch-off:#f2f2f2;
+ --design-switch-width:23px; --design-switch-height:13px; --design-switch-knob:9px; --design-switch-inset:2px;
  --design-grey-blue:#8aaab7;
  --design-progress:#b5e6f8;
  --design-pending:#ebdbff;
@@ -279,10 +280,10 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:first-child,.record-grid .record-summary[data-paid-record="true"] > span:first-child { text-decoration-line:underline line-through; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span:last-child,.record-grid .record-summary[data-paid-record="true"] > :not(:first-child) { text-decoration:line-through; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::before,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row > span > .marker::after { content:none; }
-#mainPage .wallet-months button.month-payment-toggle,.wallet-dialog button.month-payment-toggle { grid-column:3; justify-self:end; position:relative; width:var(--design-switch-width,calc(42.6667 * var(--unit))); height:var(--design-switch-height,calc(24 * var(--unit))); padding:0; background:var(--design-switch-off); border-radius:9999px; }
-#mainPage .wallet-months button.month-payment-toggle::after,.wallet-dialog button.month-payment-toggle::after { content:""; position:absolute; width:var(--design-switch-knob,calc(18.6667 * var(--unit))); height:var(--design-switch-knob,calc(18.6667 * var(--unit))); top:var(--design-switch-inset,calc(2.6667 * var(--unit))); left:var(--design-switch-inset,calc(2.6667 * var(--unit))); background:var(--white); border-radius:50%; transition:transform .15s ease; }
+#mainPage .wallet-months button.month-payment-toggle,.wallet-dialog button.month-payment-toggle { grid-column:3; justify-self:end; position:relative; width:var(--design-switch-width); height:var(--design-switch-height); padding:0; background:var(--design-switch-off); border-radius:9999px; }
+#mainPage .wallet-months button.month-payment-toggle::after,.wallet-dialog button.month-payment-toggle::after { content:""; position:absolute; width:var(--design-switch-knob); height:var(--design-switch-knob); top:var(--design-switch-inset); left:var(--design-switch-inset); background:var(--white); border-radius:50%; transition:transform .15s ease; }
 #mainPage .wallet-months button.month-payment-toggle[aria-checked="true"],.wallet-dialog button.month-payment-toggle[aria-checked="true"] { background:var(--orange); }
-#mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after,.wallet-dialog button.month-payment-toggle[aria-checked="true"]::after { transform:translateX(calc(var(--design-switch-width,calc(42.6667 * var(--unit))) - var(--design-switch-knob,calc(18.6667 * var(--unit))) - 2 * var(--design-switch-inset,calc(2.6667 * var(--unit))))); }
+#mainPage .wallet-months button.month-payment-toggle[aria-checked="true"]::after,.wallet-dialog button.month-payment-toggle[aria-checked="true"]::after { transform:translateX(calc(var(--design-switch-width) - var(--design-switch-knob) - 2 * var(--design-switch-inset))); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible),.wallet-dialog button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 #clearMonthForm .wallet-row > button[data-pay] { justify-self:end; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
@@ -563,10 +564,10 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField label{grid-template-columns:minmax(0,3fr) minmax(0,7fr);gap:var(--compact-gap)}
  .entry-review-layout #weeklyField .weekly-value{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;min-width:0}
  .entry-review-layout #weeklyField .weekly-value input[type=number]{min-width:0;width:100%;padding-inline:0}
- .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:32px;height:18px;border:1px solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
- .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:1px;left:1px;width:14px;height:14px;border-radius:50%;background:var(--design-blue)}
+ .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:var(--design-switch-width);height:var(--design-switch-height);border:1px solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
+ .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:calc(var(--design-switch-inset) - 1px);left:calc(var(--design-switch-inset) - 1px);width:var(--design-switch-knob);height:var(--design-switch-knob);border-radius:50%;background:var(--design-blue)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
- .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:15px}
+ .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:calc(var(--design-switch-width) - var(--design-switch-knob) - var(--design-switch-inset) - 1px)}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding-inline:var(--card);box-sizing:border-box}
  .entry-review-layout #notesField textarea{width:100%;max-width:100%;align-self:stretch;min-height:2.6em;max-height:6.5em;overflow-y:auto}
@@ -3001,7 +3002,7 @@ function applyAdminDesign(values=effectiveAdminDesign(),merges=effectiveDesignMe
   if(validDesignValue(f,v))root.setProperty(f[4],f[0]==='font'?adminDesignFontStacks[v]:f[2]==='number'?v+designUnit(f):String(v));
  }
  applyElementFields(values,merges);
- for(const [key,value] of Object.entries({"--design-icon-size":"22px","--design-icon-stroke":"1.8","--radius":"24px","--card":"20px","--design-card-border":"1px","--gap":"16px","--compact-gap":"5px","--row-padding":"5px","--design-admin-gap":"16px","--button-padding":"10px","--design-button-pad-y":"2px","--design-underline-thickness":"2px","--design-month-desktop-name":"7fr","--design-month-desktop-amount":"2fr","--design-month-desktop-switch":"1fr"}))root.setProperty(key,value);
+ for(const [key,value] of Object.entries({"--design-icon-size":"22px","--design-icon-stroke":"1.8","--radius":"24px","--card":"20px","--design-card-border":"1px","--gap":"16px","--compact-gap":"8px","--row-padding":"5px","--design-switch-width":"23px","--design-switch-height":"13px","--design-switch-knob":"9px","--design-switch-inset":"2px","--design-admin-gap":"16px","--button-padding":"10px","--design-button-pad-y":"2px","--design-underline-thickness":"2px","--design-month-desktop-name":"7fr","--design-month-desktop-amount":"2fr","--design-month-desktop-switch":"1fr"}))root.setProperty(key,value);
 }
 function rememberLoginAppearance(data=adminData){
  if(!data)return;
