@@ -1317,7 +1317,6 @@ function saveProgress(active){
  }
 }
 async function commitWallet(change){
- if(designAdminMode)throw Error('Switch Planner off before changing wallet records.');
  if(saving||!ready||reconnecting)throw Error('Please finish the current action.');
  if(!token||Date.now()>=tokenExpiresAt){markExpired();throw expiredError();}
  saving=true;logout.disabled=true;
@@ -1402,9 +1401,6 @@ function dismissOutsideWindows(target,editor,windows,blocked){
  return true;
 }
 document.addEventListener('click',e=>{
- if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')){
-  if(!e.target.closest(designBrowseActions)&&!e.target.closest(designPreviewActions))return;
- }
  if(e.target.closest('[data-theme-popup],[data-element-inspector]'))return;
  const scope=document.querySelector('[data-scope-popup]:not([hidden])');if(scope&&!scope.contains(e.target)){const save=scope.closest('form')?.querySelector('[data-save-entry]');closePickers();save?.focus({preventScroll:true});e.preventDefault();e.stopImmediatePropagation();return;}
  dismissOutsideWindows(e.target,dialog,detailWindows.values(),saving||reconnecting);
@@ -1477,14 +1473,11 @@ function installPopupDrag(win,move=(left,top)=>positionDetail(win,left,top)){
  win.addEventListener('pointerdown',e=>{
   raiseWindow(win);if(!canStartPreviewDrag(win,e))return;
   const r=win.getBoundingClientRect();
-  const inspectClick=designAdminMode&&!isDesignControl(e.target);
-  if(inspectClick&&e.altKey)return;
-  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top,startX:e.clientX,startY:e.clientY,pending:inspectClick};
-  if(!inspectClick){try{win.setPointerCapture(e.pointerId);}catch{}e.preventDefault();}
+  drag={id:e.pointerId,x:e.clientX-r.left,y:e.clientY-r.top};
+  try{win.setPointerCapture(e.pointerId);}catch{}e.preventDefault();
  });
  win.addEventListener('pointermove',e=>{
   if(!drag||drag.id!==e.pointerId)return;
-  if(drag.pending){if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;drag.pending=false;try{win.setPointerCapture(e.pointerId);}catch{}}
   move(e.clientX-drag.x,e.clientY-drag.y);
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture','close'])win.addEventListener(event,stop);
@@ -1530,7 +1523,7 @@ async function handleDetailClick(win,e){
  }
  const noteEditor=b.closest('[data-note-editor]');if(noteEditor){if(b.hasAttribute('data-note-cancel')){refreshDetail(win);return;}const remove=b.hasAttribute('data-note-remove');if(remove&&!await themeConfirm('Delete this note?'))return;commitWallet(data=>updateNoteRecord(data,noteEditor.closest('[data-inline-extension]')?win.inlineNoteIdentity:win.detailSpec.args[0],noteEditor.dataset.noteEditor,noteEditor.querySelector('textarea').value,remove)).then(()=>setView(viewName)).catch(showError);return;}
  if(d.pay){togglePayment(d.pay);return;}
- if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';if(designAdminMode){b.setAttribute('aria-expanded',String(!collapsed));if(b.nextElementSibling)b.nextElementSibling.hidden=collapsed;b.querySelector('span:last-child').innerHTML=popupIcon(collapsed?'right':'down','var(--small-heading)');return;}commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
+ if(d.categoryToggle!==undefined&&d.categoryToggle.startsWith('schedule:')){const key=d.categoryToggle;const collapsed=b.getAttribute('aria-expanded')==='true';commitWallet(data=>{data.settings.scheduleCollapsed??={};data.settings.scheduleCollapsed[key]=collapsed;}).catch(showError);return;}
  // Resolve fresh indexes at render time; every successful save refreshes these windows.
  if(d.dayGroup){const [k,i,day]=d.dayGroup.split(':');showDayGroup(k,Number(i),day);return;}
  if(d.weeklySummary){const [k,i]=d.weeklySummary.split(':');showItemSummary(k,Number(i),false,true);return;}
@@ -3495,23 +3488,6 @@ function openElementInspector(target){
   if(d.elementColour!==undefined){const row=win.elementRows.get(d.elementColour);if(!row)return;const current=String(row.current?designValue(row.current):row.meta.default),rgb=current.match(/^rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/),initial=cssColour(current)||(rgb?'#'+rgb.slice(1,4).map(v=>Number(v).toString(16).padStart(2,'0')).join(''):'#000000');const v=await themedPopup('colour',row.property,initial);if(v!==null&&win.open){win.elementTyped.set(row.property,v);editElementValue(row,v);renderElementInspector();}}
  });
 }
-// View-only actions remain available by Alt-click; ordinary clicks inspect.
-const designBrowseActions='[data-view],[data-scroll],[data-admin-scroll-pane],[data-admin-task],[data-admin-sub],[data-admin-todo],[data-admin-design-popout],[data-admin-design-save],[data-admin-design-restore],[data-admin-design-back],[data-admin-retry],[data-design-section-fold],#adminSettings,#logout,#reconnectGoogle,[data-window-pin],[data-close],[data-step],[data-calendar-date],[data-category-toggle]';
-const designPreviewActions='[data-entry],[data-month-group],[data-day-group],[data-main-bill],[data-weekly-summary],[data-series],[data-savings-account],[data-note-history],[data-schedule],[data-savings-schedule],[data-edit],[data-form-tab],[data-picker-toggle],[data-add-space],[data-add-date],[data-task-add],[data-task-edit],[data-debt-month],[data-debt-adjust],[data-savings-adjust],[data-note-edit],[data-reminder-toggle],#addItem,#clearBill';
-function isDesignControl(target){return !!target.closest('[data-element-inspector],.admin-design-form,.admin-design-mirror,[data-theme-popup]');}
-function guardDesignClick(e){
- if(!designAdminMode)return;const target=e.target;if(!(target instanceof Element)||isDesignControl(target)||!target.closest('#mainPage,.wallet-dialog'))return;
- if(target.closest(designBrowseActions))return;
- if(target.closest(designPreviewActions)&&!target.closest('[data-note-save],[data-save-entry],[data-delete],[data-note-remove],[data-task-delete]'))return;
- e.preventDefault();e.stopImmediatePropagation();
-}
-document.addEventListener('click',guardDesignClick,true);
-document.addEventListener('submit',e=>{if(designAdminMode&&!isDesignControl(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('beforeinput',e=>{if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog'))e.preventDefault();},true);
-document.addEventListener('keydown',e=>{if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!['Tab','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('change',e=>{if(designAdminMode&&!isDesignControl(e.target)&&e.target.closest('#mainPage,.wallet-dialog')){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.addEventListener('dragstart',e=>{if(designAdminMode&&!isDesignControl(e.target)){e.preventDefault();e.stopImmediatePropagation();}},true);
-
 const collapsedDesignSections=new Set();
 function setDesignSectionFold(key,collapsed){
  if(collapsed)collapsedDesignSections.add(key);else collapsedDesignSections.delete(key);
@@ -4053,7 +4029,6 @@ async function loadAdmin(retry=false){
  adminLoading=work;return work;
 }
 async function commitAdmin(change,cssOnly=false){
- if(designAdminMode&&!cssOnly)throw Error('Only CSS settings can be saved in Planner mode.');
  if(saving||!ready||reconnecting||!adminId)throw Error('Please finish the current action.');
  if(!token||Date.now()>=tokenExpiresAt){markExpired();throw expiredError();}
  saving=true;logout.disabled=true;const current=generation,access=token,file=adminId,folder=folderId;
@@ -4138,7 +4113,7 @@ async function toggleAdminVisibility(){
  if(saving||reconnecting)return;
  if(!designAdminMode){
   if(!adminData){await loadAdmin(true);if(!adminData){showError(Error(adminError||'Could not open planner.'));return;}}
-  if(dialog.open){if(!await themeConfirm('Close the open item form and enter read-only Planner mode?'))return;if(entryPair)finishEntryPair();dialog.close();}
+  if(dialog.open){if(!await themeConfirm('Close the open item form and show Project Planner?'))return;if(entryPair)finishEntryPair();dialog.close();}
   designAdminMode=true;
  }else{
   if(adminDesignDraft&&!await themeConfirm('Discard unsaved CSS changes and leave Planner mode?'))return;
