@@ -581,7 +581,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField label{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--compact-gap)}
  .entry-review-layout #weeklyField .weekly-value{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;min-width:0}
  .entry-review-layout #weeklyField .weekly-value input[type=number]{min-width:0;width:100%;padding-inline:0}
- .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:var(--design-switch-width);height:var(--design-switch-height);border:1px solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
+ .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:var(--design-switch-width);height:var(--design-switch-height);border:var(--design-card-border,1px) solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
  .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:calc(var(--design-switch-inset) - 1px);left:calc(var(--design-switch-inset) - 1px);width:var(--design-switch-knob);height:var(--design-switch-knob);border-radius:50%;background:var(--design-blue)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:calc(var(--design-switch-width) - var(--design-switch-knob) - var(--design-switch-inset) - 1px)}
