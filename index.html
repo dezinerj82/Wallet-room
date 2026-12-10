@@ -1928,7 +1928,7 @@ function renderCalendarDay(events,selected,compact=true){
  return '<div class="calendar-mobile-detail"'+(compact?'':' style="overflow:hidden;min-height:0"')+'><h3 style="flex:none"><span class="marker">'+esc(displayDate(selected))+'</span></h3><div'+(compact?'':' class="wallet-scroll"')+' style="display:flex;flex-direction:column;gap:var('+(compact?'--gap':'--compact-gap')+')">'+(rows.map(detail).join('')||'<p class="muted">No events</p>')+'</div>'+footer+'</div>';
 }
 function mobileCalendarWeeks(events,start,m,selected,now,expanded=true){
- const weekdays='<div class="calendar-mobile-week">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0;text-align:center"><span class="calendar-day">'+x+'</span></div>').join('')+'</div>';
+ const weekdays='<div class="calendar-mobile-week" style="position:sticky;top:0;z-index:2;background:var(--design-grid)">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0;text-align:center"><span class="calendar-day">'+x+'</span></div>').join('')+'</div>';
  const first=new Date(start.getFullYear(),start.getMonth()===m?start.getMonth():start.getMonth()+1,1);
  const weekCount=mobileLayout.matches?Math.max(5,Math.ceil((first.getDay()+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7)):6;
  const weeks=Array.from({length:weekCount},(_,w)=>{
