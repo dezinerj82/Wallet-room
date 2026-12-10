@@ -704,7 +704,7 @@ let walletData=null,rawSignature='';
 const walletContent=document.getElementById('walletContent'), walletWorkspace=document.getElementById('walletWorkspace');
 const mobileLayout=window.matchMedia('(width < 1440px)'),calendarCompactLayout=window.matchMedia('(width <= 412px)');
 function placeClearBill(){const b=document.getElementById('clearBill'),add=document.getElementById('addItem');if(mobileLayout.matches){logout.before(add);add.after(b);}else{mainPage.querySelector('.wallet-nav [data-view="Trash"]').before(add,b);}}
-mobileLayout.addEventListener('change',()=>{placeClearBill();if(!mainPage.hidden&&['Records','Trash'].includes(viewName))setView(viewName);});calendarCompactLayout.addEventListener('change',()=>{if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
+mobileLayout.addEventListener('change',()=>{placeClearBill();if(!mainPage.hidden&&['Records','Trash','Calendar'].includes(viewName))setView(viewName);});calendarCompactLayout.addEventListener('change',()=>{if(!mainPage.hidden&&viewName==='Calendar')renderCalendar(all().filter(e=>nameOf(e.item)));});placeClearBill();
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const monthLabel=d=>dayKey(d).slice(0,7);
 const dayKey=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
@@ -1928,7 +1928,9 @@ function renderCalendarDay(events,selected,compact=true){
 }
 function mobileCalendarWeeks(events,start,m,selected,now,expanded=true){
  const weekdays='<div class="calendar-mobile-week">'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>'<div class="calendar-cell" style="min-height:0;text-align:center"><span class="calendar-day">'+x+'</span></div>').join('')+'</div>';
- const weeks=Array.from({length:6},(_,w)=>{
+ const first=new Date(start.getFullYear(),start.getMonth()===m?start.getMonth():start.getMonth()+1,1);
+ const weekCount=mobileLayout.matches?Math.max(5,Math.ceil((first.getDay()+new Date(first.getFullYear(),first.getMonth()+1,0).getDate())/7)):6;
+ const weeks=Array.from({length:weekCount},(_,w)=>{
   const days=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+w*7+i);return d;});
   const keys=days.map(dayKey),onDate=k=>events.filter(e=>e.start<=k&&e.end>=k);
   const cells=days.map((d,i)=>{const k=keys[i],es=onDate(k),allDay=es.find(e=>!e.time&&e.marker==='var(--design-yellow-marker)')||es.find(e=>!e.time),timed=es.filter(e=>e.time),color=allDay?allDay.marker:timed.length?'var(--design-timed)':'transparent';return '<button type="button" class="calendar-cell'+(k<now?' past':'')+'" data-calendar-date="'+k+'" aria-expanded="'+(k===selected)+'" aria-label="'+esc(displayDate(k)+', '+es.length+' events')+'"><span class="calendar-day '+(d.getMonth()!==m?'muted':'')+'" style="background:'+color+'">'+d.getDate()+'</span><span class="calendar-highlight" aria-hidden="true">'+timed.map(e=>'<i class="calendar-timed-dot"></i>').join('')+'</span></button>';}).join('');
