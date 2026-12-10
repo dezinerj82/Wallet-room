@@ -556,15 +556,15 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout .recurrence-fields .wallet-picker-options{max-width:none}
  .entry-review-layout .wallet-picker-button > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  .entry-review-layout .wallet-picker-button > svg{flex:none}
- .entry-review-layout .recurrence-fields .wallet-date-input > button{padding:0 var(--compact-gap)}
+ .entry-review-layout .recurrence-fields .wallet-date-input > button, .debt-balance-form .wallet-date-input > button{padding:0 var(--compact-gap)}
 
 
  .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
  .entry-review-layout [hidden]{display:none!important}
- .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button){border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
- .entry-review-layout .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
- .entry-review-layout .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
- .entry-review-layout .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
+ .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), .debt-balance-form :is(input:not([type=checkbox],[type=hidden],[type=color],[data-manual-month]),textarea,select,.wallet-picker-button){border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
+ .entry-review-layout .wallet-date-input, .debt-balance-form .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
+ .entry-review-layout .wallet-date-input input, .debt-balance-form .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
+ .entry-review-layout .wallet-picker-button, .debt-balance-form .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
  .entry-review-options > .wallet-row{min-width:0;flex-wrap:nowrap;gap:var(--compact-gap)}
  .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:nowrap;min-width:0;width:100%;justify-content:flex-start}
  .entry-review-options > .wallet-row [data-form-tab]{flex:none;white-space:nowrap}
@@ -2760,7 +2760,7 @@ function editDebtMonth(index,ym){
 }
 function editDebtBalance(index){
  const seed=list('iou')[index];if(!seed)return;const total=debtTotal(activeDebt(walletData,seed));
- openDialog(dialogHead('IOU balance')+'<div class="wallet-row"><span>Outstanding</span>'+accounting(total)+'</div><form class="wallet-form">'+selectField('Action','mode',[['replace','Update existing balance'],['add','Add to existing balance']],'replace')+inputField('Amount (RM)','amount',total,'number','required min="0" step="any"')+picker('Repayment date','date',monthDate(currentMonth(),28))+'<p class="muted" role="status"></p><div class="wallet-actions"><button type="submit" data-popup-icon="save" aria-label="Save" title="Save" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('save')+'</button></div></form>');
+ openDialog(dialogHead('IOU balance')+'<div class="wallet-row"><span>Outstanding</span>'+accounting(total)+'</div><form class="wallet-form debt-balance-form">'+selectField('Action','mode',[['replace','Update existing balance'],['add','Add to existing balance']],'replace')+inputField('Amount (RM)','amount',total,'number','required min="0" step="any"')+picker('Repayment date','date',monthDate(currentMonth(),28))+'<p class="muted" role="status"></p><div class="wallet-actions"><button type="submit" data-popup-icon="save" aria-label="Save" title="Save" style="--button-bg:transparent;--action-padding:var(--compact-gap);--button-radius:var(--small-radius)">'+popupIcon('save')+'</button></div></form>');
  const form=dialog.querySelector('form');form.onsubmit=async ev=>{ev.preventDefault();const v=Object.fromEntries(new FormData(form));if(v.date&&monthKey(v.date)<currentMonth()){showError(Error('Select an open or future budget month.'));return;}try{await commitWallet(data=>adjustDebt(data,seed,Number(v.amount),v.date,v.mode));closeRefresh();}catch(err){showError(err);}};
 }
 function showSavings(index,ym=currentMonth()){openDetail('savings','savings',index,ym);}
