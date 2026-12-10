@@ -254,7 +254,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > *::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > *::after { content:none; }
 .space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .space-title { display:inline-block; position:relative; isolation:isolate; background:transparent; }
 .space-grid .entry-row > :last-child { margin-top:auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--gap); font-size:var(--small-text); text-decoration:none; }
-.record-grid .record-summary { display:grid; min-width:var(--record-row-min-width,0); grid-template-columns:minmax(0,var(--design-record-name,1.2fr)) repeat(3,minmax(0,var(--design-record-date,1fr))) minmax(0,var(--design-record-note,1.4fr)); gap:var(--gap); align-items:center; }
+.record-grid .record-summary { display:grid; min-width:var(--record-row-min-width,0); grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:center; }
 .record-summary > :not(.accounting) { min-width:0; width:100%; max-width:100%; justify-self:start; text-align:left; white-space:nowrap; overflow:visible; text-overflow:ellipsis; }
 small,.record-summary small { font-size:var(--small-text); }
 .entry-row.trash-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
@@ -1860,7 +1860,7 @@ function recordRows(items,entries,compact=false,side='master'){
   const date=info.recurring&&isWeeklyBill(chosen)?weeklyDueDate(chosen):tableDate(dateOf(chosen.item));
   const attrs=' data-paid-record="'+paid+'" data-series="'+chosen.key+':'+chosen.index+'"'+(iou?' style="color:var(--design-unpaid)"':'');
   const cell=v=>'<span><span class="cell-text">'+esc(v||'')+'</span></span>';
-  const html='<button type="button" class="entry-row record-summary"'+dragAttr(chosen)+attrs+'>'+cell(nameOf(chosen.item))+(mobileLayout.matches?cell(tableDate(created))+cell(date)+cell(end)+'<small class="muted"><span class="cell-text">'+esc(latestNote(chosen)||'')+'</span></small>':cell(info.recurring?tableDate(info.start||dateOf(chosen.item)):date)+cell(end))+'</button>';
+  const html='<button type="button" class="entry-row record-summary"'+dragAttr(chosen)+attrs+'>'+cell(nameOf(chosen.item))+(cell(info.recurring?tableDate(info.start||dateOf(chosen.item)):date)+cell(end))+'</button>';
   const group=categoryOf(chosen);if(!groups.has(group))groups.set(group,[]);groups.get(group).push(html);
  }
  const rank=new Map(recordCategoryOrder(entries).map((name,i)=>[name,i]));
