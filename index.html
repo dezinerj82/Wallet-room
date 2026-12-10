@@ -542,7 +542,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .admin-list td:not([colspan]){height:auto;min-height:0}
  .admin-list tr:not(:first-child) > td[colspan="2"]{height:calc(var(--admin-heading-height) + var(--gap))}
  .admin-list .admin-subject > span{--marker-inline-inset:0px}
- .admin-comments .wallet-form textarea{height:auto;min-height:calc(2lh + var(--design-underline-thickness));max-height:calc(5lh + var(--design-underline-thickness));overflow-y:auto;border-bottom-width:var(--design-underline-thickness);field-sizing:content}
+ .admin-comments .wallet-form textarea, .wallet-form[data-note-editor] textarea{height:auto;min-height:calc(2lh + var(--design-underline-thickness));max-height:calc(5lh + var(--design-underline-thickness));overflow-y:auto;border-bottom-width:var(--design-underline-thickness);field-sizing:content}
 }
 @media (min-width:1440px){
  .entry-review-layout{gap:var(--gap)}
@@ -561,7 +561,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
 
  .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
  .entry-review-layout [hidden]{display:none!important}
- .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), .debt-balance-form :is(input:not([type=checkbox],[type=hidden],[type=color],[data-manual-month]),textarea,select,.wallet-picker-button), .wallet-dialog[data-theme-popup] .wallet-form input[data-theme-text]{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
+ .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), .debt-balance-form :is(input:not([type=checkbox],[type=hidden],[type=color],[data-manual-month]),textarea,select,.wallet-picker-button), .wallet-dialog[data-theme-popup] .wallet-form input[data-theme-text], .wallet-form[data-note-editor] textarea{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
  .entry-review-layout .wallet-date-input, .debt-balance-form .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
  .entry-review-layout .wallet-date-input input, .debt-balance-form .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
  .entry-review-layout .wallet-picker-button, .debt-balance-form .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
@@ -587,7 +587,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:calc(var(--design-switch-width) - var(--design-switch-knob) - var(--design-switch-inset) - 1px)}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding:0;box-sizing:border-box}
- .entry-review-layout #notesField textarea{width:100%;max-width:100%;align-self:stretch;min-height:calc(2lh + 2 * var(--compact-gap) + var(--design-underline-thickness));max-height:calc(5lh + 2 * var(--compact-gap) + var(--design-underline-thickness));overflow-y:auto}
+ .entry-review-layout #notesField textarea, .wallet-form[data-note-editor] textarea{width:100%;max-width:100%;align-self:stretch;min-height:calc(2lh + 2 * var(--compact-gap) + var(--design-underline-thickness));max-height:calc(5lh + 2 * var(--compact-gap) + var(--design-underline-thickness));overflow-y:auto;resize:none;scrollbar-width:none}
 }
 
 /* Share the Admin text highlight without changing any layout tracks or control dimensions. */
