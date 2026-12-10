@@ -424,6 +424,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animati
  #loginCard { width:min(100%,var(--design-login-width,calc(530 * 4 / 3 * var(--unit)))); min-height:var(--design-login-height,calc(390 * 4 / 3 * var(--unit))); }
  #mainPage { height:calc(100dvh - 2 * var(--page)); max-width:100%; align-self:center; }
  .wallet-header { flex-wrap:wrap; }
+ .calendar-mobile-week > button.calendar-cell { width:100%; height:auto; min-height:0; aspect-ratio:1; align-self:start; }
  .wallet-stats { grid-template-columns:repeat(5,minmax(var(--design-summary-mobile-min,120px),1fr)); overflow-x:auto; flex:none; }
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--design-summary-mobile-outer-pad,8px); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
  body:has(#mainPage:not([hidden])) { --page:var(--card); }
