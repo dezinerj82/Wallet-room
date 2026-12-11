@@ -203,8 +203,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-comments { overflow:hidden; }
 .admin-comments .wallet-form { flex:none; gap:var(--compact-gap); }
 .admin-comment-list { display:flex; flex-direction:column; gap:var(--compact-gap); flex:none; min-height:0; overflow:visible; }
-.admin-comment { vertical-align:middle; }
-.admin-comment-date { display:block; font-size:var(--system-text); opacity:var(--design-note-opacity,.65); white-space:nowrap; margin:0; }
+.admin-comment { vertical-align:middle; font-size:var(--small-text); --design-status-font:var(--small-text); }
+.admin-comment-date { display:block; font-size:inherit; opacity:var(--design-note-opacity,.65); white-space:nowrap; margin:0; }
 .admin-comment .admin-preview-note { min-width:0; }
 .admin-preview > .wallet-row,.admin-comments .wallet-form > .wallet-row { align-items:center; flex-shrink:0; min-height:var(--admin-heading-height); min-width:0; }
 .admin-preview .wallet-row > strong,.admin-right > .wallet-row > strong,.admin-design-mirror > .wallet-form > .wallet-row > strong { min-width:0; font-size:var(--design-subtask-font); font-weight:var(--design-planner-bold-weight,700); --marker:var(--design-secondary); --marker-inline-inset:0px; max-width:100%; overflow-wrap:anywhere; white-space:normal; }
@@ -645,7 +645,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split .admin-comment-list .admin-comment > td:nth-child(3){text-align:left;white-space:normal;max-width:0;width:100%}
 .admin-split .admin-comment-list .admin-comment > td:last-child{text-align:right;white-space:nowrap;width:calc(var(--design-icon-size) + 2 * var(--compact-gap));min-width:calc(var(--design-icon-size) + 2 * var(--compact-gap))}
 .admin-split .admin-comment-list .admin-comment-body td{text-align:left;white-space:normal}
-#mainPage .admin-comment button[data-admin-comment-toggle]{background:transparent;font-weight:var(--design-regular-weight,400);text-align:left;padding:0;min-width:0;max-width:100%;width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mainPage .admin-comment button[data-admin-comment-toggle]{background:transparent;font-size:inherit;line-height:normal;font-weight:var(--design-regular-weight,400);text-align:left;padding:0;min-width:0;max-width:100%;width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-split .admin-comment .admin-status{flex:none}
 .admin-split .admin-comments{gap:var(--gap)}
 .admin-split .admin-comments > .wallet-row,.admin-split .admin-comments .wallet-form > .wallet-row{min-height:0}
