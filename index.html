@@ -631,7 +631,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split [data-admin-status-picker]:focus-within{outline:1px solid var(--design-focus);outline-offset:var(--design-button-pad-y);border-radius:9999px}
 .admin-split .admin-right > .wallet-row{align-self:center;min-width:0;gap:var(--compact-gap)}
 .admin-split [data-admin-todo-row] > button[data-admin-retire]{justify-self:end;flex:none;min-width:0}
-.admin-split button:is([data-admin-retire],[data-admin-sub-cancel],[data-admin-comment-add],[data-admin-comment-cancel],[data-admin-comment-save]){--design-icon-size:var(--normal)}
+.admin-split button:is([data-admin-retire],[data-admin-sub-cancel],[data-admin-comment-add],[data-admin-comment-cancel],[data-admin-comment-save],[data-admin-design-restore],[data-admin-design-popout],[data-admin-design-save],[data-admin-fold="subtask"]){--design-icon-size:var(--normal)}
 .admin-split .admin-right > .wallet-row > button[data-admin-comment-add]{flex:none;min-width:0}
 .admin-split [data-admin-status-picker] > select{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
 .admin-split [data-admin-status-picker] > select:disabled{cursor:default}
@@ -4190,7 +4190,7 @@ function renderAdmin(){
    const subOpen=adminSubFolds.get(sub.id)??(task.id===adminTaskId&&sub.id===adminSelectedSub);
    const active=task.id===adminTaskId&&sub.id===adminSelectedSub&&!adminSelectedTodo;
    const inactive=sub.status==='Cancel';
-   const groupActions=!inactive&&((active&&sub.id==='backup-subtask-design-defaults')||(subOpen&&sub.formGroup&&sub.formGroup!==sharedSettingsId))?'<div class="wallet-actions">'+popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('popout','Open floating CSS form','data-admin-design-popout'+(sub.formGroup?' data-admin-design-group="'+esc(sub.formGroup)+'"':''))+popupAction('save','Save design settings','data-admin-design-save')+'</div>':'';
+   const groupActions=!inactive&&((active&&sub.id==='backup-subtask-design-defaults')||(subOpen&&sub.formGroup&&sub.formGroup!==sharedSettingsId))?'<div class="wallet-actions">'+popupAction('restore','Restore previous design','data-admin-design-restore')+popupAction('popout','Open floating CSS form','data-admin-design-popout'+(sub.formGroup?' data-admin-design-group="'+esc(sub.formGroup)+'"':''))+popupAction('check','Save design settings','data-admin-design-save')+'</div>':'';
    const todos=adminSortedTodos(sub.todos).map(todo=>{
     const cancelled=inactive||todo.status==='Cancel',status=cancelled?'Cancel':todo.status==='In progress'?'Pending':todo.status;
     const selected=task.id===adminTaskId&&sub.id===adminSelectedSub&&todo.id===adminSelectedTodo;
