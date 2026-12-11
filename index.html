@@ -413,11 +413,11 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .deduction-tab .wallet-picker { grid-column:span 2; }
 .wallet-form .scope-popup .wallet-actions { flex-direction:column; align-items:stretch; justify-content:flex-start; }
 .wallet-form .scope-popup .wallet-actions button { width:100%; }
-#login[data-saving-fill],button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill],#mainPage .wallet-nav button[data-view="Admin"][data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
-button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill] { animation:walletSaving 3s linear forwards; }
+#login[data-saving-fill],button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split input[data-admin-rename][data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill],#mainPage .wallet-nav button[data-view="Admin"][data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
+button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split input[data-admin-rename][data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill] { animation:walletSaving 3s linear forwards; }
 #login[data-saving-fill] { animation:none; background-size:var(--login-progress,0%) 100%; transition:background-size .18s linear; }
 @keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
-@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill]{animation:none;background-size:100% 100%;}#login[data-saving-fill]{transition:none;}}
+@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],.admin-split input[data-admin-rename][data-saving-fill],.admin-split [data-admin-todo-row][data-saving-fill]{animation:none;background-size:100% 100%;}#login[data-saving-fill]{transition:none;}}
 .wallet-form button.wallet-choice[data-add-option] { font-weight:var(--design-heading-weight,600); background:var(--orange); justify-content:center; border-radius:9999px; }
 @media (width < 1440px) {
  :root { --title:var(--mobile-title) !important; --subtitle:var(--mobile-subtitle) !important; --small-heading:var(--mobile-small-heading) !important; --design-tertiary-font:var(--mobile-tertiary-font) !important; --normal:var(--mobile-normal) !important; --small-text:var(--mobile-small-text) !important; --design-google-mark-size:var(--mobile-google-mark-size) !important; --picker-date-text:var(--mobile-small-text) !important; --system-text:var(--mobile-small-text) !important; --design-task-font:var(--mobile-small-heading) !important; --design-subtask-font:var(--mobile-small-heading) !important; --design-todo-font:var(--mobile-normal) !important; --design-status-font:var(--mobile-small-text) !important; --radius:var(--mobile-card-radius) !important; --card:var(--mobile-card-padding) !important; --design-card-border:var(--mobile-card-outline) !important; --design-preview-min-width:var(--mobile-window-width) !important; --design-preview-max-height:var(--mobile-window-height) !important; --gap:var(--mobile-gap) !important; --compact-gap:var(--mobile-compact-gap) !important; --row-padding:var(--mobile-row-padding) !important; --design-switch-width:var(--mobile-toggle-width) !important; --design-switch-height:var(--mobile-toggle-height) !important; --design-switch-knob:var(--mobile-toggle-circle) !important; --design-switch-inset:var(--mobile-toggle-inset) !important; --design-admin-gap:var(--mobile-gap) !important; }
@@ -627,8 +627,9 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-split button:is([data-admin-retire],[data-admin-comment-add],[data-admin-comment-cancel],[data-admin-comment-save],[data-admin-design-restore],[data-admin-design-popout],[data-admin-design-save]){--design-icon-size:var(--normal);--design-icon:var(--teal)}
 .admin-split button:is([data-admin-retire],[data-admin-comment-cancel]){--design-icon:var(--design-inactive-button-text)}
 .admin-split .admin-right > .wallet-row > button[data-admin-comment-add]{flex:none;min-width:0}
-.admin-split [data-admin-status-picker] > select{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:calc(100% + var(--compact-gap));height:calc(100% + 2 * var(--design-button-pad-y));margin:0;padding:0;border:0;opacity:0;cursor:pointer}
-.admin-split [data-admin-status-picker] > select:disabled{cursor:default}
+.admin-split [data-admin-status-picker] > button[data-admin-status-toggle]{background:transparent;padding:0;min-width:0;gap:0;border-radius:0;line-height:1}
+#mainPage [data-admin-status-picker] .wallet-choice{font:inherit;background:transparent;border-radius:9999px;display:flex;width:100%;justify-content:flex-start;padding:var(--design-button-pad-y) var(--design-marker-bleed);gap:var(--compact-gap);text-align:left}
+#mainPage [data-admin-status-picker] .wallet-choice:is(:hover,:active,[aria-selected="true"]){background:var(--button-outline)}
 .admin-split .admin-preview,.admin-split .admin-note-scroll,.admin-split .admin-comments{overflow:visible}
 .admin-split .admin-right > .admin-preview{min-width:0}
 .admin-split .admin-comment-list table{width:100%;table-layout:auto;border-spacing:0;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
@@ -652,7 +653,9 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-split .admin-comments .wallet-form input[name="title"]{height:auto;min-height:1lh}
 .wallet-panel[aria-label="Project Planner"] > .wallet-row:has(> h3){align-items:center}
 .wallet-panel[aria-label="Project Planner"] > .wallet-row > h3 .marker{padding-inline:var(--design-marker-bleed);--marker-inline-inset:0px}
-.admin-split input[data-admin-rename]{border:0;border-bottom:var(--design-underline-thickness) solid var(--design-blue);border-radius:0;background:transparent;color:inherit;font:inherit;min-width:0;width:100%;outline:0;padding:0;flex:1}
+.admin-split [data-admin-rename-wrap]{display:inline-flex;align-items:center;gap:var(--compact-gap);min-width:0;max-width:100%;justify-self:start}
+.admin-split input[data-admin-rename]{border:0;border-bottom:var(--design-underline-thickness) solid var(--design-blue);border-radius:0;background:transparent;color:inherit;font:inherit;min-width:0;width:auto;max-width:100%;field-sizing:content;outline:0;padding:0;flex:0 1 auto}
+.admin-split button[data-admin-rename-save]{flex:none;--design-icon-size:var(--normal);--design-icon:var(--teal)}
 .admin-split .admin-preview:has(.admin-design-form){container-type:inline-size}
 @container (width < 600px){.admin-split .admin-design-fields,.admin-split .admin-design-fields:not([data-kind="colour"]){grid-template-columns:minmax(0,1fr)}}
 @media(width < 1440px){
@@ -4212,7 +4215,7 @@ function renderAdmin(){
     const selected=task.id===adminTaskId&&sub.id===adminSelectedSub&&todo.id===adminSelectedTodo;
     const todoOpen=adminTodoFolds.get(todo.id)??true;adminTodoFolds.set(todo.id,todoOpen);
     const type2=Boolean(todo.formGroup||todo.id===sharedSettingsId||(adminDesignGroups[todo.id]&&todo.id!=='backup-todo-design-defaults-shapes'));
-    const todoHeading='<div data-admin-todo-row>'+(type2?'<span class="admin-status" aria-hidden="true"></span>':'<span data-admin-status-picker>'+adminBadge(status)+'<select data-admin-status-edit data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'" data-status="'+esc(status)+'" aria-label="To-do status"'+(inactive?' disabled':'')+'>'+adminStates.map(s=>'<option'+(s===status?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></span>')+'<button type="button" class="entry-row'+(cancelled?' admin-inactive':'')+'" data-admin-todo="'+esc(todo.id)+'" data-admin-parent="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+selected+'" aria-expanded="'+todoOpen+'" title="'+esc(todo.subject)+'"><span>'+(cancelled?'<s>'+esc(todo.subject)+'</s>':esc(todo.subject))+'</span></button></div>';
+    const todoHeading='<div data-admin-todo-row>'+(type2?'<span class="admin-status" aria-hidden="true"></span>':'<span class="wallet-picker" data-admin-status-picker data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"><button type="button" data-admin-status-toggle aria-expanded="false" aria-label="To-do status: '+esc(status)+'"'+(inactive?' disabled':'')+'>'+adminBadge(status)+'</button><span class="wallet-picker-options" hidden>'+adminStates.map(s=>'<button type="button" class="wallet-choice" data-admin-status-choice="'+esc(s)+'" aria-selected="'+(s===status)+'">'+adminBadge(s)+esc(s)+'</button>').join('')+'</span></span>')+'<button type="button" class="entry-row'+(cancelled?' admin-inactive':'')+'" data-admin-todo="'+esc(todo.id)+'" data-admin-parent="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+selected+'" aria-expanded="'+todoOpen+'" title="'+esc(todo.subject)+'"><span>'+(cancelled?'<s>'+esc(todo.subject)+'</s>':esc(todo.subject))+'</span></button></div>';
     const cancelAction=popupAction('close',todo.status==='Cancel'?'Reopen to-do':'Cancel to-do','data-admin-retire data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"'+(inactive?' disabled':''));
     return adminInlineDetail(task,sub,todo,todoHeading,cancelAction);
    }).join('');
@@ -4296,31 +4299,34 @@ function renameAdminEntry(b){
  const entry=todoId?adminTarget(adminData,taskId,subId,todoId):subId?adminSub(adminData,taskId,subId):adminTask(adminData,taskId);
  if(!entry)return;
  const old=entry[field],input=document.createElement('input');input.dataset.adminRename='';input.setAttribute('aria-label','Edit name');input.value=old;input.style.fontSize=getComputedStyle(b).fontSize;input.style.fontWeight=getComputedStyle(b).fontWeight;
- b.replaceWith(input);input.focus();input.select();let finished=false;
+ const wrap=document.createElement('span');wrap.dataset.adminRenameWrap='';wrap.innerHTML=popupAction('check','Save name','data-admin-rename-save');const check=wrap.firstElementChild;wrap.prepend(input);b.replaceWith(wrap);input.focus();input.select();let finished=false;
  const finish=async(cancel=false)=>{
   if(finished)return;finished=true;
   const next=input.value.trim();
-  if(cancel||!next||next===old){input.replaceWith(b);return;}
-  input.readOnly=true;
+  if(cancel||!next||next===old){wrap.replaceWith(b);return;}
+  input.readOnly=true;check.disabled=true;input.setAttribute('data-saving-fill','');input.setAttribute('aria-busy','true');
   try{await commitAdmin(data=>{
    const target=todoId?adminTarget(data,taskId,subId,todoId):subId?adminSub(data,taskId,subId):adminTask(data,taskId);
    if(!target||target[field]!==old)throw Error('Planner name changed elsewhere.');
    target[field]=next;target.userRenamed=true;target.updatedAt=new Date().toISOString();
   });}catch(err){showError(err);}
+  finally{input.removeAttribute('data-saving-fill');input.removeAttribute('aria-busy');}
   if(viewName==='Admin')renderAdmin();
  };
  input.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();finish(e.key==='Escape');}});
- input.addEventListener('blur',()=>finish(),{once:true});
+ check.addEventListener('click',e=>{e.stopPropagation();finish();});
 }
 walletContent.addEventListener('dblclick',e=>{
  const b=e.target.closest('button[data-admin-task],button[data-admin-sub],button[data-admin-todo]');if(b&&viewName==='Admin'){e.preventDefault();renameAdminEntry(b);}
 });
-walletContent.addEventListener('change',e=>{
- const s=e.target.closest('[data-admin-status-edit]');if(!s||viewName!=='Admin')return;
- const d=s.dataset;setAdminTodoStatus(d.adminTaskId,d.adminSubId,d.adminTodoId,s.value);
-});
+function closeAdminStatusPickers(){walletContent.querySelectorAll('[data-admin-status-picker] .wallet-picker-options').forEach(p=>{hideFloating(p);p.parentElement.querySelector('[data-admin-status-toggle]').setAttribute('aria-expanded','false');});}
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('[data-admin-status-picker]'))closeAdminStatusPickers();},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdminStatusPickers();});
+walletContent.addEventListener('scroll',e=>{if(!e.target.closest?.('.wallet-picker-options'))closeAdminStatusPickers();},true);
 function handleAdminClick(b){
  const d=b.dataset;
+ if(d.adminStatusToggle!==undefined){const p=b.parentElement.querySelector('.wallet-picker-options'),open=p.hidden;closeAdminStatusPickers();closeAdminDesignPickers();if(open){showFloating(p,b);b.setAttribute('aria-expanded','true');}return true;}
+ if(d.adminStatusChoice!==undefined){const w=b.closest('[data-admin-status-picker]'),ids=w.dataset;closeAdminStatusPickers();setAdminTodoStatus(ids.adminTaskId,ids.adminSubId,ids.adminTodoId,d.adminStatusChoice);return true;}
  if(d.adminCommentAdd!==undefined){const id=d.adminCommentAdd,form=b.closest('.admin-right')?.querySelector('[data-admin-comment-form]');if(!form)return true;const open=form.hidden;form.hidden=!open;if(open)adminCommentForms.add(id);else adminCommentForms.delete(id);b.setAttribute('aria-expanded',String(open));if(open)form.elements.title.focus();return true;}
  if(d.adminCommentCancel!==undefined){toggleAdminRetired(b,'comment');return true;}
  if(d.adminSubCancel!==undefined){toggleAdminRetired(b,'subtask');return true;}
