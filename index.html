@@ -606,7 +606,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 #mainPage .wallet-nav button[data-view] > .shared-focus-text.nav-icon{padding-inline:0;min-height:0}
 #mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon{--word-focus-colour:var(--design-hover)}
 
-.calendar-event[data-paid-row="true"] :is(.cell-text,.marker,.accounting > span),.record-summary[data-paid-record="true"] .cell-text,.wallet-months .wallet-row[data-paid-row="true"] > .entry-row :is(.cell-text,.accounting > span){text-decoration-line:underline line-through;text-decoration-color:var(--design-blue)}
+.calendar-event[data-paid-row="true"] .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),.record-summary[data-paid-record="true"] .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),.wallet-months .wallet-row[data-paid-row="true"] > .entry-row .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]){text-decoration-line:underline line-through;text-decoration-color:var(--design-blue)}
 /* Planner accordion: existing card, markers, controls and spacing. */
 .admin-split [hidden]{display:none!important}
 .admin-split .admin-task-tabs > .wallet-row,.admin-split .admin-list > .wallet-row{gap:0}
@@ -1405,7 +1405,7 @@ function prepareSharedText(root){
   const walker=document.createTreeWalker(button,NodeFilter.SHOW_TEXT),texts=[];
   for(let node=walker.nextNode();node;node=walker.nextNode()){
    const parent=node.parentElement;
-   if(!node.textContent.trim()||!parent||parent.closest('svg,script,style,.admin-status,[aria-hidden="true"],[hidden],input,textarea,select'))continue;
+   if(!node.textContent.trim()||!parent||parent.closest('svg,script,style,.admin-status,[aria-hidden="true"],input,textarea,select'))continue;
    if(parent.closest('.shared-focus-text'))continue;
    texts.push(node);
   }
