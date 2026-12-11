@@ -131,7 +131,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-card.yellow { --accent:var(--design-yellow); --marker:var(--design-yellow-marker); }
 /* Shared highlight: the pill height follows font size and B3, independently of paragraph spacing. */
 .marker { display:inline-block; position:relative; isolation:isolate; padding:var(--stat-label-padding,0 var(--design-marker-pad-x,.18em)); width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
-:is(button,summary):not(:disabled,:where(.wallet-nav [data-view="Admin"][data-saving-fill])):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text::before,.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.accounting > span)::before,.admin-task-tabs button:is(:hover,:active,:focus-visible,[aria-selected="true"]) > span::before,.admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > span::before,.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .space-title::before { content:""; position:absolute; inset-inline:var(--marker-inline-inset,calc(-1 * var(--design-marker-bleed))); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--hover-marker,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
+:is(button,summary):not(:disabled,:where(.wallet-nav [data-view="Admin"][data-saving-fill])):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text::before,.calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.accounting > span)::before,.admin-task-tabs button[data-admin-task]:is(:hover,:active,:focus-visible,[aria-selected="true"]) > span::before,.admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > span::before,.marker::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > :not(.accounting):not(:has(> .cell-text))::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > * > .cell-text::before,.entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) > .accounting > span::before,.space-grid .entry-row:is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) .space-title::before { content:""; position:absolute; inset-inline:var(--marker-inline-inset,calc(-1 * var(--design-marker-bleed))); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--hover-marker,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); font-size:var(--normal); line-height:1; gap:var(--gap); }
@@ -157,7 +157,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 #mainPage #clearBill { background:var(--design-clear); margin-left:var(--clear-bill-margin,auto); }
 #mainPage #clearBill:is(:hover,:active,:focus-visible):not(:disabled) { background:var(--button-outline); }
 .wallet-nav #clearBill[hidden]+button { margin-left:auto; }
-.wallet-nav button[aria-selected="true"],.admin-task-tabs button[aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
+.wallet-nav button[aria-selected="true"],.admin-task-tabs button[data-admin-task][aria-selected="true"],#mainPage button.selected { background:var(--button-outline); }
 .wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 var(--design-workspace-height)); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
 .wallet-workspace:not([data-view="3 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; align-content:stretch; }
 .wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,hidden); }
@@ -173,7 +173,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-nav #clearBill[hidden]+button { margin-left:0; }
 .wallet-panel[aria-label="Project Planner"] { --admin-gap:var(--design-admin-gap); gap:var(--admin-gap); }
 .admin-task-tabs { display:flex; flex-direction:column; align-items:stretch; gap:0; min-width:0; min-height:0; padding:0; flex:none; }
-#mainPage .admin-task-tabs button { font-size:var(--design-task-font); font-weight:var(--design-planner-bold-weight,700); flex:none; }
+#mainPage .admin-task-tabs button[data-admin-task] { font-size:var(--design-task-font); font-weight:var(--design-planner-bold-weight,700); flex:none; }
 .admin-status { display:inline-block; font-size:var(--design-status-font); font-weight:var(--design-regular-weight,400); line-height:1; height:var(--design-marker-height); border-radius:9999px; padding:var(--design-button-pad-y) var(--design-marker-bleed); white-space:nowrap; text-align:center; }
 .admin-status[data-status="Pending"] { background:var(--design-pending); color:var(--design-pending-text); }
 .admin-status[data-status="Complete"] { background:var(--design-complete); color:var(--design-complete-text); }
@@ -190,10 +190,10 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-list td[colspan="2"] { text-align:left; }
 .admin-list .entry-row { font-size:var(--design-todo-font); }
 #mainPage .admin-subject { font-weight:var(--design-planner-bold-weight,700); font-size:var(--design-subtask-font); }
-#mainPage .admin-task-tabs button,#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:var(--compact-gap) 0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
-.admin-task-tabs button > span,.admin-list button > span { --marker-inline-inset:0px; display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:clip visible; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding-inline:var(--design-marker-bleed); }
+#mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:var(--compact-gap) 0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
+.admin-task-tabs button[data-admin-task] > span,.admin-list button > span { --marker-inline-inset:0px; display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:clip visible; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding-inline:var(--design-marker-bleed); }
 .admin-list .admin-subject > span { --marker:var(--design-secondary); --marker-inline-inset:0px; }
-#mainPage .admin-task-tabs button:is(:hover,:active,:focus-visible,[aria-selected="true"]),#mainPage .admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) { background:transparent; --hover-marker:var(--design-hover); }
+#mainPage .admin-task-tabs button[data-admin-task]:is(:hover,:active,:focus-visible,[aria-selected="true"]),#mainPage .admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) { background:transparent; --hover-marker:var(--design-hover); }
 
 
 #mainPage .admin-list .admin-inactive,.admin-preview .admin-inactive,.admin-design-form .admin-inactive,.admin-design-form .admin-inactive .admin-locked-value { color:var(--design-paid); }
@@ -601,7 +601,7 @@ button.entry-row:not(.admin-list .entry-row):is(:hover,:active,:focus-visible,[a
 :is(button,summary):not(:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,[data-ui-selected]) > .shared-focus-text,
 .calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) :is(.cell-text,.marker,.accounting > span),
 button.entry-row:not(.admin-list .entry-row):is(:hover,:active,:focus-visible,[aria-pressed="true"],[data-ui-selected]) :is(.cell-text,.space-title,.accounting > span),
-.admin-task-tabs button:is(:hover,:active,:focus-visible,[aria-selected="true"]) > span,.admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > span,
+.admin-task-tabs button[data-admin-task]:is(:hover,:active,:focus-visible,[aria-selected="true"]) > span,.admin-list button:is(:hover,:active,:focus-visible,[aria-pressed="true"]) > span,
 button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui-selected]) > strong{ text-decoration:underline; text-decoration-color:var(--design-blue); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness) }
 button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui-selected]) > span::before{content:none}
 .calendar-event:is(:hover,:active,:focus-visible,[data-ui-selected]) > span{--hover-marker:var(--design-hover)}
@@ -3239,13 +3239,13 @@ function openAdminDesignLink(group,key){
  if(key==='summary-count')key='lock-summary-count';key=resolveDesignKey(key);group=adminDesignGroupFor[key]||group;
  if(!adminDesignGroups[group])return;
  const sub=adminData?.tasks.find(t=>t.id==='design')?.subtasks.find(sub=>sub.todos.some(n=>n.id===group));if(!sub)return;
- adminDesignReturn={task:adminTaskId,sub:adminSelectedSub,todo:adminSelectedTodo,explicit:adminSelectionExplicit,top:walletContent.querySelector('.admin-note-scroll')?.scrollTop||0,listTop:walletContent.querySelector('.admin-list')?.scrollTop||0};
+ adminDesignReturn={task:adminTaskId,sub:adminSelectedSub,todo:adminSelectedTodo,explicit:adminSelectionExplicit,top:walletContent.querySelector('.admin-note-scroll')?.scrollTop||0,listTop:walletContent.querySelector('[data-admin-scroll]')?.scrollTop||0};
  adminTaskId='design';adminSelectionExplicit=true;adminSelectedSub=sub.id;adminSelectedTodo=group;adminTaskFolds.set('design',true);adminSubFolds.set(sub.id,true);renderAdmin();
  const field=document.getElementById('design-'+key);field?.scrollIntoView({block:'nearest',inline:'nearest'});
  }
 function returnAdminDesignLink(){
  const previous=adminDesignReturn;if(!previous)return;adminDesignReturn=null;adminTaskId=previous.task;adminSelectionExplicit=previous.explicit;adminSelectedSub=previous.sub;adminSelectedTodo=previous.todo;renderAdmin();
- const note=walletContent.querySelector('.admin-note-scroll'),list=walletContent.querySelector('.admin-list');if(note)note.scrollTop=previous.top;if(list)list.scrollTop=previous.listTop;
+ const note=walletContent.querySelector('.admin-note-scroll'),list=walletContent.querySelector('[data-admin-scroll]');if(note)note.scrollTop=previous.top;if(list)list.scrollTop=previous.listTop;
 }
 
 const adminFontUsage={
