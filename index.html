@@ -3618,9 +3618,9 @@ function renderAdminMirror(group){
  const actions=(!group?popupAction('restore','Restore previous design','data-admin-design-restore'):'')+popupAction('save','Save design settings','data-admin-design-save')+popupAction('close','Close','data-close');
  return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><input type="range" class="admin-mirror-opacity" data-mirror-opacity aria-label="Floating window opacity" title="Window opacity" min="40" max="100" step="5" value="100"><div class="wallet-actions">'+actions+'</div></div><div class="admin-note-scroll">'+(form||'<div class="admin-preview-note">'+esc(entry.note||'')+'</div>'+adminDesignReferences(entry))+'</div>'+arrows;
 }
-function openAdminMirror(){
- const sel=adminSelection();if(!sel.sub||(!sel.todo&&sel.sub.id!=='backup-subtask-design-defaults')||(sel.todo&&!adminDesignGroups[sel.todo.id]))return;
- const group=sel.todo?.id||'',existing=adminMirrorWindows();
+function openAdminMirror(groupOverride){
+ const sel=adminSelection();if(groupOverride===undefined&&(!sel.sub||(!sel.todo&&sel.sub.id!=='backup-subtask-design-defaults')||(sel.todo&&!adminDesignGroups[sel.todo.id])))return;
+ const group=groupOverride??sel.todo?.id??'';if(group&&!adminDesignGroups[group])return;const existing=adminMirrorWindows();
  for(const w of existing)if(w.detailSpec.args[0]!==group)w.close();
  const win=openDetail('adminDesign',null,null,group);
  if(win){const b=win.getBoundingClientRect();positionDetail(win,b.left,b.top);}
@@ -3648,7 +3648,7 @@ async function saveAdminDesign(button,restore=false){
  if(saving||!adminData||!designAdminMode)return;
  if(restore&&adminDesignDraft){if(!await themeConfirm('Discard the unsaved design changes and merges?'))return;clearDesignDraft();redrawDesignMerge();return;}
  if(restore){if(!adminData.designSettings?.previous)return;if(!await themeConfirm('Restore the previous saved design settings?'))return;}
- else {const owner=button.closest('.admin-design-mirror,[data-element-inspector]')||walletContent,form=owner.querySelector('[data-admin-design-form]');if(form&&!form.reportValidity())return;if(!adminDesignDraft)return;}
+ else {const owner=button.closest('.admin-design-mirror,[data-element-inspector],.admin-preview')||walletContent,forms=[...owner.querySelectorAll('[data-admin-design-form]')].filter(f=>!f.closest('[hidden]'));if(forms.some(form=>!form.reportValidity()))return;if(!adminDesignDraft)return;}
  const base=restore?JSON.stringify(designState()):adminDesignBase,values=restore?null:{...adminDesignDraft},merges=restore?null:{...effectiveDesignMerges()};
  button.disabled=true;button.setAttribute('data-saving-fill','');button.setAttribute('aria-busy','true');
  try{
@@ -4140,8 +4140,8 @@ function adminInlineDetail(task,sub,todo){
  if(!todo)return '';
  const selected=todo||sub,config=adminConfig(selected.configuration),cancelled=sub.status==='Cancel'||selected.status==='Cancel';
  const active=adminTaskId===task.id&&adminSelectedSub===sub.id&&adminSelectedTodo===(todo?.id||'');
- const designForm=active&&!cancelled?adminDesignForm(todo):'';
- const designActions=todo?.id===sharedSettingsId?'':designForm?(adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('popout','Open floating CSS form','data-admin-design-popout')+popupAction('save','Save design settings','data-admin-design-save'):'';
+ const designForm=!cancelled?adminDesignForm(todo):'';
+ const designActions=todo?.id===sharedSettingsId?'':designForm?(active&&adminDesignReturn?popupAction('left','Back to note','data-admin-design-back'):'')+popupAction('popout','Open floating CSS form','data-admin-design-popout data-admin-design-group="'+esc(todo.id)+'"')+popupAction('save','Save design settings','data-admin-design-save'):'';
  return '<div class="admin-right"><div class="admin-preview">'+(designActions?'<div class="wallet-row"><div class="wallet-actions">'+designActions+'</div></div>':'')+'<div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'">'+(designForm||('<div class="admin-preview-note">'+esc(selected.note||'')+'</div>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(selected)))+'</div></div>'+adminComments({sub,todo},task.id)+'</div>';
 }
 function renderAdmin(){
@@ -4244,7 +4244,7 @@ walletContent.addEventListener('change',e=>{
 });
 function handleAdminClick(b){
  const d=b.dataset;
- if(d.adminDesignPopout!==undefined){openAdminMirror();return true;}
+ if(d.adminDesignPopout!==undefined){openAdminMirror(d.adminDesignGroup);return true;}
  if(d.adminDesignLink!==undefined){openAdminDesignLink(d.adminDesignLink,d.adminDesignField);return true;}
  if(d.adminDesignBack!==undefined){returnAdminDesignLink();return true;}
  if(d.adminRetry!==undefined){loadAdmin(true);return true;}
