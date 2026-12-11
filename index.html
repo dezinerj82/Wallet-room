@@ -625,7 +625,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 #mainPage .admin-list button[data-admin-todo]{font-size:var(--normal);font-weight:var(--design-regular-weight,400);width:fit-content;max-width:100%;min-width:0;justify-self:start;text-align:left;padding:0;touch-action:manipulation}
 .admin-list button[data-admin-todo] > span{padding-inline:0;--marker-inline-inset:calc(-1 * var(--design-marker-bleed))}
  .admin-split [data-admin-todo-row]:not(:has([data-admin-status-picker])){grid-template-columns:minmax(0,1fr) auto}
-.admin-split .admin-task-tabs > .admin-column,.admin-split .admin-list > .admin-column{padding-top:0}
+.admin-split .admin-task-tabs > .admin-column,.admin-split .admin-list > .admin-column{padding-top:var(--gap)}
 .admin-split .admin-list+.admin-list,.admin-split .admin-right+.admin-right{margin-top:var(--compact-gap)}
 .admin-split [data-admin-todo-row]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;align-self:center;padding-block:0;min-width:0}
 .admin-split [data-admin-todo-row] > [data-admin-status-picker]{position:relative;display:inline-flex;align-items:center;justify-self:start;max-width:100%;min-width:0}
