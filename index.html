@@ -630,6 +630,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split [data-admin-todo-row] > .admin-status{justify-self:start;max-width:100%;min-width:0}
 .admin-split .admin-right > .wallet-row{align-self:center;min-width:0;gap:var(--compact-gap)}
 .admin-split [data-admin-todo-row] > button[data-admin-retire]{justify-self:end;flex:none;min-width:0}
+.admin-split button:is([data-admin-retire],[data-admin-sub-cancel],[data-admin-comment-add],[data-admin-comment-cancel],[data-admin-comment-save]){--design-icon-size:var(--normal)}
 .admin-split .admin-right > .wallet-row > button[data-admin-comment-add]{flex:none;min-width:0}
 .admin-split select.admin-status{font-family:inherit;box-sizing:border-box;border:0;appearance:none;field-sizing:content;cursor:pointer;background:var(--design-pending)}
 .admin-split select.admin-status[data-status="Complete"]{background:var(--design-complete)}
@@ -643,7 +644,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split .admin-comment-list .admin-comment > td:first-child{text-align:center;white-space:nowrap;width:1%;padding-right:var(--compact-gap)}
 .admin-split .admin-comment-list .admin-comment > td:nth-child(2){white-space:nowrap;width:1%;padding-right:var(--compact-gap)}
 .admin-split .admin-comment-list .admin-comment > td:nth-child(3){text-align:left;white-space:normal;max-width:0;width:100%}
-.admin-split .admin-comment-list .admin-comment > td:last-child{text-align:right;white-space:nowrap;width:calc(var(--design-icon-size) + 2 * var(--compact-gap));min-width:calc(var(--design-icon-size) + 2 * var(--compact-gap))}
+.admin-split .admin-comment-list .admin-comment > td:last-child{text-align:right;white-space:nowrap;width:calc(var(--normal) + 2 * var(--compact-gap));min-width:calc(var(--normal) + 2 * var(--compact-gap))}
 .admin-split .admin-comment-list .admin-comment-body td{text-align:left;white-space:normal}
 #mainPage .admin-comment button[data-admin-comment-toggle]{background:transparent;font-size:inherit;line-height:normal;font-weight:var(--design-regular-weight,400);text-align:left;padding:0;min-width:0;max-width:100%;width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-split .admin-comment .admin-status{flex:none}
@@ -651,7 +652,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split .admin-comments > .wallet-row,.admin-split .admin-comments .wallet-form > .wallet-row{min-height:0}
 .admin-split .admin-comment-list:empty{display:none}
 .admin-split .admin-comments .wallet-form{margin-inline-start:0}
-.admin-split .admin-comments .wallet-form > .wallet-row{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--design-icon-size) + 2 * var(--compact-gap));align-items:center;gap:var(--compact-gap)}
+.admin-split .admin-comments .wallet-form > .wallet-row{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--normal) + 2 * var(--compact-gap));align-items:center;gap:var(--compact-gap)}
 .admin-split .admin-comments .wallet-form textarea{field-sizing:fixed;line-height:normal;height:calc(1lh + var(--design-underline-thickness));min-height:0;max-height:none;overflow-y:auto;scrollbar-width:none}
 .admin-split .admin-comments .wallet-form [data-admin-comment-scroll-controls]{flex-direction:column;justify-content:center;align-items:center;gap:0}
 #mainPage .admin-comments [data-admin-comment-scroll]{padding:0;background:transparent}
