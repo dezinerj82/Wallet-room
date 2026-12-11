@@ -412,11 +412,11 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .deduction-tab .wallet-picker { grid-column:span 2; }
 .wallet-form .scope-popup .wallet-actions { flex-direction:column; align-items:stretch; justify-content:flex-start; }
 .wallet-form .scope-popup .wallet-actions button { width:100%; }
-#login[data-saving-fill],button[data-saving-fill],.admin-design-field > label[data-saving-fill],#mainPage .wallet-nav button[data-view="Admin"][data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
-button[data-saving-fill],.admin-design-field > label[data-saving-fill] { animation:walletSaving 3s linear forwards; }
+#login[data-saving-fill],button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill],#mainPage .wallet-nav button[data-view="Admin"][data-saving-fill] { opacity:1; background-image:linear-gradient(#76d6b8,#76d6b8); background-repeat:no-repeat; background-position:left center; }
+button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill] { animation:walletSaving 3s linear forwards; }
 #login[data-saving-fill] { animation:none; background-size:var(--login-progress,0%) 100%; transition:background-size .18s linear; }
 @keyframes walletSaving { from { background-size:0% 100%; } to { background-size:100% 100%; } }
-@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill]{animation:none;background-size:100% 100%;}#login[data-saving-fill]{transition:none;}}
+@media(prefers-reduced-motion:reduce){button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill]{animation:none;background-size:100% 100%;}#login[data-saving-fill]{transition:none;}}
 .wallet-form button.wallet-choice[data-add-option] { font-weight:var(--design-heading-weight,600); background:var(--orange); justify-content:center; border-radius:9999px; }
 @media (width < 1440px) {
  :root { --title:var(--mobile-title) !important; --subtitle:var(--mobile-subtitle) !important; --small-heading:var(--mobile-small-heading) !important; --design-tertiary-font:var(--mobile-tertiary-font) !important; --normal:var(--mobile-normal) !important; --small-text:var(--mobile-small-text) !important; --design-google-mark-size:var(--mobile-google-mark-size) !important; --picker-date-text:var(--mobile-small-text) !important; --system-text:var(--mobile-small-text) !important; --design-task-font:var(--mobile-small-heading) !important; --design-subtask-font:var(--mobile-small-heading) !important; --design-todo-font:var(--mobile-normal) !important; --design-status-font:var(--mobile-small-text) !important; --radius:var(--mobile-card-radius) !important; --card:var(--mobile-card-padding) !important; --design-card-border:var(--mobile-card-outline) !important; --design-preview-min-width:var(--mobile-window-width) !important; --design-preview-max-height:var(--mobile-window-height) !important; --gap:var(--mobile-gap) !important; --compact-gap:var(--mobile-compact-gap) !important; --row-padding:var(--mobile-row-padding) !important; --design-switch-width:var(--mobile-toggle-width) !important; --design-switch-height:var(--mobile-toggle-height) !important; --design-switch-knob:var(--mobile-toggle-circle) !important; --design-switch-inset:var(--mobile-toggle-inset) !important; --design-admin-gap:var(--mobile-gap) !important; }
@@ -646,7 +646,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 .admin-split .admin-comment-list .admin-comment > td:nth-child(3){text-align:left;white-space:normal;max-width:0;width:100%}
 .admin-split .admin-comment-list .admin-comment > td:last-child{text-align:right;white-space:nowrap;width:calc(var(--normal) + 2 * var(--compact-gap));min-width:calc(var(--normal) + 2 * var(--compact-gap))}
 .admin-split .admin-comment-list .admin-comment-body td{text-align:left;white-space:normal}
-#mainPage .admin-comment button[data-admin-comment-toggle]{background:transparent;font-size:inherit;line-height:normal;font-weight:var(--design-regular-weight,400);text-align:left;padding:0;min-width:0;max-width:100%;width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mainPage .admin-comment button[data-admin-comment-toggle]{background-color:transparent;font-size:inherit;line-height:normal;font-weight:var(--design-regular-weight,400);text-align:left;padding:0;min-width:0;max-width:100%;width:100%;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .admin-split .admin-comment .admin-status{flex:none}
 .admin-split .admin-comments{gap:var(--gap)}
 .admin-split .admin-comments > .wallet-row,.admin-split .admin-comments .wallet-form > .wallet-row{min-height:0}
@@ -4243,7 +4243,8 @@ function requestAdminCancellation(b){
 }
 async function toggleAdminRetired(b,kind){
  if(saving)return;
- const d=b.dataset;
+ const d=b.dataset,processing=kind==='comment'?[...b.closest('tr').querySelectorAll('.admin-comment-date,[data-admin-comment-toggle]')]:[];
+ for(const el of processing){el.setAttribute('data-saving-fill','');el.setAttribute('aria-busy','true');}if(kind==='comment')b.disabled=true;
  try{await commitAdmin(data=>{
   const sub=adminSub(data,d.adminTaskId,d.adminSubId);
   const target=kind==='subtask'?sub:adminTarget(data,d.adminTaskId,d.adminSubId,d.adminTodoId)?.comments?.find(c=>c.id===d.adminCommentCancel);
@@ -4257,6 +4258,7 @@ async function toggleAdminRetired(b,kind){
   }else{target.statusBeforeCancel=target.status??null;target.status=cancelled;}
   target.updatedAt=new Date().toISOString();
  });}catch(err){showError(err);}
+ finally{for(const el of processing){el.removeAttribute('data-saving-fill');el.removeAttribute('aria-busy');}if(kind==='comment')b.disabled=false;}
  if(viewName==='Admin')renderAdmin();
 }
 function selectAdminName(b){
