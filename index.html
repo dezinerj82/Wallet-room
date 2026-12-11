@@ -172,7 +172,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-nav #addItem + #clearBill { margin-left:0; }
 .wallet-nav #clearBill[hidden]+button { margin-left:0; }
 .wallet-panel[aria-label="Project Planner"] { --admin-gap:var(--design-admin-gap); gap:var(--admin-gap); }
-.admin-task-tabs { display:flex; flex-direction:column; align-items:stretch; gap:0; min-width:0; min-height:0; padding:0; }
+.admin-task-tabs { display:flex; flex-direction:column; align-items:stretch; gap:0; min-width:0; min-height:0; padding:0; flex:none; }
 #mainPage .admin-task-tabs button { font-size:var(--design-task-font); font-weight:var(--design-planner-bold-weight,700); flex:none; }
 .admin-status { display:inline-block; font-size:var(--design-status-font); font-weight:var(--design-regular-weight,400); line-height:1; height:var(--design-marker-height); border-radius:9999px; padding:var(--design-button-pad-y) var(--design-marker-bleed); white-space:nowrap; text-align:center; }
 .admin-status[data-status="Pending"] { background:var(--design-pending); color:var(--design-pending-text); }
@@ -621,7 +621,7 @@ button.entry-row[data-category-toggle]:is(:hover,:active,:focus-visible,[data-ui
 /* Planner accordion: existing card, markers, controls and spacing. */
 .admin-split [hidden]{display:none!important}
 .admin-split .admin-task-tabs > .wallet-row,.admin-split .admin-list > .wallet-row{gap:0}
-#mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-sub],#mainPage .admin-list button[data-admin-todo]{flex:1;min-width:0;width:100%;text-align:left;padding-block:0}
+#mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-sub],#mainPage .admin-list button[data-admin-todo]{flex:1;min-width:0;width:100%;text-align:left;padding-block:0;touch-action:manipulation}
 #mainPage .admin-task-tabs button[data-admin-fold],#mainPage .admin-list button[data-admin-fold]{flex:none;padding:var(--compact-gap);background:transparent}
 .admin-split .admin-task-tabs > .admin-column{padding-top:var(--gap)}
 .admin-split .admin-list > .admin-column{padding-top:var(--compact-gap)}
