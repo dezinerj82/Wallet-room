@@ -130,8 +130,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-card.purple { --accent:var(--design-purple); --marker:var(--design-lavender); }
 .wallet-card.yellow { --accent:var(--design-yellow); --marker:var(--design-yellow-marker); }
 /* Shared B1 highlight: original rounded ends, font size plus B3, independent of paragraph spacing. */
-.marker { display:inline-block; position:relative; isolation:isolate; min-height:var(--design-marker-height); align-content:center; padding:var(--stat-label-padding,0 var(--design-marker-bleed)); width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
-.marker::before,.shared-focus-text[data-word-focus]::before,.shared-focus-text[data-word-hover]::before,#mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon::before,.shared-focus-text[data-word-keyboard]::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon)::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text::before { content:""; position:absolute; inset-inline:0; top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--word-focus-colour,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
+.marker { display:inline-block; position:relative; isolation:isolate; padding:0; width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
+.marker::before,.shared-focus-text[data-word-focus]::before,.shared-focus-text[data-word-hover]::before,#mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon::before,.shared-focus-text[data-word-keyboard]::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon)::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text::before { content:""; position:absolute; inset-inline:calc(-1 * var(--design-marker-bleed)); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--word-focus-colour,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
 .wallet-header button { color:var(--teal); font-size:var(--normal); line-height:1; gap:var(--gap); }
@@ -140,11 +140,11 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-actions { display:flex; align-items:center; justify-content:flex-end; gap:var(--gap); flex-wrap:wrap; }
 .wallet-dialog .wallet-actions button,.wallet-dialog button[data-contract-add] { font-size:var(--normal); gap:var(--gap); }
 .wallet-dialog .wallet-row { align-items:flex-start; }
-.wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:var(--popup-tracks); gap:var(--gap); align-items:center; padding:var(--row-padding); min-width:0; width:100%; }
+.wallet-dialog .entry-row.main-bill-summary,.wallet-dialog .entry-row.schedule-summary,.wallet-dialog .popup-data-row { display:grid; grid-template-columns:var(--popup-tracks); gap:var(--gap); align-items:center; padding:0; min-width:0; width:100%; }
 .wallet-dialog .entry-row.schedule-summary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--compact-gap); }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *, .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row,.item-summary-fields) .cell-text { text-align:right; justify-self:stretch; min-width:0; max-width:100%; white-space:nowrap; overflow:clip visible; text-overflow:ellipsis; }
 .wallet-stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--summary-panel-gap,var(--gap)); background:var(--summary-panel-bg,transparent); border:var(--summary-panel-border,0); border-radius:var(--summary-panel-radius,0); padding:var(--summary-panel-padding,0); }
-.wallet-stat { display:flex; flex-direction:column; gap:var(--summary-card-gap,var(--gap)); grid-column:var(--summary-span,auto); background:var(--summary-card-bg,var(--white)); border:var(--summary-card-border,var(--design-card-border,1px) solid var(--accent)); border-right:var(--summary-card-divider,var(--design-card-border,1px) solid var(--accent)); border-radius:var(--summary-card-radius,var(--radius)); padding:var(--summary-card-padding,var(--card)); --stat-label-size:var(--normal); --stat-label-align:var(--summary-label-align,auto); --stat-label-padding:var(--summary-label-padding,0 var(--design-marker-bleed)); --stat-label-max:var(--summary-label-max,none); --stat-label-overflow:var(--summary-label-overflow,visible); --stat-label-wrap:var(--summary-label-wrap,inherit); --stat-accounting-tracks:var(--summary-accounting-tracks,max-content minmax(0,1fr)); --stat-value-align:var(--summary-value-align,right); }
+.wallet-stat { display:flex; flex-direction:column; gap:var(--summary-card-gap,var(--gap)); grid-column:var(--summary-span,auto); background:var(--summary-card-bg,var(--white)); border:var(--summary-card-border,var(--design-card-border,1px) solid var(--accent)); border-right:var(--summary-card-divider,var(--design-card-border,1px) solid var(--accent)); border-radius:var(--summary-card-radius,var(--radius)); padding:var(--summary-card-padding,var(--card)); --stat-label-size:var(--normal); --stat-label-align:var(--summary-label-align,auto); --stat-label-max:var(--summary-label-max,none); --stat-label-overflow:var(--summary-label-overflow,visible); --stat-label-wrap:var(--summary-label-wrap,inherit); --stat-accounting-tracks:var(--summary-accounting-tracks,max-content minmax(0,1fr)); --stat-value-align:var(--summary-value-align,right); }
 .wallet-stat > .marker,h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.wallet-form .wallet-row > strong { font-weight:var(--design-heading-weight,600); }
 .wallet-stat strong { font-size:var(--subtitle); font-weight:var(--design-summary-weight,500); color:var(--summary-value-color,var(--marker)); }
 .wallet-stat[data-summary="available"] { --accent:var(--design-gold); --marker:var(--design-gold-marker); grid-column:var(--summary-leading-span,auto); }
@@ -190,10 +190,10 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-list td[colspan="2"] { text-align:left; }
 .admin-list .entry-row { font-size:var(--normal); }
 #mainPage .admin-subject { font-weight:var(--design-planner-bold-weight,700); font-size:var(--design-tertiary-font); }
-#mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:var(--compact-gap) 0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
-.admin-task-tabs button[data-admin-task] > span,.admin-list button > span { --marker-inline-inset:0px; display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:clip visible; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding-inline:var(--design-marker-bleed); }
+#mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
+.admin-task-tabs button[data-admin-task] > span,.admin-list button > span { display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y)); text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding:0; }
 .admin-task-tabs button[data-admin-task] > span { --marker:var(--design-secondary); }
-.admin-list .admin-subject > span { text-decoration:underline; text-decoration-color:var(--design-tertiary); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); --marker-inline-inset:0px; }
+.admin-list .admin-subject > span { text-decoration:underline; text-decoration-color:var(--design-tertiary); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); }
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-todo],#mainPage .admin-list button[data-admin-sub] { background-color:transparent; }
 
 
@@ -231,11 +231,9 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .scroll-buttons { display:flex; justify-content:center; gap:var(--gap); flex:none; margin-top:auto; }
 #mainPage .scroll-buttons button,#mainPage button.wallet-arrow,.wallet-dialog button.wallet-arrow,.wallet-dialog .scroll-buttons button { background:transparent; padding:var(--compact-gap); flex:none; } #mainPage .scroll-buttons button,#mainPage button.wallet-arrow { font-size:var(--small-text); }
 .wallet-arrow svg,.wallet-picker-button svg,#deductionField [data-picker-toggle] svg { width:var(--design-arrow-width,calc(1.4 * 52 / 3 * var(--unit))); height:var(--design-arrow-height,calc(52 / 3 * var(--unit))); stroke:var(--design-icon); stroke-width:var(--design-icon-stroke); fill:none; stroke-linecap:round; stroke-linejoin:round; flex:none; }
-.entry-row { font-weight:var(--design-regular-weight,400); display:flex; align-items:center; justify-content:space-between; gap:var(--gap); padding:var(--row-padding); min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
+.entry-row { font-weight:var(--design-regular-weight,400); display:flex; align-items:center; justify-content:space-between; gap:var(--gap); padding:0; min-width:0; width:100%; text-align:left; background:none; border-radius:0; }
 .entry-row:not(.admin-list .entry-row) > span:first-child { text-decoration:underline; text-decoration-color:var(--accent,var(--design-blue)); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
 .entry-row > *, .accounting > span,.cell-text { position:relative; isolation:isolate; min-width:0; }
-/* Keep the text origin unchanged while reserving horizontal room for its rounded highlight. */
-.entry-row > * > .cell-text:not(.marker):not(:has(> .accounting)) { padding-inline:var(--design-marker-bleed); margin-inline:calc(-1 * var(--design-marker-bleed)); --marker-inline-inset:0px; }
 .entry-row > *:has(> .cell-text:not(:has(> .accounting))) { overflow:visible; }
 .entry-row .note-preview,.calendar-event .note-preview { display:block; max-width:100%; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-decoration:none; font-size:var(--small-text); opacity:var(--design-note-opacity,.65); font-weight:var(--design-regular-weight,400); }
 .entry-row [data-note-history]:hover,.calendar-event [data-note-history]:hover { text-decoration:underline; text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
@@ -254,7 +252,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .record-grid .record-summary { display:grid; min-width:var(--record-row-min-width,0); grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:center; }
 .record-summary > :not(.accounting) { min-width:0; width:100%; max-width:100%; justify-self:start; text-align:left; white-space:nowrap; overflow:visible; text-overflow:ellipsis; }
 small,.record-summary small { font-size:var(--small-text); }
-.entry-row.trash-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:center; padding:var(--row-padding); border-radius:0; background:transparent; }
+.entry-row.trash-summary { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--gap); align-items:center; padding:0; border-radius:0; background:transparent; }
 .trash-summary > span { width:fit-content; max-width:100%; min-width:0; text-align:left; justify-self:start; }
 .trash-summary > span:first-child { width:100%; overflow:clip visible; white-space:nowrap; text-overflow:ellipsis; }
 .trash-summary > span:nth-child(2) { font-size:var(--small-text); } .trash-summary > span:nth-child(2),.trash-summary > button { white-space:nowrap; min-width:0; max-width:100%; overflow:clip visible; text-overflow:ellipsis; }
@@ -286,11 +284,11 @@ small,.record-summary small { font-size:var(--small-text); }
 #mainPage .wallet-months button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible),.wallet-dialog button.month-payment-toggle:not(:disabled):is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 #clearMonthForm .wallet-row > button[data-pay] { justify-self:end; }
 #clearMonthForm .wallet-row[data-payment-row] > span:first-child { flex:1; min-width:0; overflow-wrap:anywhere; }
-#clearMonthForm .wallet-row[data-payment-row] { padding:var(--compact-gap) var(--row-padding); grid-template-columns:minmax(0,7fr) minmax(0,2fr) minmax(0,1fr); gap:var(--compact-gap); }
+#clearMonthForm .wallet-row[data-payment-row] { padding:0; grid-template-columns:minmax(0,7fr) minmax(0,2fr) minmax(0,1fr); gap:var(--compact-gap); }
 #clearMonthForm .clear-paid-part { display:block; color:var(--design-muted); background:var(--design-neutral); border-radius:var(--small-radius); width:fit-content; padding:var(--design-clear-paid-pad,calc(2.6667 * var(--unit))) var(--compact-gap); }
 .record-date-group { margin-bottom:var(--compact-gap); }
 .wallet-view[aria-label="Records"] .record-date-group { margin-bottom:var(--gap); }
-.record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:var(--compact-gap) var(--row-padding); font-weight:var(--design-heading-weight,600); }
+.record-date-group > .entry-row[data-category-toggle] { background:transparent; padding:0; font-weight:var(--design-heading-weight,600); }
 .record-date-group > .entry-row[data-category-toggle] > span { color:var(--design-blue); font-size:var(--small-heading); text-decoration:none; }
 .record-date-group > .entry-row[data-category-toggle] > strong { text-align:left; font-weight:var(--design-heading-weight,600); }
 .entry-row .marker.extra-bill { --marker:var(--extra-bill); }
@@ -322,8 +320,8 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-mobile-detail .calendar-event > span { font-size:var(--normal); display:flex; align-items:center; gap:var(--compact-gap); padding:0; text-decoration:none; min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
 .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
-/* Extend the scroll paint area into existing card padding, without moving the text or changing the columns. */
-.calendar-mobile-detail > .wallet-scroll { margin-inline:calc(-1 * var(--compact-gap)); padding-inline:var(--compact-gap); }
+/* Extend only the scroll paint area into existing card padding; content origins and tracks stay unchanged. */
+.calendar-mobile-detail > .wallet-scroll,.admin-split { margin-inline:calc(-1 * var(--compact-gap)); padding-inline:var(--compact-gap); }
 .wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:var(--design-card-border,1px) solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:hidden; }
 
 
@@ -340,10 +338,10 @@ small,.record-summary small { font-size:var(--small-text); }
 .drag-preview { position:fixed!important; left:0; top:0; z-index:10000; margin:0!important; background:var(--white)!important; border:1px solid var(--design-timed)!important; border-radius:var(--small-radius)!important; padding:var(--row-padding)!important; color:var(--teal); box-shadow:0 5px 12px #194b5925!important; pointer-events:none; opacity:1!important; }
 .wallet-form { display:flex; flex-direction:column; gap:var(--gap); }
 .wallet-form label { display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
-.wallet-form input:not([type=checkbox]),.wallet-form textarea,.wallet-form select,.wallet-form button.wallet-picker-button { border:1px solid var(--design-field-border); border-radius:var(--field-padding); padding:var(--field-padding); background:var(--paper); font:inherit; color:inherit; width:100%; min-width:0; }
+.wallet-form input:not([type=checkbox]),.wallet-form textarea,.wallet-form select,.wallet-form button.wallet-picker-button { border:1px solid var(--design-field-border); border-radius:var(--field-padding); padding:0; background:var(--paper); font:inherit; color:inherit; width:100%; min-width:0; }
 .wallet-picker { display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
-.wallet-form button.wallet-picker-button { justify-content:space-between; text-align:left; gap:var(--gap); font-weight:var(--picker-weight,400); font-size:var(--picker-font,inherit); background:var(--picker-bg,var(--paper)); border:var(--picker-border,1px solid var(--design-field-border)); border-bottom:var(--picker-bottom,var(--picker-border,1px solid var(--design-field-border))); border-radius:var(--picker-radius,var(--field-padding)); padding:var(--picker-padding,var(--field-padding)); }
-.wallet-form select { appearance:none; padding-right:var(--radius); }
+.wallet-form button.wallet-picker-button { justify-content:space-between; text-align:left; gap:var(--gap); font-weight:var(--picker-weight,400); font-size:var(--picker-font,inherit); background:var(--picker-bg,var(--paper)); border:var(--picker-border,1px solid var(--design-field-border)); border-bottom:var(--picker-bottom,var(--picker-border,1px solid var(--design-field-border))); border-radius:var(--picker-radius,var(--field-padding)); padding:0; }
+.wallet-form select { appearance:none; }
 .wallet-select-field{position:relative;display:block;min-width:0;width:100%}
 
 
@@ -428,7 +426,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .wallet-stats { grid-template-columns:repeat(5,minmax(0,1fr)); overflow-x:hidden; flex:none; }
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--design-summary-mobile-outer-pad,8px); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
  body:has(#mainPage:not([hidden])) { --page:var(--card); }
- :root { --popup-viewport-width:94vw; --record-row-min-width:0; --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,var(--design-month-mobile-height,300px)); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:var(--design-card-border,1px) solid var(--design-blue); --summary-panel-radius:var(--radius); --summary-panel-padding:var(--design-summary-mobile-outer-pad,8px) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:var(--design-card-border,1px) solid var(--design-grid); --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:0 var(--design-summary-mobile-pad-x,calc(8 / 3 * var(--unit))); --summary-card-gap:var(--compact-gap); --summary-label-align:center; --summary-label-padding:var(--design-summary-mobile-label-y,calc(8 / 3 * var(--unit))) var(--design-marker-bleed); --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
+ :root { --popup-viewport-width:94vw; --record-row-min-width:0; --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,var(--design-month-mobile-height,300px)); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:var(--design-card-border,1px) solid var(--design-blue); --summary-panel-radius:var(--radius); --summary-panel-padding:var(--design-summary-mobile-outer-pad,8px) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:var(--design-card-border,1px) solid var(--design-grid); --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:0 var(--design-summary-mobile-pad-x,calc(8 / 3 * var(--unit))); --summary-card-gap:var(--compact-gap); --summary-label-align:center; --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
  .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--compact-gap); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:0; overflow-x:hidden; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
 }
 
@@ -454,7 +452,6 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-design-fields[data-kind="colour"] { --design-field-tracks:13px minmax(0,1fr); }
 .admin-design-fields[data-kind="font"] { --design-field-tracks:minmax(0,1fr) minmax(0,1fr); }
 .admin-design-fields[data-kind="format"] { --design-field-tracks:minmax(0,4fr) minmax(0,6fr); }
-.admin-design-fields:not([data-kind="colour"]) { grid-template-columns:repeat(3,minmax(0,1fr)); }
 .admin-design-fields[data-kind="font-family"] { grid-template-columns:minmax(0,1fr); --design-field-tracks:minmax(0,1fr) minmax(0,2fr); }
 .admin-design-field { display:grid; grid-template-columns:var(--design-field-tracks,minmax(0,7fr) minmax(0,3fr)); align-items:center; gap:var(--compact-gap); min-width:0; max-width:100%; }
 .admin-design-field > label { min-width:0; overflow-wrap:anywhere; cursor:help; }
@@ -466,7 +463,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-design-form.wallet-form button[data-design-colour]:is(:hover,:active,:focus-visible) { background:var(--colour-value); }
 .admin-design-form input[type=color]::-webkit-color-swatch { border:0; border-radius:50%; }
 .admin-design-form input[type=color]::-moz-color-swatch { border:0; border-radius:50%; }
-.admin-design-form.wallet-form :is(input[type=number],input[type=text],select) { height:auto; min-height:0; min-width:0; width:100%; max-width:100%; line-height:var(--design-body-leading); padding:var(--row-padding) 0; }
+.admin-design-form.wallet-form :is(input[type=number],input[type=text],select) { height:auto; min-height:0; min-width:0; width:100%; max-width:100%; line-height:var(--design-body-leading); padding:0; }
 .admin-design-form.wallet-form input[type=number] { text-align:right; }
 .admin-design-form.wallet-form select { background-image:none; appearance:auto; max-width:100%; }
 .admin-design-field:has(select) { grid-column:auto; grid-template-columns:var(--design-field-tracks); }
@@ -476,12 +473,10 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 /* Shared CSS picker and floating transparency control. */
 .admin-design-form.wallet-form .admin-design-picker { min-width:0; max-width:100%; }
 .admin-design-form.wallet-form .admin-design-picker .wallet-picker-button > span { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-.admin-design-form.wallet-form .admin-design-picker .wallet-picker-button { border:0; border-bottom:var(--design-underline-thickness) solid var(--design-blue); border-radius:0; background:transparent; padding:var(--row-padding) 0; gap:var(--compact-gap); font:inherit; line-height:var(--design-body-leading); min-width:0; width:100%; max-width:100%; }
-#mainPage .admin-design-picker .wallet-choice { font:inherit; background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--design-button-pad-y) var(--design-marker-bleed); text-align:left; }
-#mainPage .admin-design-picker .wallet-choice:is(:hover,:active,[aria-selected="true"]) { background:var(--button-outline); }
+.admin-design-form.wallet-form .admin-design-picker .wallet-picker-button { border:0; border-bottom:var(--design-underline-thickness) solid var(--design-blue); border-radius:0; background:transparent; padding:0; gap:var(--compact-gap); font:inherit; line-height:var(--design-body-leading); min-width:0; width:100%; max-width:100%; }
+#mainPage :is(.admin-design-picker,[data-admin-status-picker]) .wallet-choice { font:inherit; background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--design-button-pad-y) var(--design-marker-bleed); gap:var(--compact-gap); text-align:left; }
 .admin-design-field:has(.admin-design-picker),.admin-design-fields[data-kind="locked"] .admin-design-field,.admin-design-fields[data-kind="format"] .admin-design-field,.admin-design-field:has(.admin-locked-value) { grid-column:auto; grid-template-columns:var(--design-field-tracks); }
-.admin-design-fields[data-kind="locked"],.admin-design-fields[data-kind="format"] { grid-template-columns:repeat(3,minmax(0,1fr)); }
-.admin-locked-value { color:var(--teal); opacity:.8; text-align:right; overflow-wrap:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; width:100%; border-bottom:var(--design-underline-thickness) solid var(--design-blue); line-height:var(--design-body-leading); padding:var(--row-padding) 0; }
+.admin-locked-value { color:var(--teal); opacity:.8; text-align:right; overflow-wrap:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; width:100%; border-bottom:var(--design-underline-thickness) solid var(--design-blue); line-height:var(--design-body-leading); padding:0; }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child { flex-wrap:nowrap; align-items:center; gap:var(--compact-gap); }
 .wallet-dialog.admin-design-mirror .admin-design-fields:not([data-kind="font-family"]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:0; gap:var(--compact-gap); }
@@ -534,9 +529,8 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .wallet-view[aria-label="Records"] .record-flow{column-fill:auto;height:100%}
  .record-flow .entry-row{break-inside:avoid}
  .record-flow .record-date-group > [data-category-toggle]{break-after:avoid;padding:0}
- .wallet-view[aria-label="Records"] .record-flow .record-date-group > [data-category-toggle]{padding-inline:var(--row-padding)}
  .wallet-view[aria-label="Records"] .record-date-group > [data-category-toggle] > strong{font-size:var(--small-heading);white-space:nowrap}
- .wallet-view[aria-label="Records"] .record-date-group > [data-category-rows]:not([hidden]){padding-top:calc(var(--gap) - var(--row-padding))}
+ .wallet-view[aria-label="Records"] .record-date-group > [data-category-rows]:not([hidden]){padding-top:var(--gap)}
  .record-flow .record-summary{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--compact-gap)}
  .wallet-view[aria-label="Records"] [data-category-rows] > .record-summary:not(:last-child){margin-bottom:var(--compact-gap)}
  .record-flow .trash-summary{gap:var(--compact-gap)}
@@ -544,7 +538,6 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .admin-list table{border-spacing:0 var(--compact-gap);margin-block:calc(-1 * var(--compact-gap))}
  .admin-list td:not([colspan]){height:auto;min-height:0}
  .admin-list tr:not(:first-child) > td[colspan="2"]{height:calc(var(--admin-heading-height) + var(--gap))}
- .admin-list .admin-subject > span{--marker-inline-inset:0px}
  .admin-comments .wallet-form textarea, .wallet-form[data-note-editor] textarea{height:auto;min-height:calc(2lh + var(--design-underline-thickness));max-height:calc(5lh + var(--design-underline-thickness));overflow-y:auto;border-bottom-width:var(--design-underline-thickness);field-sizing:content}
 }
 @media (min-width:1440px){
@@ -564,10 +557,10 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 
  .entry-review-layout .wallet-picker > input[type=hidden]{display:none}
  .entry-review-layout [hidden]{display:none!important}
- .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), .debt-balance-form :is(input:not([type=checkbox],[type=hidden],[type=color],[data-manual-month]),textarea,select,.wallet-picker-button), .wallet-dialog[data-theme-popup] .wallet-form input[data-theme-text], .wallet-form[data-note-editor] textarea{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:var(--compact-gap) 0}
+ .entry-review-layout :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), #editSavingsForm :is(input:not([type=checkbox],[type=hidden],[type=color]),textarea,select,.wallet-picker-button), .debt-balance-form :is(input:not([type=checkbox],[type=hidden],[type=color],[data-manual-month]),textarea,select,.wallet-picker-button), .wallet-dialog[data-theme-popup] .wallet-form input[data-theme-text], .wallet-form[data-note-editor] textarea{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background-color:transparent;padding:0}
  .entry-review-layout .wallet-date-input, .debt-balance-form .wallet-date-input{border:0;border-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);border-radius:0;background:transparent;gap:var(--compact-gap)}
- .entry-review-layout .wallet-date-input input, .debt-balance-form .wallet-date-input input{border:0;padding:var(--compact-gap) 0}
- .entry-review-layout .wallet-picker-button, .debt-balance-form .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:var(--compact-gap) 0}
+ .entry-review-layout .wallet-date-input input, .debt-balance-form .wallet-date-input input{border:0;padding:0}
+ .entry-review-layout .wallet-picker-button, .debt-balance-form .wallet-picker-button{--picker-bg:transparent;--picker-border:0;--picker-bottom:var(--design-underline-thickness,2px) solid var(--design-blue);--picker-radius:0;--picker-padding:0}
  .entry-review-options > .wallet-row{min-width:0;flex-wrap:nowrap;gap:var(--compact-gap)}
  .entry-review-options > .wallet-row .wallet-actions{gap:var(--compact-gap);border-bottom:0!important;flex-wrap:nowrap;min-width:0;width:100%;justify-content:flex-start}
  .entry-review-options > .wallet-row [data-form-tab]{flex:none;white-space:nowrap}
@@ -594,19 +587,16 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 }
 
 /* Shared text focus: target the label, never its containing row. */
-.shared-focus-text{display:inline-block;position:relative;isolation:isolate;min-width:0;max-width:100%;min-height:var(--design-marker-height);align-content:center;white-space:inherit;text-overflow:ellipsis;overflow:clip visible;padding-inline:var(--design-marker-bleed);--marker-inline-inset:0px}
-.marker.shared-focus-text{padding-inline:var(--design-marker-bleed)}
+.shared-focus-text{display:inline-block;position:relative;isolation:isolate;min-width:0;max-width:100%;white-space:inherit;text-overflow:ellipsis;overflow:clip;overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y));padding:0}
 .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text{--word-focus-colour:var(--design-hover)}
 /* Leave existing tracks and frames untouched; a nested text label clips its own text, not its highlighter. */
-:is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > span,.wallet-picker-button > span,.admin-list button > span):has(> .shared-focus-text:only-child){overflow:visible}
-:is(.shared-focus-text,.marker){overflow-clip-margin:var(--design-marker-bleed)}
+:is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > span,.wallet-picker-button > span,.admin-list button > span,.wallet-months .entry-row > span,.calendar-event > small,.admin-comment button):has(> .shared-focus-text){overflow:visible}
 
-:is(#mainPage,.wallet-dialog) button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected){background-color:var(--shared-control-background,transparent);box-shadow:none}
+:is(#mainPage,.wallet-dialog) button[data-shared-text]:not([data-saving-fill],:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,:has(.shared-focus-text[data-word-focus])){background-color:var(--shared-control-background,transparent);box-shadow:none}
 #mainPage .space-grid button.entry-row[data-shared-text]{--shared-control-background:var(--paper)}
 #mainPage .wallet-nav button[data-view] > .shared-focus-text:not(.nav-icon){display:var(--nav-label-display,inline-block)}
-#mainPage .wallet-nav button[data-view]:not([data-saving-fill],:disabled){--shared-control-background:var(--nav-button-bg,var(--orange))}
 #mainPage .wallet-nav button[data-view][aria-selected="true"] > .shared-focus-text:not(.nav-icon){text-decoration:underline;text-decoration-color:var(--design-blue);text-decoration-thickness:var(--design-underline-thickness);text-underline-offset:var(--design-underline-offset)}
-#mainPage .wallet-nav button[data-view] > .shared-focus-text.nav-icon{padding-inline:0;min-height:0}
+#mainPage .wallet-nav button[data-view] > .shared-focus-text.nav-icon{overflow:visible}
 #mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon{--word-focus-colour:var(--design-hover)}
 
 .calendar-event[data-paid-row="true"] .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),.record-summary[data-paid-record="true"] .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),.wallet-months .wallet-row[data-paid-row="true"] > .entry-row .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]){text-decoration-line:underline line-through;text-decoration-color:var(--design-blue)}
@@ -615,10 +605,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-split .admin-task-tabs > .wallet-row,.admin-split .admin-list > .wallet-row{gap:0}
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-sub]{flex:1;min-width:0;width:100%;text-align:left;padding-block:0;touch-action:manipulation}
 #mainPage .admin-list button[data-admin-todo]{font-size:var(--normal);font-weight:var(--design-regular-weight,400);width:fit-content;max-width:100%;min-width:0;justify-self:start;text-align:left;padding:0;touch-action:manipulation}
-.admin-list button[data-admin-todo] > span{padding-inline:var(--design-marker-bleed);--marker-inline-inset:0px}
- .admin-split [data-admin-todo-row]:not(:has([data-admin-status-picker])){grid-template-columns:auto minmax(0,1fr) auto}
 .admin-split .admin-task-tabs > .admin-column,.admin-split .admin-list > .admin-column{padding-top:var(--gap)}
-.admin-split .admin-list+.admin-list,.admin-split .admin-right+.admin-right{margin-top:0}
 .admin-split [data-admin-todo-row]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;align-self:center;padding-block:0;min-width:0}
 .admin-split [data-admin-todo-row] > [data-admin-status-picker]{position:relative;display:inline-flex;align-items:center;justify-self:start;max-width:100%;min-width:0}
 .admin-split [data-admin-status-picker]:focus-within{outline:1px solid var(--design-focus);outline-offset:var(--design-button-pad-y);border-radius:0}
@@ -628,15 +615,13 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 .admin-split button:is([data-admin-retire],[data-admin-comment-cancel]){--design-icon:var(--design-inactive-button-text)}
 .admin-split .admin-right > .wallet-row > button[data-admin-comment-add]{flex:none;min-width:0}
 .admin-split [data-admin-status-picker] > button[data-admin-status-toggle]{background:transparent;padding:0;min-width:0;gap:0;border-radius:0;line-height:1}
-#mainPage [data-admin-status-picker] .wallet-choice{font:inherit;background:transparent;border-radius:9999px;display:flex;width:100%;justify-content:flex-start;padding:var(--design-button-pad-y) var(--design-marker-bleed);gap:var(--compact-gap);text-align:left}
-#mainPage [data-admin-status-picker] .wallet-choice:is(:hover,:active,[aria-selected="true"]){background:var(--button-outline)}
 .admin-split .admin-preview,.admin-split .admin-note-scroll,.admin-split .admin-comments{overflow:visible}
 .admin-split .admin-right > .admin-preview{min-width:0}
-.admin-split .admin-comment-list table{width:100%;table-layout:auto;border-spacing:0;margin:0;background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
-.admin-split .admin-comment-list td{height:auto;min-height:0;padding:var(--row-padding) 0;vertical-align:middle;background:transparent;border:0;border-radius:0;box-shadow:none}
+.admin-split .admin-comment-list table{table-layout:auto;border-spacing:var(--compact-gap);margin:calc(-1 * var(--compact-gap));width:calc(100% + 2 * var(--compact-gap));background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.admin-split .admin-comment-list td{height:auto;min-height:0;padding:0;vertical-align:middle;background:transparent;border:0;border-radius:0;box-shadow:none}
 .admin-split .admin-comment-list tr{background:transparent;border:0;border-radius:0;box-shadow:none}
-.admin-split .admin-comment-list .admin-comment > td:first-child{text-align:center;white-space:nowrap;width:1%;padding-right:var(--compact-gap)}
-.admin-split .admin-comment-list .admin-comment > td:nth-child(2){white-space:nowrap;width:1%;padding-right:var(--compact-gap)}
+.admin-split .admin-comment-list .admin-comment > td:first-child{text-align:center;white-space:nowrap;width:1%}
+.admin-split .admin-comment-list .admin-comment > td:nth-child(2){white-space:nowrap;width:1%}
 .admin-split .admin-comment-list .admin-comment > td:nth-child(3){text-align:left;white-space:normal;max-width:0;width:100%}
 .admin-split .admin-comment-list .admin-comment > td:last-child{text-align:right;white-space:nowrap;width:calc(var(--normal) + 2 * var(--compact-gap));min-width:calc(var(--normal) + 2 * var(--compact-gap))}
 .admin-split .admin-comment-list .admin-comment-body td{text-align:left;white-space:normal}
@@ -652,7 +637,6 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 
 .admin-split .admin-comments .wallet-form input[name="title"]{height:auto;min-height:1lh}
 .wallet-panel[aria-label="Project Planner"] > .wallet-row:has(> h3){align-items:center}
-.wallet-panel[aria-label="Project Planner"] > .wallet-row > h3 .marker{padding-inline:var(--design-marker-bleed);--marker-inline-inset:0px}
 .admin-split [data-admin-rename-wrap]{display:inline-flex;align-items:center;gap:var(--compact-gap);min-width:0;max-width:100%;justify-self:start}
 .admin-split input[data-admin-rename]{border:0;border-bottom:var(--design-underline-thickness) solid var(--design-blue);border-radius:0;background:transparent;color:inherit;font:inherit;min-width:0;width:auto;max-width:100%;field-sizing:content;outline:0;padding:0;flex:0 1 auto}
 .admin-split button[data-admin-rename-save]{flex:none;--design-icon-size:var(--normal);--design-icon:var(--teal)}
@@ -1407,6 +1391,7 @@ function prepareSharedText(root){
  const nodes=new Set(root.querySelectorAll?root.querySelectorAll(sharedTextSelector):[]);
  if(root.nodeType===1){const owner=root.closest(sharedTextSelector);if(owner)nodes.add(owner);}
  for(const button of nodes){
+  if(button.matches('[data-admin-task],[data-admin-sub],[data-admin-todo]'))button.querySelector(':scope > span')?.classList.add('shared-focus-text');
   const walker=document.createTreeWalker(button,NodeFilter.SHOW_TEXT),texts=[];
   for(let node=walker.nextNode();node;node=walker.nextNode()){
    const parent=node.parentElement;
@@ -1416,7 +1401,7 @@ function prepareSharedText(root){
   }
   for(const node of texts){
    const parent=node.parentElement;if(!parent)continue;
-   if(parent.matches('.marker')&&parent.childNodes.length===1){parent.classList.add('shared-focus-text');continue;}
+   if(parent.matches('.marker,.cell-text')&&parent.childNodes.length===1){parent.classList.add('shared-focus-text');continue;}
    const label=document.createElement('span');label.className='shared-focus-text';label.textContent=node.textContent;node.replaceWith(label);
   }
   // Existing picker/nav spans may be updated by textContent. Keep them as the visible label.
@@ -1429,7 +1414,7 @@ function prepareSharedText(root){
 }
 const sharedTextObserver=new MutationObserver(records=>{const roots=new Set();for(const record of records){if(record.target.nodeType===1)roots.add(record.target);for(const node of record.addedNodes)if(node.nodeType===1)roots.add(node);}for(const root of roots)prepareSharedText(root);});
 prepareSharedText(document.body);sharedTextObserver.observe(document.body,{childList:true,subtree:true});
-function wordTarget(target){const label=target.closest?.('.shared-focus-text');return label&&label.closest(sharedTextSelector)&&!label.closest('button:disabled,[data-saving-fill]')?label:null;}
+function wordTarget(target){let label=target.closest?.('.shared-focus-text');const button=target.closest?.(sharedTextSelector);if(!label&&button&&!button.matches('.entry-row,.calendar-event,.calendar-cell')){const labels=[...button.querySelectorAll('.shared-focus-text')].filter(el=>el.getClientRects().length);if(labels.length===1)label=labels[0];}return label&&label.closest(sharedTextSelector)&&!label.closest('button:disabled,[data-saving-fill]')?label:null;}
 document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')wordHover=setWordTarget(wordHover,wordTarget(e.target),'data-word-hover');});
 document.addEventListener('pointerout',e=>{if(wordHover&&(!e.relatedTarget||!wordHover.contains(e.relatedTarget)))wordHover=setWordTarget(wordHover,null,'data-word-hover');});
 document.addEventListener('click',e=>{wordFocus=setWordTarget(wordFocus,wordTarget(e.target),'data-word-focus');wordKeyboard=setWordTarget(wordKeyboard,null,'data-word-keyboard');},true);
