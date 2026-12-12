@@ -130,8 +130,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-card.purple { --accent:var(--design-purple); --marker:var(--design-lavender); }
 .wallet-card.yellow { --accent:var(--design-yellow); --marker:var(--design-yellow-marker); }
 /* Shared B1 highlight: original rounded ends, font size plus B3, independent of paragraph spacing. */
-.marker,.shared-focus-text { display:inline-block; position:relative; isolation:isolate; padding:0; }
-.marker { width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
+.marker,.shared-focus-text { display:inline-block; position:relative; isolation:isolate; padding:0; overflow:visible; }
+.marker { width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
 .marker::before,.shared-focus-text[data-word-focus]::before,.shared-focus-text[data-word-hover]::before,#mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon::before,.shared-focus-text[data-word-keyboard]::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon)::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text::before { content:""; position:absolute; inset-inline:calc(-1 * var(--design-marker-bleed)); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--word-focus-colour,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
@@ -189,7 +189,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-list .entry-row { font-size:var(--normal); }
 #mainPage .admin-subject { font-weight:var(--design-planner-bold-weight,700); font-size:var(--design-tertiary-font); }
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
-.admin-task-tabs button[data-admin-task] > span,.admin-list button > span { display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y)); text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding:0; }
+.admin-task-tabs button[data-admin-task] > span,.admin-list button > span { display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:visible; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding:0; }
 .admin-task-tabs button[data-admin-task] > span { --marker:var(--design-secondary); }
 .admin-list .admin-subject > span { text-decoration:underline; text-decoration-color:var(--design-tertiary); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); }
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-todo],#mainPage .admin-list button[data-admin-sub] { background-color:transparent; }
@@ -469,7 +469,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 
 /* Shared CSS picker and floating transparency control. */
 .admin-design-form.wallet-form .admin-design-picker { min-width:0; max-width:100%; }
-.admin-design-form.wallet-form .admin-design-picker .wallet-picker-button > span { min-width:0; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y)); white-space:nowrap; text-overflow:ellipsis; }
+.admin-design-form.wallet-form .admin-design-picker .wallet-picker-button > span { min-width:0; overflow:visible; white-space:nowrap; text-overflow:ellipsis; }
 .admin-design-form.wallet-form .admin-design-picker .wallet-picker-button { border:0; border-bottom:var(--design-underline-thickness) solid var(--design-blue); border-radius:0; background:transparent; padding:0; gap:var(--compact-gap); font:inherit; line-height:var(--design-body-leading); min-width:0; width:100%; max-width:100%; }
 #mainPage :is(.admin-design-picker,[data-admin-status-picker]) .wallet-choice { font:inherit; background:transparent; border-radius:9999px; display:flex; width:100%; justify-content:flex-start; padding:var(--design-button-pad-y) var(--design-marker-bleed); gap:var(--compact-gap); text-align:left; }
 .admin-design-field:has(.admin-design-picker),.admin-design-fields[data-kind="locked"] .admin-design-field,.admin-design-fields[data-kind="format"] .admin-design-field,.admin-design-field:has(.admin-locked-value) { grid-column:auto; grid-template-columns:var(--design-field-tracks); }
@@ -545,7 +545,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .entry-review-layout .recurrence-fields :is(label,.wallet-picker:not([data-picker-name=billGroupColour],.wallet-select-field)){display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--compact-gap);align-items:center;min-width:0;width:100%;box-sizing:border-box;white-space:nowrap}
  .entry-review-layout .recurrence-fields :is(label,.wallet-picker) > *{min-width:0;max-width:100%}
  .entry-review-layout .recurrence-fields .wallet-picker-options{max-width:none}
- .entry-review-layout .wallet-picker-button > span{overflow:clip;overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y));text-overflow:ellipsis;white-space:nowrap;min-width:0}
+ .entry-review-layout .wallet-picker-button > span{overflow:visible;text-overflow:ellipsis;white-space:nowrap;min-width:0}
  .entry-review-layout .wallet-picker-button > svg{flex:none}
  .entry-review-layout .recurrence-fields .wallet-date-input > button, .debt-balance-form .wallet-date-input > button{padding:0 var(--compact-gap)}
 
@@ -582,7 +582,8 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 }
 
 /* Shared text focus: target the label, never its containing row. */
-.shared-focus-text{min-width:0;max-width:100%;white-space:inherit;text-overflow:ellipsis;overflow:clip;overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y))}
+.shared-focus-text{min-width:0;max-width:100%;white-space:inherit;text-overflow:ellipsis;overflow:visible}
+.shared-focus-text > .shared-label-text{display:block;max-width:100%;overflow:clip visible;white-space:inherit;text-overflow:inherit}
 .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text{--word-focus-colour:var(--design-hover)}
 /* Leave existing tracks and frames untouched; a nested text label clips its own text, not its highlighter. */
 :is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > :is(span,small,strong),.wallet-picker-button > span,.admin-list button > span,.wallet-months .entry-row > span,.calendar-event > small):has(> .shared-focus-text){overflow:visible}
@@ -1404,13 +1405,19 @@ function prepareSharedText(root){
    const label=button.querySelector(':scope > span:not(.nav-icon)');
    if(label){label.classList.add('shared-focus-text');const nested=label.querySelector(':scope > .shared-focus-text');if(nested&&label.childNodes.length===1)nested.replaceWith(document.createTextNode(nested.textContent));}
   }
+  for(const label of button.querySelectorAll('.shared-focus-text:not(.nav-icon)')){
+   if(label.querySelector(':scope > .shared-label-text'))continue;
+   if(label.childNodes.length!==1||!(label.firstChild.nodeType===Node.TEXT_NODE||label.firstElementChild?.matches('s')))continue;
+   const text=document.createElement('span');text.className='shared-label-text';text.append(label.firstChild);label.append(text);
+  }
   if(button.querySelector('.shared-focus-text'))button.setAttribute('data-shared-text','');
  }
 }
 const sharedTextObserver=new MutationObserver(records=>{const roots=new Set();for(const record of records){if(record.target.nodeType===1)roots.add(record.target);for(const node of record.addedNodes)if(node.nodeType===1)roots.add(node);}for(const root of roots)prepareSharedText(root);});
 prepareSharedText(document.body);sharedTextObserver.observe(document.body,{childList:true,subtree:true});
 function wordTarget(target){let label=target.closest?.('.shared-focus-text');const button=target.closest?.(sharedTextSelector);if(!label&&button&&!button.matches('.entry-row,.calendar-event,.calendar-cell')){const labels=[...button.querySelectorAll('.shared-focus-text')].filter(el=>el.getClientRects().length);if(labels.length===1)label=labels[0];}return label&&label.closest(sharedTextSelector)&&!label.closest('button:disabled,[data-saving-fill]')?label:null;}
-document.addEventListener('pointerover',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen')wordHover=setWordTarget(wordHover,wordTarget(e.target),'data-word-hover');});
+document.addEventListener('pointerover',e=>{if((e.pointerType==='mouse'||e.pointerType==='pen')&&!e.target.closest('.admin-split'))wordHover=setWordTarget(wordHover,wordTarget(e.target),'data-word-hover');});
+document.addEventListener('pointermove',e=>{if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.target.closest('.admin-split'))wordHover=setWordTarget(wordHover,e.target.closest('.shared-focus-text')?wordTarget(e.target):null,'data-word-hover');});
 document.addEventListener('pointerout',e=>{if(wordHover&&(!e.relatedTarget||!wordHover.contains(e.relatedTarget)))wordHover=setWordTarget(wordHover,null,'data-word-hover');});
 document.addEventListener('click',e=>{wordFocus=setWordTarget(wordFocus,wordTarget(e.target),'data-word-focus');wordKeyboard=setWordTarget(wordKeyboard,null,'data-word-keyboard');},true);
 document.addEventListener('focusin',e=>{const button=e.target.closest?.(sharedTextSelector);if(button?.matches(':focus-visible'))wordKeyboard=setWordTarget(wordKeyboard,[...button.querySelectorAll('.shared-focus-text')].find(el=>el.getClientRects().length)||null,'data-word-keyboard');});
@@ -4134,7 +4141,7 @@ function adminConfig(value){if(!value)return '';if(typeof value==='string')retur
 function adminSelection(){
  const t=adminTask();if(!t)return {sub:null,todo:null};
  let sub=t.subtasks.find(x=>x.id===adminSelectedSub);
- if(!sub){adminSelectionExplicit=true;sub=adminOrderedSubtasks(t)[0]||null;adminSelectedSub=sub?.id||'';adminSelectedTodo='';}
+ if(!sub){adminSelectedSub='';adminSelectedTodo='';}
  let todo=sub?.todos.find(x=>x.id===adminSelectedTodo)||null;
  if(!todo)adminSelectedTodo='';
  return {sub,todo};
@@ -4180,6 +4187,7 @@ function adminInlineDetail(task,sub,todo,todoHeading,cancelAction){
 function renderAdmin(){
  clearAdminDesignPoint();walletContent.classList.add('wallet-card','wallet-panel');
  const oldTop=walletContent.querySelector('[data-admin-scroll]')?.scrollTop||0;
+ if(wordHover&&walletContent.contains(wordHover))wordHover=setWordTarget(wordHover,null,'data-word-hover');
  const heading='<div class="wallet-row">'+title('Project Planner')+'</div>';
  if(!adminData){walletContent.innerHTML=heading+(adminError?'<p role="status">'+esc(adminError)+'</p><div class="wallet-actions">'+popupAction('restore','Retry','data-admin-retry')+'</div>':'')+arrows;return;}
  if(!adminTask())adminTaskId=adminOrderedTasks()[0]?.id||'';
