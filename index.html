@@ -301,7 +301,6 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-event[data-paid-row="true"] { color:var(--design-paid); }
 .calendar-event[data-paid-row="true"] > span { text-decoration-line:underline line-through; }
 .calendar-event[data-paid-row="true"] > small { text-decoration:line-through; }
-.calendar-cell.past { background:var(--design-inactive-cell); }
 .calendar-cell.past > .calendar-day { color:var(--design-paid); opacity:var(--design-past-date-opacity,.3); }
 .calendar-cell[data-add-date] { cursor:pointer; }
 .calendar-hours { display:grid; grid-template-columns:minmax(0,var(--design-calendar-grid,3fr)) minmax(0,var(--design-calendar-detail,2fr)); gap:var(--gap); flex:1; min-height:0; }
@@ -1380,7 +1379,7 @@ function openWindow(){
 }
 const openDialog=html=>{dialog.innerHTML='<div class="wallet-form">'+html+'</div>';openWindow();};
 const detailWindows=new Map();let windowLayer=100;
-const sharedTextSelector='#mainPage :is(button,summary):not([data-popup-icon],[role="switch"],[data-design-colour],.wallet-arrow,.month-payment-toggle),.wallet-dialog :is(button,summary):not([data-popup-icon],[role="switch"],[data-design-colour],.wallet-arrow,.month-payment-toggle)';
+const sharedTextSelector='#mainPage :is(button,summary):not([data-popup-icon],[role="switch"],[data-design-colour],.wallet-arrow,.month-payment-toggle,.calendar-cell),.wallet-dialog :is(button,summary):not([data-popup-icon],[role="switch"],[data-design-colour],.wallet-arrow,.month-payment-toggle)';
 let wordFocus=null,wordHover=null,wordKeyboard=null;
 function setWordTarget(previous,next,attr){if(previous!==next){previous?.removeAttribute(attr);next?.setAttribute(attr,'');}return next;}
 function prepareSharedText(root){
