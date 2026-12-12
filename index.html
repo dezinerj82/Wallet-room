@@ -130,7 +130,8 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .wallet-card.purple { --accent:var(--design-purple); --marker:var(--design-lavender); }
 .wallet-card.yellow { --accent:var(--design-yellow); --marker:var(--design-yellow-marker); }
 /* Shared B1 highlight: original rounded ends, font size plus B3, independent of paragraph spacing. */
-.marker { display:inline-block; position:relative; isolation:isolate; padding:0; width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
+.marker,.shared-focus-text { display:inline-block; position:relative; isolation:isolate; padding:0; }
+.marker { width:fit-content; font-size:var(--stat-label-size,inherit); align-self:var(--stat-label-align,auto); background:transparent; max-width:var(--stat-label-max,none); overflow:var(--stat-label-overflow,visible); white-space:var(--stat-label-wrap,inherit); text-overflow:ellipsis; }
 .marker::before,.shared-focus-text[data-word-focus]::before,.shared-focus-text[data-word-hover]::before,#mainPage .wallet-nav button[data-view][aria-selected="true"] > .nav-icon::before,.shared-focus-text[data-word-keyboard]::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon)::before,:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text::before { content:""; position:absolute; inset-inline:calc(-1 * var(--design-marker-bleed)); top:50%; height:var(--design-marker-height); transform:translateY(-50%); z-index:-1; background:var(--word-focus-colour,var(--marker,var(--design-blue-marker))); border-radius:9999px; }
 .wallet-row { display:flex; align-items:center; justify-content:space-between; gap:var(--gap); }
 .wallet-header { background:transparent; color:var(--teal); border:0; padding:0; }
@@ -211,7 +212,7 @@ button:focus-visible { outline:1px solid transparent; outline-offset:1px; }
 .admin-comments .wallet-form :is(input[name="title"],textarea),.admin-design-form.wallet-form :is(input:not([type=color]),select) { border:0; border-bottom:var(--design-underline-thickness) solid var(--design-blue); border-radius:0; padding:0; outline:0; box-shadow:none; background:transparent; resize:none; min-height:0; height:var(--design-comment-height,calc(52 * var(--unit))); }
 .admin-comments .wallet-form :is(input[name="title"],textarea):focus,.admin-design-form.wallet-form :is(input,select):focus { outline:0; box-shadow:none; background:transparent; }
 
-#mainPage .admin-action { background:transparent; font-weight:var(--design-regular-weight,400); width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:var(--design-blue); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); padding:var(--compact-gap) 0; }
+#mainPage .admin-action { background:transparent; font-weight:var(--design-regular-weight,400); width:max-content; max-width:100%; white-space:nowrap; text-decoration:underline; text-decoration-color:var(--design-blue); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); padding:0; }
 #mainPage .admin-action:is(:hover,:active,:focus-visible) { background:var(--button-outline); }
 #mainPage #adminSettings { border-radius:9999px; padding:var(--design-button-pad-y) var(--design-marker-bleed); font-size:var(--normal); }
 #mainPage #adminSettings[aria-pressed="false"] { color:var(--design-inactive-button-text); }
@@ -313,7 +314,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-mobile-week .calendar-highlight { display:flex; align-items:center; justify-content:center; gap:var(--design-calendar-highlight-gap,3px); }
 .calendar-timed-dot { width:var(--design-calendar-dot,6px); height:var(--design-calendar-dot,6px); border-radius:50%; background:var(--event-color,var(--design-timed)); display:inline-block; flex:none; }
 .calendar-mobile-detail { background:var(--white); padding:var(--card) var(--compact-gap); display:flex; flex-direction:column; gap:var(--gap); min-width:0; }
-.calendar-mobile-detail .calendar-event { grid-template-columns:minmax(0,1fr) max-content; font-size:var(--small-text); margin:0; gap:var(--compact-gap); padding:var(--compact-gap) 0; overflow:visible; }
+.calendar-mobile-detail .calendar-event { grid-template-columns:minmax(0,1fr) max-content; font-size:var(--small-text); margin:0; gap:var(--compact-gap); padding:0; overflow:visible; }
 .calendar-mobile-detail .calendar-event > span { font-size:var(--normal); display:flex; align-items:center; gap:var(--compact-gap); padding:0; text-decoration:none; min-width:0; white-space:normal; overflow-wrap:anywhere; }
 .calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
 .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
@@ -516,7 +517,6 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .calendar-cell{padding:var(--compact-gap);min-height:80px}
  .calendar-mobile-week > button.calendar-cell{height:80px}
  .calendar-event:is([data-timed],[data-calendar-bar]) > span::before,.admin-split .admin-comment .admin-comment-marker{width:var(--design-calendar-bar-width,3px)}
- .calendar-mobile-detail .calendar-event{padding:var(--compact-gap) 0}
  .calendar-mobile-detail .calendar-event[data-calendar-bar]{font-size:var(--normal);grid-template-columns:minmax(0,7fr) minmax(0,3fr);gap:var(--compact-gap)}
  .calendar-mobile-detail .calendar-event[data-calendar-bar] > span{white-space:nowrap;overflow-wrap:normal;gap:var(--compact-gap)}
  .calendar-mobile-detail .calendar-event[data-calendar-bar] > span > .cell-text{min-width:0;overflow:clip;text-overflow:ellipsis;white-space:nowrap}
@@ -583,7 +583,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 }
 
 /* Shared text focus: target the label, never its containing row. */
-.shared-focus-text{display:inline-block;position:relative;isolation:isolate;min-width:0;max-width:100%;white-space:inherit;text-overflow:ellipsis;overflow:clip;overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y));padding:0}
+.shared-focus-text{min-width:0;max-width:100%;white-space:inherit;text-overflow:ellipsis;overflow:clip;overflow-clip-margin:max(var(--design-marker-bleed),var(--design-button-pad-y))}
 .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon),:is(button,summary):not(:disabled,[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text{--word-focus-colour:var(--design-hover)}
 /* Leave existing tracks and frames untouched; a nested text label clips its own text, not its highlighter. */
 :is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > :is(span,small,strong),.wallet-picker-button > span,.admin-list button > span,.wallet-months .entry-row > span,.calendar-event > small):has(> .shared-focus-text){overflow:visible}
