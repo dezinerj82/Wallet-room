@@ -370,9 +370,9 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-picker-options .wallet-actions { margin-top:0; flex:none; }
 .wallet-form .record-grid { flex:none; }
 .wallet-form .recurrence-fields { display:grid; grid-template-columns:repeat(var(--entry-columns,3),minmax(0,1fr)); gap:var(--gap); align-content:start; }
-.wallet-form #weeklyField { --checkbox-accent:var(--design-timed); display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--gap); }
+.wallet-form #weeklyField { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--compact-gap); }
 .wallet-form input[type=checkbox] { accent-color:var(--checkbox-accent,auto); width:var(--design-checkbox-size,calc(52 / 3 * var(--unit))); height:var(--design-checkbox-size,calc(52 / 3 * var(--unit))); margin:var(--design-checkbox-margin,calc(4 * var(--unit))) var(--design-checkbox-margin,calc(4 * var(--unit))) var(--design-checkbox-margin,calc(4 * var(--unit))) var(--design-checkbox-left-margin,calc(16 / 3 * var(--unit))); }
-.wallet-form #weeklyField input[type=number] { padding-inline:var(--design-weekday-pad,calc(10 * var(--unit))); }
+.wallet-form #weeklyField input[type=number],.wallet-form #recurrenceField input[type=number] { padding:0;border:var(--design-t2-border,0);border-bottom:var(--design-t2-bottom,var(--design-underline-thickness,2px) solid var(--design-blue));border-radius:var(--design-t2-radius,0);background:var(--design-t2-bg,transparent); }
 .wallet-form input[type=number] { appearance:textfield; -moz-appearance:textfield; }
 .wallet-form input[type=number]::-webkit-inner-spin-button,.wallet-form input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
 .wallet-form [data-contract-row] > .wallet-row { align-items:flex-end; }
@@ -430,7 +430,7 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
  .wallet-nav { order:1; flex:none; flex-wrap:nowrap; justify-content:space-between; gap:var(--compact-gap); background:var(--white); border-radius:var(--radius); padding:var(--design-summary-mobile-outer-pad,8px); --nav-icon-display:block; --nav-label-display:none; --nav-button-bg:transparent; --nav-button-gap:0; --nav-button-flex:1 1 0; --nav-button-radius:var(--small-radius); --nav-button-padding:var(--compact-gap); }
  body:has(#mainPage:not([hidden])) { --page:var(--card); }
  :root { --popup-viewport-width:94vw; --record-row-min-width:0; --workspace-flex:1; --workspace-columns:minmax(280px,1fr); --workspace-rows:minmax(0,1fr); --workspace-overflow:auto; --months-columns:minmax(0,1fr); --months-rows:repeat(3,var(--design-month-mobile-height,300px)); --workspace-align:start; --clear-bill-margin:0; --summary-panel-bg:var(--white); --summary-panel-border:var(--design-card-border,1px) solid var(--design-blue); --summary-panel-radius:var(--radius); --summary-panel-padding:var(--design-summary-mobile-outer-pad,8px) 0; --summary-panel-gap:0; --summary-card-bg:transparent; --summary-card-border:0; --summary-card-divider:var(--design-card-border,1px) solid var(--design-grid); --summary-last-divider:0; --summary-card-radius:0; --summary-card-padding:0 var(--design-summary-mobile-pad-x,calc(8 / 3 * var(--unit))); --summary-card-gap:var(--compact-gap); --summary-label-align:center; --summary-label-max:100%; --summary-label-wrap:nowrap; --summary-value-color:var(--teal); --summary-value-align:center; --summary-currency-display:none; --summary-accounting-tracks:minmax(0,1fr); }
- .wallet-form .recurrence-fields:not(.summary-fields) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--compact-gap); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:0; overflow-x:hidden; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
+ .wallet-form .recurrence-fields:not(.summary-fields,#recurrenceField) { grid-template-columns:repeat(2,minmax(0,1fr)); } .wallet-form #weeklyField { grid-template-columns:minmax(0,1fr); gap:var(--compact-gap); } .wallet-view[aria-label="Trash"] > .record-grid { --record-column-min-width:0; overflow-x:hidden; overflow-y:hidden; grid-template-rows:minmax(0,1fr); }
 }
 
 .admin-design-form.wallet-form { gap:var(--gap); --marker:var(--design-tertiary); }
@@ -575,12 +575,6 @@ button[data-saving-fill],.admin-design-field > label[data-saving-fill],.admin-co
 
  .entry-review-layout #weeklyField{grid-template-columns:minmax(0,1fr);gap:var(--compact-gap)}
  .entry-review-layout #weeklyField label{grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:var(--compact-gap)}
- .entry-review-layout #weeklyField .weekly-value{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--compact-gap);align-items:center;min-width:0}
- .entry-review-layout #weeklyField .weekly-value input[type=number]{min-width:0;width:100%;padding-inline:0}
- .entry-review-layout #weeklyField input[type=checkbox]{appearance:none;position:relative;width:var(--design-switch-width);height:var(--design-switch-height);border:var(--design-card-border,1px) solid var(--design-blue);border-radius:9999px;background:transparent;margin:0;cursor:pointer}
- .entry-review-layout #weeklyField input[type=checkbox]::after{content:"";position:absolute;top:calc(var(--design-switch-inset) - 1px);left:calc(var(--design-switch-inset) - 1px);width:var(--design-switch-knob);height:var(--design-switch-knob);border-radius:50%;background:var(--design-blue)}
- .entry-review-layout #weeklyField input[type=checkbox]:checked{background:var(--entry-group-colour)}
- .entry-review-layout #weeklyField input[type=checkbox]:checked::after{left:calc(var(--design-switch-width) - var(--design-switch-knob) - var(--design-switch-inset) - 1px)}
  .entry-review-layout #notesField{border-top:var(--design-card-border,1px) solid var(--design-grid);padding-top:var(--compact-gap);min-width:0}
  .entry-review-layout #notesField label{display:flex;flex-direction:column;align-items:stretch;gap:var(--compact-gap);width:100%;padding:0;box-sizing:border-box}
  .entry-review-layout #notesField textarea, .wallet-form[data-note-editor] textarea{width:100%;max-width:100%;align-self:stretch;min-height:calc(var(--design-note-min-lines,2) * 1lh + 2 * var(--compact-gap) + var(--design-underline-thickness));max-height:calc(max(var(--design-note-min-lines,2),var(--design-note-max-lines,5)) * 1lh + 2 * var(--compact-gap) + var(--design-underline-thickness));overflow-y:auto;resize:none;scrollbar-width:none}
@@ -2039,7 +2033,7 @@ function picker(label,n,v,choices){
 function fillDate(p,y,m){
  p.dataset.year=y;p.dataset.month=m;const first=new Date(y,m,1),count=new Date(y,m+1,0).getDate();
  const selected=pickerInput(p.closest('.wallet-picker')).value;
- p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'<span></span>'.repeat(42-first.getDay()-count)+'</div><div class="wallet-actions">'+popupAction('right','Go','data-go-month')+''+popupAction('clear','Clear','data-choice=""')+'</div>';
+ p.innerHTML='<div class="wallet-row">'+directionButton('left','data-picker-month="-1"','Previous month')+'<input type="text" data-manual-month aria-label="Year and month" placeholder="2028-07" value="'+esc(monthLabel(first))+'" maxlength="24">'+directionButton('right','data-picker-month="1"','Next month')+'</div><div class="wallet-date-grid">'+['S','M','T','W','T','F','S'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:first.getDay()},()=>'<span></span>').join('')+Array.from({length:count},(_,i)=>{const d=dayKey(new Date(y,m,i+1));return '<button type="button" data-choice="'+d+'"'+(d===selected?' aria-current="date"':'')+'>'+(i+1)+'</button>';}).join('')+'<span></span>'.repeat(42-first.getDay()-count)+'</div>';
 }
 function goPickerMonth(p){
  const input=p.querySelector('[data-manual-month]'),v=input.value.trim(),parts=v.match(/^(\d{4})[-\s]+([a-z]+|\d{1,2})$/i);
@@ -2184,7 +2178,6 @@ function arrangeEntryReview(form){
  left.innerHTML='<div class="entry-payment-label"><span class="marker">Payment</span></div>';left.append(payment);right.append(tabs,...panels);split.after(note);
  const serviceAdd=form.querySelector('[data-service-add]');if(serviceAdd){const actions=serviceAdd.parentElement;serviceAdd.remove();if(!actions.children.length)actions.remove();}
  const contractAdd=form.querySelector('[data-contract-add]'),contractRows=form.querySelector('#contractRows');if(contractAdd&&contractRows){const fallback=contractAdd.parentElement;fallback.classList.add('field-full');contractRows.after(fallback);syncContractActions(form);}
- for(const el of form.querySelectorAll('#weeklyField input[type=number]')){const i=el.name.slice(5),check=form.elements['week'+i],label=el.closest('label'),caption=label.querySelector('span');caption.textContent=weekdays[Number(i)];const value=document.createElement('span');value.className='weekly-value';value.append(el,check);label.append(value);check.setAttribute('role','switch');check.setAttribute('aria-label','Repeat on '+weekdays[Number(i)]);}
 }
 function entryTab(form,tab){
  closePickers();const scope=form.querySelector('[data-scope-popup]');if(scope)scope.hidden=true;form.querySelectorAll('[data-form-tab]').forEach(b=>{b.classList.toggle('selected',b.dataset.formTab===tab);b.setAttribute('aria-pressed',String(b.dataset.formTab===tab));});
@@ -2362,7 +2355,7 @@ function syncContractForm(form){
  else if(form.dataset.contractMode==='true'){amount.value=form.dataset.manualAmount||'';frequency.value=form.dataset.manualFrequency||'None';interval.value=form.dataset.manualInterval||'1';end.value=form.dataset.manualEnd||'';form.dataset.scheduleSignature='';}
  if(has&&form.dataset.contractMode!=='true')form.dataset.contractMode='true';else if(!has)form.dataset.contractMode='false';
  amount.readOnly=has;frequency.disabled=has||!['Expense','Income','Savings'].includes(form.elements.category.value);interval.readOnly=has;end.readOnly=has;
- const endButton=form.querySelector('[data-picker-name="endDate"] [data-picker-toggle]');if(endButton)endButton.disabled=has;syncThemedSelects(form);
+ const endButton=form.querySelector('[data-picker-name="endDate"] [data-picker-toggle]');if(endButton)endButton.disabled=has;syncRepeatLayout(form);syncThemedSelects(form);
 }
 function entryScopePrompt(form){
  closePickers();const p=form.querySelector('[data-scope-popup]'),anchor=form.querySelector('[data-save-entry]');showFloating(p,anchor);p.querySelector('[data-save-scope]').focus({preventScroll:true});
@@ -2383,10 +2376,10 @@ function syncEntryForm(form){
  toggle('recurrenceField',c==='Expense'||c==='Income'||c==='Savings');
  form.elements.endDate.disabled=!['Expense','Income','Savings'].includes(c);
  toggle('intervalField',(c==='Expense'||c==='Income'||c==='Savings')&&frequency!=='None');
+ toggle('monthlyPositionField',(c==='Expense'||c==='Income'||c==='Savings')&&frequencyBase(frequency)==='Monthly');
  toggle('weeklyField',(c==='Expense'||c==='Income'||c==='Savings')&&frequency==='Weekly');
  form.elements.serviceDate.disabled=c!=='Expense';
  toggle('reminderField',!balance&&(c==='Expense'||c==='Income'||c==='Savings'));
- form.querySelector('#intervalField label').firstChild.textContent='Every ('+({Weekly:'weeks',Monthly:'months',Yearly:'years'}[frequency]||'months')+')';
  toggle('notesField',true);
  toggle('spaceFields',c==='My Space');
  const advanced=form.querySelector('[data-form-tab="advanced"]');advanced.hidden=balance||!['Expense','Income','Savings'].includes(c);if(advanced.hidden&&!form.querySelector('[data-form-panel="advanced"]').hidden)entryTab(form,'basic');const serviceTab=form.querySelector('[data-form-tab="service"]');serviceTab.hidden=c!=='Expense';if(serviceTab.hidden&&!form.querySelector('[data-form-panel="service"]').hidden)entryTab(form,'basic');
@@ -2401,6 +2394,11 @@ function defaultRecurringEnd(date,frequency,interval=1,week={},serviceDate='',po
  if(!validDate(date)||!['Monthly','Yearly','Weekly'].includes(frequency))return '';
  const n=Number(interval);if(!Number.isInteger(n)||n<1||n>1200)return '';
  return recurringMonthDate(shiftMonth(monthKey(date),12),date.slice(8,10),position);
+}
+function syncRepeatLayout(form){
+ const e=form.elements,f=e.frequency.value;if(!e.repeatUnit)return;
+ e.repeatUnit.value=frequencyBase(f);e.repeatUnit.disabled=e.frequency.disabled;e.monthlyPosition.value=frequencyPosition(f);e.monthlyPosition.disabled=e.frequency.disabled||frequencyBase(f)!=='Monthly';
+ for(const b of form.querySelectorAll('[data-repeat-day]')){const i=b.dataset.repeatDay,on=e['week'+i].checked;b.setAttribute('aria-pressed',String(on));b.disabled=e.frequency.disabled||f!=='Weekly';form.querySelector('[data-week-amount="'+i+'"]').hidden=!on;}
 }
 function recurringFormSignature(form){
  const e=form.elements,week={};
@@ -2524,8 +2522,8 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  '<div id="spaceFields" class="field-full recurrence-fields">'+inputField('Contact','contact',x.contact||'')+inputField('Website','website',x.website||'')+(e?'':'<div class="field-full" id="projectSuggestions"></div>')+'</div>'+
  '<div class="field-full" id="notesField">'+textField('Note','notes',ref?(ownItemNote(ref)?.text||''):'')+'</div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="advanced" hidden>'+ 
- '<div id="recurrenceField">'+selectField('Repeat','frequency',[['None','None'],['MonthlyFirst','First date of the month'],['MonthlyLast','Last date of the month'],['Monthly','Same payment date'],['Yearly','Years'],['Weekly','Weeks']],frequencyChoice(x,frequency))+'</div><div id="intervalField">'+inputField('Every (months)','interval',x.interval||1,'number','min="1" max="1200" step="1"')+'</div>'+
- '<div id="weeklyField" class="field-full">'+[1,2,3,4,5,6,0].map(i=>'<label><span><input type="checkbox" name="week'+i+'" '+(Object.hasOwn(x.weekdays||{},i)?'checked':'')+'> '+weekdays[i]+'</span><input type="number" name="price'+i+'" aria-label="'+weekdays[i]+' amount" placeholder="Amount" min="0" step="any" value="'+esc(x.weekdays?.[i]??'')+'"></label>').join('')+'</div>'+
+ '<div id="recurrenceField" class="field-full recurrence-fields" style="--entry-columns:3"><span>Repeat every</span><div id="intervalField"><input name="interval" type="number" aria-label="Repeat interval" value="'+esc(x.interval||1)+'" min="1" max="1200" step="1"></div>'+selectField('Repeat unit','repeatUnit',[['None','None'],['Weekly','Week'],['Monthly','Month'],['Yearly','Year']],frequencyBase(frequency)).replace('<label>Repeat unit','').replace('</label>','')+'<select name="frequency" hidden>'+['None','Weekly','Monthly','MonthlyFirst','MonthlyLast','Yearly'].map(f=>'<option value="'+f+'"'+(f===frequencyChoice(x,frequency)?' selected':'')+'>'+f+'</option>').join('')+'</select></div><div id="monthlyPositionField" class="field-full">'+selectField('Repeat on','monthlyPosition',[['','Same payment date'],['first','First date of the month'],['last','Last date of the month']],frequencyPosition(frequencyChoice(x,frequency)))+'</div>'+
+ '<div id="weeklyField" class="field-full"><span>Repeat on</span><div class="wallet-row">'+[1,2,3,4,5,6,0].map(i=>'<button type="button" data-repeat-day="'+i+'" style="--button-bg:transparent" aria-label="'+weekdays[i]+'" aria-pressed="'+Object.hasOwn(x.weekdays||{},i)+'">'+weekdays[i].slice(0,1)+'</button>').join('')+'</div>'+[1,2,3,4,5,6,0].map(i=>'<input type="checkbox" hidden name="week'+i+'" '+(Object.hasOwn(x.weekdays||{},i)?'checked':'')+'><label data-week-amount="'+i+'"'+(Object.hasOwn(x.weekdays||{},i)?'':' hidden')+'>'+weekdays[i]+'<input type="number" name="price'+i+'" aria-label="'+weekdays[i]+' amount" placeholder="Amount" min="0" step="any" value="'+esc(x.weekdays?.[i]??'')+'"></label>').join('')+'</div>'+
  '<input type="hidden" name="serviceDate" value="'+esc(x.serviceDate||'')+'"></div>'+ 
  '<div class="recurrence-fields form-tab" data-form-panel="service" hidden><div id="serviceCatalog" class="field-full recurrence-fields" style="--entry-columns:3"></div></div>'+
  '<div class="recurrence-fields form-tab" data-form-panel="contract" hidden><div class="recurrence-fields field-full" id="contractRows">'+(x.contracts?.length?x.contracts:[{}]).map(contractRow).join('')+'</div></div>'+
@@ -2537,8 +2535,11 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
  form.noValidate=true;form.dataset.legacyContribution=String(!!ref&&isSavingsContribution(ref));form.dataset.newEntry=String(!e);form.dataset.editKey=e?key:'';form.dataset.editIndex=e?String(index):'';form.dataset.weeklyEdit=String(weeklyEdit);
  form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;
  form.dataset.scheduleSignature=e?recurringFormSignature(form):'';
- form.addEventListener('input',ev=>{if(ev.target.name==='date'||ev.target.name==='interval'||ev.target.closest('[data-service-row]'))refreshServiceForecast(form);if(ev.target.name==='notes')fitNoteBox(form);if(form.classList.contains('entry-review-layout')&&/^price[0-6]$/.test(ev.target.name)){form.elements['week'+ev.target.name.slice(5)].checked=ev.target.value!=='';syncDefaultEnd(form);}if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='serviceDate'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
+ form.addEventListener('input',ev=>{if(ev.target.name==='date'||ev.target.name==='interval'||ev.target.closest('[data-service-row]'))refreshServiceForecast(form);if(ev.target.name==='notes')fitNoteBox(form);if(/^price[0-6]$/.test(ev.target.name))syncDefaultEnd(form);if(ev.target.closest('[data-contract-row]')||ev.target.name==='date')syncContractForm(form);if(ev.target.name==='date'||ev.target.name==='serviceDate'||ev.target.name==='interval'||/^week[0-6]$/.test(ev.target.name))syncDefaultEnd(form);});
  form.elements.frequency.onchange=()=>{syncEntryForm(form);syncDefaultEnd(form);};
+ const changeRepeat=()=>{const e=form.elements;if(e.frequency.disabled)return;const unit=e.repeatUnit.value,pos=e.monthlyPosition.value;e.frequency.value=unit==='Monthly'?(pos==='first'?'MonthlyFirst':pos==='last'?'MonthlyLast':'Monthly'):unit;e.frequency.onchange();};
+ form.elements.repeatUnit.onchange=changeRepeat;form.elements.monthlyPosition.onchange=changeRepeat;
+ form.addEventListener('click',ev=>{const b=ev.target.closest('[data-repeat-day]');if(!b||b.disabled||saving)return;const check=form.elements['week'+b.dataset.repeatDay];check.checked=!check.checked;syncRepeatLayout(form);syncDefaultEnd(form);});
  form.elements.subject.oninput=()=>refreshSuggestions(form);form.elements.mainBill.onchange=()=>{form.querySelector('#mainField span').innerHTML=popupIcon('star','var(--subtitle)',form.elements.mainBill.checked?'main-selected':'');refreshEntryGroupColour(form);};
  form.elements.reminderValue.oninput=()=>{form.dataset.reminderEdited='true';};
  syncEntryForm(form);syncDefaultEnd(form);refreshSuggestions(form);
@@ -2935,7 +2936,6 @@ async function handleEditorClick(e,win=dialog){
  else if(n==='time')fillTime(p,v);
  showFloating(p,w.querySelector('.wallet-date-input')||b);b.setAttribute('aria-expanded','true');
  }else if(w&&d.choice!==undefined){if(w.dataset.pickerName==='subject'){const f=w.closest('form[data-entry-editor]');closePickers();if(f)selectEntryLabel(f,d.choice);return;}choosePicker(w,d.choice);if(['category','group','name','savingsAccount'].includes(w.dataset.pickerName)){const form=w.closest('form[data-entry-editor]');if(form){entryChoiceChanged(form,w.dataset.pickerName);}}const entry=w.closest('form[data-entry-editor]');if(entry&&(/^(?:date|serviceRowDate\d+)$/.test(w.dataset.pickerName)))refreshServiceForecast(entry);if(entry&&(['date','serviceDate'].includes(w.dataset.pickerName)||/^contract(?:Start|End)\d+$/.test(w.dataset.pickerName))){syncContractForm(entry);if(['date','serviceDate'].includes(w.dataset.pickerName))syncDefaultEnd(entry);}}
- else if(w&&b.hasAttribute('data-go-month'))goPickerMonth(w.querySelector('.wallet-picker-options'));
  else if(w&&d.pickerMonth){const p=w.querySelector('.wallet-picker-options'),dt=new Date(Number(p.dataset.year),Number(p.dataset.month)+Number(d.pickerMonth),1);fillDate(p,dt.getFullYear(),dt.getMonth());}
  else if(w&&b.hasAttribute('data-time-set')){const h=w.querySelector('[data-hour]'),m=w.querySelector('[data-minute]');if(h.value===''||m.value==='')return;if(!h.reportValidity()||!m.reportValidity())return;choosePicker(w,String(h.value).padStart(2,'0')+':'+String(m.value).padStart(2,'0'));}
 }
