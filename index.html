@@ -567,7 +567,7 @@ button[data-saving-fill]:not(#login,:has(.shared-focus-text)),.admin-split input
  .entry-review-layout .wallet-date-input input, .debt-balance-form .wallet-date-input input{border:0;padding:0}
  .entry-review-layout .wallet-picker-button, .debt-balance-form .wallet-picker-button{--picker-bg:var(--design-t2-bg,transparent);--picker-border:var(--design-t2-border,0);--picker-bottom:var(--design-t2-bottom,var(--design-underline-thickness,2px) solid var(--design-blue));--picker-radius:var(--design-t2-radius,0);--picker-padding:0}
  .entry-review-options > .wallet-row{min-width:0;flex-wrap:nowrap;gap:var(--compact-gap)}
- .entry-review-options > .wallet-row .wallet-actions{gap:var(--design-icon-gap);border-bottom:0!important;flex-wrap:nowrap;min-width:0;width:100%;justify-content:flex-start}
+ .entry-review-options > .wallet-row .wallet-actions{border-bottom:0!important;flex-wrap:nowrap;min-width:0;width:100%;justify-content:flex-start}
  .entry-review-options > .wallet-row [data-form-tab]{flex:none;white-space:nowrap}
  .entry-review-layout :is([data-contract-row],[data-service-row]) > .wallet-actions{gap:var(--design-icon-gap);flex-wrap:nowrap}
  .entry-review-layout [data-service-row] > .wallet-actions{position:relative}
@@ -2958,7 +2958,7 @@ async function handleEditorClick(e,win=dialog){
  else if(b.hasAttribute('data-reminder-save')){const p=b.closest('.wallet-picker-options'),input=p.querySelector('input');if(!input.reportValidity())return;closePickers();}
  else if(b.hasAttribute('data-contract-add')){const form=b.closest('form[data-entry-editor]');if(form){if(!readContracts(form).length){form.dataset.manualAmount=form.elements.amount.value;form.dataset.manualFrequency=form.elements.frequency.value;form.dataset.manualInterval=form.elements.interval.value;form.dataset.manualEnd=form.elements.endDate.value;}const row=b.closest('[data-contract-row]');if(row)row.insertAdjacentHTML('afterend',contractRow());else form.querySelector('#contractRows').insertAdjacentHTML('beforeend',contractRow());syncEntryForm(form);}}
  else if(b.hasAttribute('data-contract-remove')){const form=b.closest('form[data-entry-editor]');if(form){closePickers();b.closest('[data-contract-row]').remove();syncEntryForm(form);syncDefaultEnd(form);}}
- else if(d.formTab){const form=b.closest('form[data-entry-editor]');if(form)entryTab(form,d.formTab);}
+ else if(d.formTab){const form=b.closest('form[data-entry-editor]');if(form){entryTab(form,d.formTab);prepareSharedText(b);clearTimeout(form._tabAnimationTimer);for(const label of form.querySelectorAll('[data-form-tab] > .shared-focus-text[data-saving-fill]'))label.removeAttribute('data-saving-fill');const label=b.querySelector(':scope > .shared-focus-text');if(label){label.setAttribute('data-saving-fill','');form._tabAnimationTimer=setTimeout(()=>label.removeAttribute('data-saving-fill'),3000);}}}
  else if(d.saveScope){const form=b.closest('form[data-entry-editor]');if(form){form.dataset.saveScope=d.saveScope;closePickers();form.requestSubmit();}}
  else if(w&&b.hasAttribute('data-rename-option')){renamePickerValue(w);}
  else if(w&&b.hasAttribute('data-add-option')){const p=w.querySelector('.wallet-picker-options');p.innerHTML='<input data-new-option placeholder="New '+(w.dataset.pickerName==='subject'?'label':w.dataset.pickerName==='name'?'item':'group')+'"><button type="button" class="wallet-choice" data-add-value>Add</button>';p.querySelector('input').focus();}
