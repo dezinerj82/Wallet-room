@@ -3664,7 +3664,7 @@ document.addEventListener('click',async e=>{
 
 function adminMirrorWindows(){return [...detailWindows.values()].filter(w=>w.open&&w.detailSpec?.kind==='adminDesign');}
 function renderAdminMirror(group){
- const sub=group?adminData?.tasks.find(t=>t.id==='design')?.subtasks.find(sub=>sub.id===group||sub.todos.some(n=>n.id===group)):adminSub(adminData,'design','backup-subtask-design-defaults'),entry=group?(sub?.id===group?sub:sub?.todos.find(n=>n.id===group)):sub;
+ const sub=group?adminData?.tasks.find(t=>t.id==='design')?.subtasks.find(sub=>sub.id===group||sub.todos.some(n=>n.id===group)):(adminSub(adminData,'design','backup-subtask-design-defaults')||adminSub(adminData,'process','backup-subtask-design-defaults')),entry=group?(sub?.id===group?sub:sub?.todos.find(n=>n.id===group)):sub;
  if(!entry)return dialogHead('CSS Settings')+'<p class="muted">Setting no longer exists.</p>';
  const name=entry.title||entry.subject,form=group?adminDesignForm(entry.formSection?entry:{id:group},'mirror-design-'):'';
  const actions=(!group?popupAction('restore','Restore previous design','data-admin-design-restore'):'')+popupAction('save','Save design settings','data-admin-design-save')+popupAction('close','Close','data-close');
@@ -3748,7 +3748,7 @@ function adminThreeStatusOrder(data){
 function regroupAdminDesign(data){
  adminThreeStatusOrder(data);
  if(!data.sharedNumericEditV1){const ds=data.designSettings??={};for(const k of ['values','previous']){if(k==='previous'&&!ds[k])continue;const v=ds[k]??={};for(const [key,value] of Object.entries(formerFixedSharedDefaults))v[key]=value;}data.sharedNumericEditV1=true;}
- const sub=data.tasks.find(t=>t.id==='design')?.subtasks.find(t=>t.id==='backup-subtask-design-defaults');if(!sub)return data;
+ const sub=data.tasks.find(t=>t.id==='design')?.subtasks.find(t=>t.id==='backup-subtask-design-defaults')||data.tasks.find(t=>t.id==='process')?.subtasks.find(t=>t.id==='backup-subtask-design-defaults');if(!sub)return data;
  const retired=new Set(["backup-todo-design-defaults-spacing","backup-todo-design-frame-frame-size","backup-todo-design-defaults-icons","backup-todo-design-defaults-summary","backup-todo-design-defaults-columns","backup-todo-design-defaults-scroll","backup-todo-design-defaults-pages","backup-todo-design-defaults-popups"]);
  const order=["backup-todo-design-defaults-palette","backup-todo-design-defaults-typography","backup-todo-design-defaults-shapes","backup-todo-design-defaults-numbers"];
  for(const todo of sub.todos)if(order.includes(todo.id)&&!todo.userRenamed)todo.subject=adminDesignGroupNames[todo.id];
@@ -4240,7 +4240,7 @@ function renderAdmin(){
     const cancelAction=popupAction('close',todo.status==='Cancel'?'Reopen to-do':'Cancel to-do','data-admin-retire data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"'+(inactive?' disabled':''));
     return adminInlineDetail(task,sub,todo,todoHeading,cancelAction);
    }).join('');
-   return '<section class="admin-list"><div class="wallet-row"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" draggable="true" data-admin-sub="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+active+'" aria-expanded="'+subOpen+'" title="'+esc(sub.title)+'"><span>'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></div><div class="admin-column"'+(subOpen?'':' hidden')+'>'+todos+'</div></section>';
+   return '<section class="admin-list"><div class="wallet-row"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" draggable="true" data-admin-sub="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+active+'" aria-expanded="'+subOpen+'" title="'+esc(sub.title)+'"><span>'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></div><div class="admin-column"'+(subOpen?'':' hidden')+'>'+(task.id==='process'&&sub.note?'<div class="admin-preview-note">'+esc(sub.note)+'</div>':'')+todos+'</div></section>';
   }).join('');
   return '<section class="admin-task-tabs"><div class="wallet-row"><button type="button" data-admin-task="'+esc(task.id)+'" aria-expanded="'+open+'" title="'+esc(task.title)+'"><span class="marker">'+esc(task.title)+'</span></button></div><div class="admin-column"'+(open?'':' hidden')+'>'+subs+'</div></section>';
  }).join('');
