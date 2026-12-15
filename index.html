@@ -1194,14 +1194,6 @@ function validateDateInput(input,format=false){
 const datePlus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return dayKey(x);};
 const monthDate=(ym,day)=>ym+'-'+String(Math.min(Number(day)||1,Number(lastDay(ym).slice(8,10)))).padStart(2,'0');
 const horizon=()=>lastDay(shiftMonth([currentMonth(),actualMonth(),monthKey(dayKey(calendarDate))].sort().at(-1),24));
-function activeContracts(contracts,date){return (contracts||[]).filter(c=>validDate(date)&&validDate(c.start)&&validDate(c.end)&&monthKey(c.start)<=monthKey(date)&&c.end>=date);}
-function contractTotal(contracts,date){return roundMoney(activeContracts(contracts,date).reduce((n,c)=>n+Number(c.amount||0),0));}
-function contractPaymentDate(contracts,date,ym){const anchor=validDate(date)?date:(contracts||[]).map(c=>c.start).filter(validDate).sort()[0];return monthDate(ym,anchor?anchor.slice(8,10):1);}
-function contractSchedule(contracts,date,open){
- const floor=[open,validDate(date)?monthKey(date):open].sort().at(-1),end=contracts.map(c=>c.end).sort().at(-1)||'';
- const first=contracts.filter(c=>monthKey(c.end)>=floor).map(c=>[floor,monthKey(c.start)].sort().at(-1)).sort()[0];
- return {date:first?monthDate(first,validDate(date)?date.slice(8,10):contracts.map(c=>c.start).sort()[0].slice(8,10)):'',end,cut:floor+'-01'};
-}
 function paymentNumber(v){return v===null||v===undefined||v===''||!Number.isFinite(Number(v))?null:Number(v);}
 function serviceExpiry(services){return (services||[]).map(s=>serviceForecastDate(s.date,s.repeat,s.every)).filter(validDate).sort()[0]||'';}
 function nextRulePayment(rule,now){
@@ -1212,19 +1204,19 @@ function nextRulePayment(rule,now){
   for(let d=start,i=0;i<=n*7+7&&d<=end;i++,d=datePlus(d,1)){const diff=Math.round((new Date(d+'T12:00:00')-new Date(rule.date+'T12:00:00'))/86400000),w=new Date(d+'T12:00:00').getDay();if(Math.floor(diff/7)%n===0&&Object.hasOwn(rule.weekdays||{},w))return {date:d,amount:rule.weekdays[w]??rule.template?.amount};}
  }else if(['Monthly','Yearly'].includes(rule.frequency)){
   const step=n*(rule.frequency==='Yearly'?12:1),delta=(Number(start.slice(0,4))-Number(rule.date.slice(0,4)))*12+Number(start.slice(5,7))-Number(rule.date.slice(5,7));
-  for(let i=Math.max(0,Math.floor(delta/step));i<1200;i++){const d=i===0?rule.date:recurringMonthDate(shiftMonth(monthKey(rule.date),i*step),rule.date.slice(8,10),rule.template?.monthPosition);if(d>end)break;if(d>=start)return {date:d,amount:rule.template?.amount};}
+  for(let i=Math.max(0,Math.floor(delta/step));i<1200;i++){const d=i===0&&rule.template?.independentPaymentAnchor?rule.date:recurringMonthDate(shiftMonth(monthKey(rule.date),i*step),rule.date.slice(8,10),rule.template?.monthPosition);if(d>end)break;if(d>=start)return {date:d,amount:rule.template?.amount};}
  }
  return null;
 }
 function paymentDefaults(item,services,contracts,rule=null,now=today()){
  const ss=(services||[]).filter(s=>s.label&&(paymentNumber(s.price)!==null||validDate(s.date))),cs=(contracts||[]).filter(c=>validDate(c.start)&&validDate(c.end)&&c.end>=c.start&&paymentNumber(c.amount)!==null);
- let date=item.date||'',amount=paymentNumber(item.amount);
+ let date=dateOf(item)||'',amount=paymentNumber(amountOf(item));
  if(!ss.length&&!cs.length)return {date,amount};
  const dates=ss.map(s=>serviceForecastDate(s.date,s.repeat,s.every)).filter(d=>validDate(d)&&d>=now).sort(),contractDates=cs.flatMap(c=>[c.start,c.end]).filter(d=>d>=now).sort(),prices=ss.map(s=>paymentNumber(s.price)).filter(n=>n!==null);
  const next=rule&&nextRulePayment(rule,now);
  if(!date&&next)date=next.date;
  if(amount===null&&next)amount=paymentNumber(next.amount);
- if(!date)date=dates[0]||contractDates[0]||'';
+ if(!date)date=dates[0]||contractDates.find(d=>!item.recurring||d<(cs.map(c=>c.end).sort().at(-1)||'9999-12-31'))||'';
  if(amount===null)amount=prices.length?roundMoney(prices.reduce((a,b)=>a+b,0)):cs.length?roundMoney(cs.reduce((a,c)=>a+Number(c.amount),0)):null;
  return {date,amount};
 }
@@ -1246,10 +1238,14 @@ function migrateIndependentPayments(data,now=today()){
   const t=r.template;if(!t||t.category!=='Expense'||closed.has(r.seriesId)||!validDate(r.date)||!['Weekly','Monthly','Yearly'].includes(r.frequency))continue;
   const services=data.settings.billServices?.[t.billId]||serviceCatalogFor(data,seriesKey({key:'items',item:t})),contracts=t.contracts||[];
   if(!services.length&&!contracts.length||r.endDate&&r.endDate<now)continue;
-  const end=billRecurringEnd(r.date,r.frequency,r.interval,r.weekdays,services,contracts,t.monthPosition);
-  if(!end||end===r.endDate)continue;
-  archive.rules.push(structuredClone(r));r.endDate=end;cutoffs.set(r.id,end);
+  const before=structuredClone(r),end=billRecurringEnd(r.date,r.frequency,r.interval,r.weekdays,services,contracts,t.monthPosition);
+  if(end){r.endDate=end;cutoffs.set(r.id,end);}
+  if(paymentNumber(amountOf(t))===null){const filled=paymentDefaults({...t,date:r.date,recurring:true},services,contracts,null,now);if(filled.amount!==null)t.amount=filled.amount;}
+  if(contracts.length)r.generationFloor=[r.generationFloor||'',now].sort().at(-1);
+  if(JSON.stringify(before)!==JSON.stringify(r))archive.rules.push(before);
  }
+ // Do not regenerate historical occurrences which the old contract schedule intentionally omitted.
+ for(const r of rules){if(r.template?.category!=='Expense'||!r.template.contracts?.length||r.generationFloor>=now)continue;if(!archive.rules.some(v=>v.id===r.id))archive.rules.push(structuredClone(r));r.generationFloor=now;}
  const kept=[];
  for(const x of rows){
   if(x.category!=='Expense'||rawPaid(x)||rawExcluded(x)||x.carryOf||x.historySetId||x.active===false||(validDate(dateOf(x))&&dateOf(x)<now)){kept.push(x);continue;}
@@ -1259,7 +1255,7 @@ function migrateIndependentPayments(data,now=today()){
   if(end)x.endDate=end;
   const services=data.settings.billServices?.[x.billId]||serviceCatalogFor(data,seriesKey({key:'items',item:x})),contracts=x.contracts||[];
   const rule=x.recurring?matchingPaymentRule(data,x,{item:x}):null;
-  if(!x.date||paymentNumber(x.amount)===null){const filled=paymentDefaults(x,services,contracts,rule,now);if(!x.date&&filled.date)x.date=filled.date;if(paymentNumber(x.amount)===null&&filled.amount!==null)x.amount=filled.amount;}
+  if(!dateOf(x)||paymentNumber(amountOf(x))===null){const filled=paymentDefaults(x,services,contracts,rule,now);if(!dateOf(x)&&filled.date)x.date=filled.date;if(paymentNumber(amountOf(x))===null&&filled.amount!==null)x.amount=filled.amount;}
   if(JSON.stringify(x)!==before)archive.items.push(JSON.parse(before));
   kept.push(x);
  }
@@ -2468,7 +2464,8 @@ function recurringFormSignature(form){
 }
 function syncDefaultEnd(form){
  const e=form.elements;if(!['Expense','Income','Savings'].includes(e.category.value))return;
- const date=normalizeDate(e.date.value),frequency=e.frequency.value;if(date&&!validDate(date))return;
+ let date=normalizeDate(e.date.value);const frequency=e.frequency.value;if(date&&!validDate(date))return;
+ if(e.category.value!=='Expense'&&date&&frequencyPosition(frequency)){date=recurringMonthDate(monthKey(date),date.slice(8,10),frequencyPosition(frequency));e.date.value=date;}
  const week={};if(frequency==='Weekly')for(let i=0;i<7;i++)if(e['week'+i]?.checked)week[i]=e['price'+i]?.value||'';
  captureServiceDraft(form,false);const services=e.category.value==='Expense'?serviceDraft(form).filter(s=>!emptyServiceRow(s)):[],contracts=e.category.value==='Expense'?readContracts(form):[];
  const signature=recurringFormSignature(form);
@@ -2629,7 +2626,7 @@ function openEntry(key,index,edit=false,presetDate='',weeklyEdit=false,spaceOnly
   const recurring=['Expense','Income','Savings'].includes(category)&&v.frequency!=='None';
   const existingRule=recurring&&category==='Expense'?matchingPaymentRule(walletData,{billId:billIdForKey(walletData,JSON.stringify([category,group,name])),labelId:mainLabel?.id||'',serviceId:selected?.id||''},ref):null;
   const manualAmount=v.amount==null||v.amount===''?(v.frequency==='Weekly'&&e?amountOf(x)??null:null):Number(v.amount);
-  const filled=category==='Expense'?paymentDefaults({date:v.date||'',amount:manualAmount},services,contracts,existingRule):{date:v.date||'',amount:manualAmount};
+  const filled=category==='Expense'?paymentDefaults({date:v.date||'',amount:manualAmount,recurring},services,contracts,existingRule):{date:v.date||'',amount:manualAmount};
   const amount=filled.amount,date=filled.date,week={};
   if(!(spaceForm?category==='My Space':['Expense','Income','Savings','IOU'].includes(category))||!group||!name){entryTab(form,'basic');showError(Error('Enter category, group and item name.'));return;}
   for(const field of form.querySelectorAll('input:not([type=hidden]),select,textarea')){if(!field.disabled&&!field.checkValidity()){if(field.name==='reminderValue'){const b=form.querySelector('[data-reminder-toggle]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}else entryTab(form,field.closest('[data-form-panel]')?.dataset.formPanel||'basic');showError(Error(field.validationMessage||'Check the highlighted field.'));field.focus();return;}}
