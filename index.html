@@ -3218,7 +3218,7 @@ function effectiveAdminDesign(){return adminDesignDraft||savedAdminDesign();}
 function designMergeCompatible(a,b){
  if(a.startsWith('mobile-')!==b.startsWith('mobile-'))return false;
  const f=adminDesignFields[a],g=adminDesignFields[b];
- if(!f||!g||a===b||f[2]==='locked'||f[2]!==g[2]||(adminDesignGroupFor[a]!==adminDesignGroupFor[b]&&!(elementFieldMeta[a]||elementFieldMeta[b]||adminDesignLockedSizing.has(a)||adminDesignLockedSizing.has(b))&&a!=='timed'&&b!=='timed'))return false;
+ if(!f||!g||a===b||f[2]==='locked'||g[2]==='locked'||f[2]!==g[2])return false;
  if(f[2]==='select')return JSON.stringify(f[6])===JSON.stringify(g[6])&&(Boolean(f[4])===Boolean(g[4])||elementFieldMeta[a]?.property==='font-family'||elementFieldMeta[b]?.property==='font-family');
  if(f[2]==='number')return designUnit(f)===designUnit(g)&&Math.max(f[6],g[6])<=Math.min(f[7],g[7]);
  return f[2]==='colour'||(f[2]==='css'&&elementFieldMeta[a]?.property===elementFieldMeta[b]?.property);
@@ -3231,7 +3231,7 @@ function cleanDesignMerges(raw){
  for(const a of Object.keys(out)){const seen=new Set([a]);let k=a;while(Object.hasOwn(out,k)){k=out[k];if(seen.has(k))throw Error('Circular CSS merge.');seen.add(k);}if(!designMergeCompatible(a,k))throw Error('Incompatible CSS merge chain.');out[a]=k;}
  return out;
 }
-function savedDesignMerges(data=adminData){const merges=cleanDesignMerges(data?.designSettings?.merges);delete merges.grid;return {...merges,"todo-font":"tertiary-2-font","summary-weight":"heading-weight","planner-bold-weight":"heading-weight","google-mark-weight":"heading-weight"};}
+function savedDesignMerges(data=adminData){const merges=cleanDesignMerges(data?.designSettings?.merges);const defaults={"todo-font":"tertiary-2-font","summary-weight":"heading-weight","planner-bold-weight":"heading-weight","google-mark-weight":"heading-weight"};for(const [k,v] of Object.entries(defaults)){if(!Object.hasOwn(merges,k)&&!Object.values(merges).includes(k))merges[k]=resolveDesignKey(v,merges);}return cleanDesignMerges(merges);}
 function effectiveDesignMerges(){return adminDesignMergeDraft??savedDesignMerges();}
 function resolveDesignKey(key,merges=effectiveDesignMerges()){return Object.hasOwn(merges,key)?merges[key]:key;}
 function designMembers(key,merges=effectiveDesignMerges()){const root=resolveDesignKey(key,merges);return [root,...Object.keys(merges).filter(k=>merges[k]===root)];}
@@ -3283,9 +3283,9 @@ function rememberLoginAppearance(data=adminData){
 }
 function proposedDesignMerge(from,to){
  const current=effectiveDesignMerges(),a=resolveDesignKey(from,current),b=resolveDesignKey(to,current);
- if(a===b||['progress','secondary','tertiary','tertiary-font','google-mark-weight','font'].includes(a)||['progress','secondary','tertiary','tertiary-font','google-mark-weight','font'].includes(b)||adminDesignLockedSizing.has(a)||adminDesignLockedSizing.has(b)||adminDesignSections[a]==='Group color'||adminDesignSections[b]==='Group color'||!designMergeCompatible(a,b))return null;
+ if(a===b||adminDesignIsLocked(a)||adminDesignIsLocked(b)||!designMergeCompatible(a,b))return null;
  const members=designMembers(a,current),targetMembers=designMembers(b,current);
- if(!members.every(k=>!adminDesignLockedSizing.has(k)&&adminDesignSections[k]!=='Group color'&&designMergeCompatible(k,b)))return null;
+ if(!members.every(k=>!adminDesignIsLocked(k)&&designMergeCompatible(k,b))||targetMembers.some(adminDesignIsLocked))return null;
  const next={...current};for(const k of members)next[k]=b;
  const v=designValue(b);
  if(![...members,...targetMembers].every(k=>designFits(adminDesignFields[k],v)))return null;
@@ -3377,7 +3377,7 @@ function adminDesignSelect(f,prefix){
  const [key]=f,label=adminDesignLabel(key),v=designValue(key),choice=f[6].find(x=>x[0]===v),custom=['date-format','time-format'].includes(key),choices=custom?f[6].filter(x=>x[0]!=='locale').map(x=>[x[0],x[1].replace('Locale ','')]).concat([['__custom__','Type your own…']]):f[6];
  return '<div class="wallet-picker admin-design-picker"><input type="hidden" id="'+prefix+key+'" data-design-key="'+key+'" value="'+esc(v)+'"><button type="button" class="wallet-picker-button" data-design-picker-toggle aria-expanded="false" aria-label="'+esc(label)+'"><span>'+esc((choice?.[1]||String(v)).replace(/^custom:/,'').replace(/^Locale /,''))+'</span>'+popupIcon('down','var(--design-icon-size)')+'</button><div class="wallet-picker-options" hidden>'+choices.map(([val,name])=>'<button type="button" class="wallet-choice" data-design-option="'+esc(val)+'" aria-selected="'+(v===val)+'">'+esc(name)+'</button>').join('')+'</div></div>';
 }
-function adminDesignIsLocked(key){return adminDesignFields[key]?.[2]==='locked';}
+function adminDesignIsLocked(key){return adminDesignFields[key]?.[2]==='locked'||(adminDesignLockedSizing.has(key)&&!editableSharedKeys.has(key));}
 function adminDesignCompactValue(key){if(adminDesignFields[key]?.[2]==='locked'&&!['currency-base','lock-drag','lock-privacy','lock-privacy-spaces','lock-privacy-button'].includes(key))return 'Edit on page';const v=adminDesignDisplay(key);return key==='currency-base'?'MYR':key==='lock-form-columns'?'2 / 3':key==='lock-merge'?'1:1:.8':key==='lock-field-icons'?designValue('normal')+'px':key==='lock-field-radius'?designValue('field-padding')+'px':key==='lock-guide-font'?'14px':key==='lock-page'?'Auto':key==='lock-inner'?'0px':key==='lock-button-shape'?'Round':key==='lock-drag'?'Bounded':key==='lock-calendar-positions'?'Aligned':key==='lock-picker-shadows'?'Fixed':key==='lock-picker-edge'?'8 / 6px':key==='lock-field-outline'?'1px':key==='lock-guide-shape'?'Dashed':key==='lock-dropdown-arrow'?'Fixed':key==='lock-viewport'?'Auto':key==='lock-privacy'?'Fixed':key==='lock-privacy-spaces'?'Fixed':key==='lock-privacy-button'?'Fixed':v.replace(/ equal (?:day )?columns$/,'').replace(/\s*:\s*/g,':');}
 
 /* Personal element styles: source CSS remains intact; only explicitly saved overrides are added. */
@@ -3660,11 +3660,11 @@ document.addEventListener('invalid',e=>{
 },true);
 const sharedSettingsId='backup-todo-design-defaults-shared';
 function sharedSettingsForm(section,prefix='design-'){
- const rows=editableSharedSections.filter(([name])=>!section||name===section).map(([name,fields])=>(section?'':'<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong></div>')+'<div class="admin-design-fields" data-kind="font">'+fields.filter(([,key])=>key&&!adminDesignIsLocked(key)).map(([label,key,value])=>{
+ const rows=editableSharedSections.filter(([name])=>!section||name===section).map(([name,fields])=>(section?'':'<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong></div>')+'<div class="admin-design-fields" data-kind="font">'+fields.filter(([,key])=>key&&!adminDesignIsLocked(key)&&resolveDesignKey(key)===key).map(([label,key,value])=>{
   if(!key)return '<div class="admin-design-field admin-inactive"><label>'+esc(label)+'</label><span class="admin-locked-value" aria-disabled="true">'+esc(value)+'</span></div>';
   const f=mergedDesignField(key),v=designValue(key),id=prefix+key,unit=designUnit(f);
-  if(f[2]==='select')return '<div class="admin-design-field"><label for="'+esc(id)+'">'+esc(label)+'</label>'+adminDesignSelect(f,prefix)+'</div>';
-  return '<div class="admin-design-field"><label for="'+esc(id)+'" tabindex="0">'+esc(label)+'</label><span class="design-value"><input type="number" id="'+esc(id)+'" data-design-key="'+esc(key)+'" aria-label="'+esc(label)+'" value="'+esc(v)+'" min="'+f[6]+'" max="'+f[7]+'" step="'+f[8]+'" required>'+(unit?'<span>'+esc(unit)+'</span>':'')+'</span></div>';
+  if(f[2]==='select')return '<div class="admin-design-field" data-design-merge-row="'+esc(key)+'"><label draggable="true" data-design-merge-key="'+esc(key)+'" for="'+esc(id)+'">'+esc(label)+'</label>'+adminDesignSelect(f,prefix)+'</div>';
+  return '<div class="admin-design-field" data-design-merge-row="'+esc(key)+'"><label draggable="true" data-design-merge-key="'+esc(key)+'" for="'+esc(id)+'" tabindex="0">'+esc(label)+'</label><span class="design-value"><input type="number" id="'+esc(id)+'" data-design-key="'+esc(key)+'" aria-label="'+esc(label)+'" value="'+esc(v)+'" min="'+f[6]+'" max="'+f[7]+'" step="'+f[8]+'" required>'+(unit?'<span>'+esc(unit)+'</span>':'')+'</span></div>';
  }).join('')+'</div>').join('');
  return '<form class="wallet-form admin-design-form" data-admin-design-form>'+rows+'</form>';
 }
@@ -3672,14 +3672,14 @@ function adminDesignForm(todo,prefix='design-'){
  const groupId=todo?.formGroup||todo?.id,section=todo?.formSection;
  if(groupId===sharedSettingsId)return sharedSettingsForm(section,prefix);
  if(groupId==='backup-todo-design-defaults-shapes')return '';
- const groupFields=adminDesignGroups[groupId];if(!groupFields)return '';const fields=groupFields.filter(f=>!elementFieldMeta[f[0]]&&resolveDesignKey(f[0])===f[0]&&!adminDesignHidden.has(f[0])&&f[0]!=='summary-count'&&!adminDesignIsLocked(f[0]));
- const mergeAttrs=f=>['font','secondary','tertiary','tertiary-font','google-mark-weight'].includes(f[0])||f[2]==='locked'||adminDesignLockedSizing.has(f[0])||adminDesignSections[f[0]]==='Group color'?'':' draggable="true" data-design-merge-key="'+esc(f[0])+'"';
- const rowAttrs=f=>['font','secondary','tertiary','tertiary-font','google-mark-weight'].includes(f[0])||f[2]==='locked'||adminDesignLockedSizing.has(f[0])||adminDesignSections[f[0]]==='Group color'?'':' data-design-merge-row="'+esc(f[0])+'"';
+ const groupFields=adminDesignGroups[groupId];if(!groupFields)return '';const fields=groupFields.filter(f=>!elementFieldMeta[f[0]]&&resolveDesignKey(f[0])===f[0]&&!adminDesignIsLocked(f[0]));
+ const mergeAttrs=f=>adminDesignIsLocked(f[0])?'':' draggable="true" data-design-merge-key="'+esc(f[0])+'"';
+ const rowAttrs=f=>adminDesignIsLocked(f[0])?'':' data-design-merge-row="'+esc(f[0])+'"';
  const uniqueLabel=f=>adminDesignUnique.has(f[0])||['yellow-marker','lavender'].includes(f[0])?' data-keep-separate':'';
  const row=original=>{const f=mergedDesignField(original[0]);const [key,,type]=f,label=key==='font'?'Font family':adminDesignLabel(key),v=designValue(key),attrs=' id="'+prefix+key+'" data-design-key="'+key+'" aria-label="'+esc(label)+'"';
  const lockedValue='<span id="'+prefix+key+'" class="admin-locked-value" title="'+esc(adminDesignDisplay(key))+'">'+esc(type==='number'?v:adminDesignCompactValue(key))+'</span>';
  const control=type==='locked'?(type==='number'?'<span class="design-value">'+lockedValue+(designUnit(f)?'<span>'+esc(designUnit(f))+'</span>':'')+'</span>':lockedValue):type==='colour'?'<div style="min-width:0"><input type="hidden"'+attrs+' value="'+esc(v)+'"><button type="button" data-design-colour="'+esc(key)+'" aria-label="Choose colour for '+esc(label)+'" style="--button-bg:'+esc(v)+';--colour-value:'+esc(v)+'"></button></div>':type==='number'?'<span class="design-value"><input type="number"'+attrs+' value="'+esc(v)+'" min="'+f[6]+'" max="'+f[7]+'" step="'+(elementFieldMeta[key]?'any':f[8])+'" required>'+(designUnit(f)?'<span>'+esc(designUnit(f))+'</span>':'')+'</span>':type==='css'?'<input type="text"'+attrs+' value="'+esc(v)+'" required>':adminDesignSelect(f,prefix);
- const locked=adminDesignIsLocked(key),labelHtml='<label'+(key==='font'?' style="font-weight:var(--design-heading-weight,600)"':'')+(type==='colour'?'':' for="'+prefix+key+'"')+' tabindex="0"'+(locked?' aria-disabled="true"':key==='font'?'':' data-design-rename="'+key+'"')+(key==='font'?'':mergeAttrs(f))+(locked?'':uniqueLabel(f))+'>'+(key==='font'?'<span class="marker">'+esc(label)+'</span>':esc(label))+'</label>';return '<div class="admin-design-field'+(locked?' admin-inactive':'')+'"'+rowAttrs(f)+'>'+(type==='colour'?control+labelHtml:labelHtml+control)+'</div>';};
+ const locked=adminDesignIsLocked(key),labelHtml='<label'+(key==='font'?' style="font-weight:var(--design-heading-weight,600)"':'')+(type==='colour'?'':' for="'+prefix+key+'"')+' tabindex="0"'+(locked?' aria-disabled="true"':key==='font'?'':' data-design-rename="'+key+'"') +mergeAttrs(f)+(locked?'':uniqueLabel(f))+'>'+(key==='font'?'<span class="marker">'+esc(label)+'</span>':esc(label))+'</label>';return '<div class="admin-design-field'+(locked?' admin-inactive':'')+'"'+rowAttrs(f)+'>'+(type==='colour'?control+labelHtml:labelHtml+control)+'</div>';};
  const grid=(items,kind,extra='')=>'<div class="admin-design-fields" data-kind="'+kind+'"'+extra+'>'+items.slice().sort((a,b)=>adminAlpha(adminDesignLabel(a[0]),adminDesignLabel(b[0]))||adminAlpha(a[0],b[0])).map(row).join('')+'</div>';
  const existingSections=adminDesignSectionOrder[groupId],sectionNames=existingSections?[...new Set([...existingSections,...fields.map(f=>adminDesignSections[f[0]]).filter(Boolean)])]:undefined;
  const kind=groupId==='backup-todo-design-defaults-palette'?'colour':groupId==='backup-todo-design-defaults-typography'?'font':groupId==='backup-todo-design-defaults-numbers'?'format':'other';
