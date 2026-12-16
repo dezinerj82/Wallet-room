@@ -3301,7 +3301,7 @@ function redrawDesignMerge(){
  if(designInspector?.open)renderElementInspector();
 }
 async function mergeAdminDesign(from,to){
- if(saving||!adminData||!designAdminMode)return false;
+ if(saving||!canEditDesign())return false;
  const plan=proposedDesignMerge(from,to);if(!plan){showError(Error('These settings cannot be merged at the selected value. Use matching types, units and allowed values in the same form.'));return false;}
  const {a,b,members,next,v}=plan;
  if(!await themeConfirm('Merge '+members.map(k=>adminDesignLabel(k)).join(', ')+' into '+adminDesignLabel(b)+' ('+adminDesignDisplay(b)+')? All linked elements will follow '+adminDesignLabel(b)+'. Save to keep the merge.'))return false;
@@ -3692,7 +3692,7 @@ function adminDesignForm(todo,prefix='design-'){
  return '<form class="wallet-form admin-design-form" data-admin-design-form>'+rows+(adminDesignMergeUndo.length?'<div class="wallet-actions"><button type="button" class="admin-action" data-design-merge-undo aria-label="Undo merge" title="Undo merge" style="--button-bg:transparent;--action-padding:var(--compact-gap) 0"><span>Undo merge</span>'+popupIcon('restore')+'</button></div>':'')+'</form>';
 }
 document.addEventListener('dblclick',async e=>{
- const el=e.target.closest('[data-design-rename]');if(!designAdminMode||!el||saving||!adminData||adminDesignIsLocked(el.dataset.designRename))return;
+ const el=e.target.closest('[data-design-rename]');if(!canEditDesign()||!el||saving||adminDesignIsLocked(el.dataset.designRename))return;
  e.preventDefault();clearAdminDesignPoint();
  const key=resolveDesignKey(el.dataset.designRename),current=adminDesignLabel(key),entered=await themePrompt('Name for this setting',current);
  if(entered===null||saving||!adminData)return;const label=entered.trim();if(!label||label===current)return;if(label.length>120){themeAlert('Please use a shorter name.');return;}
@@ -3719,6 +3719,7 @@ document.addEventListener('click',async e=>{
 });
 
 function adminMirrorWindows(){return [...detailWindows.values()].filter(w=>w.open&&w.detailSpec?.kind==='adminDesign');}
+function canEditDesign(){return !!ready&&!!adminId&&!!adminData&&(designAdminMode||adminMirrorWindows().length>0);}
 function renderAdminMirror(group){
  const sub=group?adminData?.tasks.find(t=>t.id==='design')?.subtasks.find(sub=>sub.id===group||sub.todos.some(n=>n.id===group)):(adminSub(adminData,'design','backup-subtask-design-defaults')||adminSub(adminData,'process','backup-subtask-design-defaults')),entry=group?(sub?.id===group?sub:sub?.todos.find(n=>n.id===group)):sub;
  if(!entry)return dialogHead('CSS Settings')+'<p class="muted">Setting no longer exists.</p>';
@@ -3744,7 +3745,7 @@ function syncAdminDesignInputs(source){
 
 function clearAdminDesignPoint(){document.querySelectorAll('.admin-design-outline').forEach(e=>e.remove());document.querySelectorAll('.admin-design-target').forEach(e=>e.classList.remove('admin-design-target'));}
 function editAdminDesign(field){
- if(!designAdminMode)return;
+ if(!canEditDesign())return;
  const key=resolveDesignKey(field.dataset.designKey),f=adminDesignFields[key];if(!f||f[2]==='locked')return;
  const value=f[2]==='number'?(field.value===''?NaN:Number(field.value)):field.value;if(!validDesignValue(f,value)||!designMembers(key).every(k=>designFits(adminDesignFields[k],value)))return;
  beginDesignDraft();
@@ -3753,7 +3754,7 @@ function editAdminDesign(field){
  applyAdminDesign();syncAdminDesignInputs(field);refreshDesignReferences();if(['amount-format','account-symbol','date-format','date-locale','time-format','time-locale'].some(k=>designMembers(key).includes(k))&&ready){renderSummary(all().filter(e=>nameOf(e.item)));if(viewName!=='Admin')setView(viewName);for(const w of detailWindows.values())if(w.open&&w.detailSpec?.kind!=='adminDesign')refreshDetail(w);}
 }
 async function saveAdminDesign(button,restore=false){
- if(saving||!adminData||!designAdminMode)return;
+ if(saving||!canEditDesign())return;
  if(restore&&adminDesignDraft){if(!await themeConfirm('Discard the unsaved design changes and merges?'))return;clearDesignDraft();redrawDesignMerge();return;}
  if(restore){if(!adminData.designSettings?.previous)return;if(!await themeConfirm('Restore the previous saved design settings?'))return;}
  else {const owner=button.closest('.admin-design-mirror,[data-element-inspector],.admin-preview')||walletContent,forms=[...owner.querySelectorAll('[data-admin-design-form]')].filter(f=>!f.closest('[hidden]'));if(forms.some(form=>!form.reportValidity()))return;if(!adminDesignDraft)return;}
@@ -4313,10 +4314,14 @@ async function toggleAdminVisibility(){
   if(dialog.open){if(!await themeConfirm('Close the open item form and show Project Planner?'))return;if(entryPair)finishEntryPair();dialog.close();}
   designAdminMode=true;
  }else{
-  if(adminDesignDraft&&!await themeConfirm('Discard unsaved CSS changes and leave Planner mode?'))return;
-  if(adminDesignDraft){clearDesignDraft();applyAdminDesign();}
-  designAdminMode=false;closeDesignInspector();for(const w of adminMirrorWindows())w.close();
-  if(dialog.open)dialog.close();closeDetailWindows();
+  const keep=adminMirrorWindows().some(win=>win.dataset.pinned==='true');
+  if(!keep){
+   if(adminDesignDraft&&!await themeConfirm('Discard unsaved CSS changes and leave Planner mode?'))return;
+   if(adminDesignDraft){clearDesignDraft();applyAdminDesign();}
+  }
+  designAdminMode=false;closeDesignInspector();
+  if(dialog.open)dialog.close();
+  if(!keep)closeDetailWindows();else for(const win of detailWindows.values())if(win.dataset.pinned!=='true'||win.detailSpec?.kind!=='adminDesign')win.close();
   if(viewName==='Admin')setView('Records');
  }
  syncAdminVisibility();
