@@ -204,6 +204,7 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
 .admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) s,.admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) s .shared-label-text,.admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) .shared-label-text:has(s){text-decoration:line-through;color:var(--design-paid)}
 .admin-preview { display:flex; flex-direction:column; gap:var(--gap); min-width:0; min-height:0; overflow:hidden; background:transparent; border:0; border-radius:0; padding:0; }
 .admin-note-scroll { flex:1; min-height:0; min-width:0; overflow:auto; scrollbar-width:none; }
+.wallet-dialog :is(.admin-note-scroll,.wallet-scroll,[data-popup-scroll-body]) { padding-inline:var(--card); margin-inline:calc(-1 * var(--card)); padding-block:var(--design-marker-bleed); margin-block:calc(-1 * var(--design-marker-bleed)); }
 .admin-right { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:var(--gap); min-width:0; min-height:0; flex:none; align-items:start; }
 .admin-comments { overflow:hidden; }
 .admin-comments .wallet-form { flex:none; gap:var(--compact-gap); }
