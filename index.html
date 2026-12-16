@@ -165,10 +165,10 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
 .wallet-nav { display:flex; align-items:center; gap:var(--gap); }
 .wallet-nav button { background:var(--nav-button-bg,var(--orange)); white-space:nowrap; font-size:var(--design-tertiary-2-font);font-weight:var(--design-heading-weight,600); line-height:1; gap:var(--nav-button-gap,var(--gap)); flex:var(--nav-button-flex,0 1 auto); border-radius:var(--nav-button-radius,9999px); padding:var(--nav-button-padding,var(--design-button-pad-y) var(--design-control-pad-x)); }
 #mainPage #clearBill { --nav-button-bg:var(--design-clear); margin-left:var(--clear-bill-margin,auto); }
-.wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 var(--design-workspace-height)); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,hidden); }
-.wallet-workspace:not([data-view="3 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden; align-content:stretch; }
-.wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,hidden); }
-.wallet-view { min-height:0; overflow:hidden; }
+.wallet-workspace { display:grid; grid-template-columns:var(--workspace-columns,minmax(0,1fr)); grid-template-rows:var(--workspace-rows,minmax(0,1fr)); gap:var(--gap); flex:var(--workspace-flex,0 1 var(--design-workspace-height)); min-height:0; align-items:stretch; align-content:var(--workspace-align,normal); overflow:var(--workspace-overflow,clip); overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
+.wallet-workspace:not([data-view="3 Months"]) { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); align-content:stretch; }
+.wallet-months.wallet-view { display:grid; grid-template-columns:var(--months-columns,repeat(3,minmax(0,1fr))); grid-template-rows:var(--months-rows,minmax(0,1fr)); gap:var(--gap); min-height:0; overflow:var(--workspace-overflow,clip); overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
+.wallet-view { min-height:0; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
 .wallet-card h3 { font-size:var(--small-heading); font-weight:var(--design-heading-weight,600); }
 .wallet-dialog h3 {font-size:var(--design-tertiary-2-font);font-weight:var(--design-heading-weight,600)}
 .wallet-view[aria-label="Calendar"] h3,.wallet-months .wallet-card h3,.wallet-view[aria-label="My Space"] > .wallet-row > h3,.wallet-view[aria-label="Records"] > .wallet-row > h3,.wallet-view[aria-label="Trash"] > .wallet-row > h3,.wallet-view[aria-label="Project Planner"] > .wallet-row > h3 { font-size:var(--subtitle); }
@@ -207,11 +207,11 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
 
 #mainPage .admin-list .admin-inactive,.admin-preview .admin-inactive,.admin-design-form .admin-inactive,.admin-design-form .admin-inactive .admin-locked-value { color:var(--design-paid); }
 .admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) s,.admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) s .shared-label-text,.admin-split :is(.admin-inactive,.admin-comment button,.admin-comment-body) .shared-label-text:has(s){text-decoration:line-through;color:var(--design-paid)}
-.admin-preview { display:flex; flex-direction:column; gap:var(--gap); min-width:0; min-height:0; overflow:hidden; background:transparent; border:0; border-radius:0; padding:0; }
+.admin-preview { display:flex; flex-direction:column; gap:var(--gap); min-width:0; min-height:0; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); background:transparent; border:0; border-radius:0; padding:0; }
 .admin-note-scroll { flex:1; min-height:0; min-width:0; overflow:auto; scrollbar-width:none; }
-.wallet-dialog :is(.admin-note-scroll,.wallet-scroll,[data-popup-scroll-body]) { padding-inline:var(--card); margin-inline:calc(-1 * var(--card)); padding-block:var(--design-marker-bleed); margin-block:calc(-1 * var(--design-marker-bleed)); }
+.wallet-dialog :is(.admin-note-scroll,.wallet-scroll,[data-popup-scroll-body]) { padding-inline:var(--card); margin-inline:calc(-1 * var(--card)); padding-block:max(var(--design-marker-bleed),var(--design-highlight-vertical)); margin-block:calc(-1 * max(var(--design-marker-bleed),var(--design-highlight-vertical))); }
 .admin-right { display:grid; grid-template-columns:minmax(0,4fr) minmax(0,6fr); gap:var(--gap); min-width:0; min-height:0; flex:none; align-items:start; }
-.admin-comments { overflow:hidden; }
+.admin-comments { overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
 .admin-comments .wallet-form { flex:none; gap:var(--compact-gap); }
 .admin-comment-list { display:flex; flex-direction:column; gap:var(--compact-gap); flex:none; min-height:0; overflow:visible; }
 .admin-comment { vertical-align:middle; font-size:var(--small-text); --design-status-font:var(--small-text); }
@@ -237,7 +237,7 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
  .admin-comment .admin-status { max-width:100%; }
 }
 
-.wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:hidden; }
+.wallet-panel { display:flex; flex-direction:column; gap:var(--gap); overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
 .wallet-scroll { flex:1; min-height:0; overflow:auto; scrollbar-width:none; min-width:0; }
 .wallet-scroll::-webkit-scrollbar,.wallet-picker-options::-webkit-scrollbar,.wallet-date-grid::-webkit-scrollbar,.wallet-dialog textarea::-webkit-scrollbar { display:none; }
 .scroll-buttons { display:flex; justify-content:center; gap:var(--design-icon-gap); flex:none; margin-top:auto; }
@@ -281,7 +281,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-months .wallet-row[data-payment-row] { display:grid; grid-column:1/-1; grid-template-columns:subgrid; gap:0; }
 .wallet-months .wallet-scroll > .entry-row,.wallet-months .wallet-row[data-payment-row] > .entry-row { display:grid; grid-column:1/3; grid-template-columns:subgrid; gap:0; padding-right:0; align-items:center; }
 .wallet-months .wallet-scroll .entry-row > span:first-child { width:auto; justify-self:stretch; white-space:nowrap; overflow:visible; max-width:100%; padding:0; }
-.wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:hidden; max-width:100%; padding:0; }
+.wallet-months .wallet-scroll .entry-row > span:last-child { width:auto; justify-self:stretch; white-space:nowrap; text-align:right; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); max-width:100%; padding:0; }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row,.record-grid.invisible-columns .record-summary[data-paid-record="true"] { color:var(--design-paid); }
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row,.wallet-months .wallet-row:has(> .month-payment-toggle[aria-checked="true"]) > .entry-row {color:var(--design-paid)!important}
 .wallet-months .wallet-row[data-paid-row="true"] > .entry-row :is(.cell-text,.accounting,.accounting > span),.wallet-months .wallet-row:has(> .month-payment-toggle[aria-checked="true"]) > .entry-row :is(.cell-text,.accounting,.accounting > span){color:var(--design-paid)!important;text-decoration:line-through!important}
@@ -333,8 +333,8 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-mobile-detail .calendar-event[data-paid-row="true"] > span { text-decoration:line-through; }
 .calendar-mobile-detail .calendar-event .marker { max-width:100%; overflow:visible; white-space:normal; overflow-wrap:anywhere; }
 /* Extend only the scroll paint area into existing card padding; content origins and tracks stay unchanged. */
-.calendar-mobile-detail > .wallet-scroll,.wallet-card > .wallet-scroll:not(.space-grid),.record-grid > .wallet-scroll,.admin-split { margin-inline:calc(-1 * var(--compact-gap)); padding-inline:var(--compact-gap); margin-block:calc(-1 * var(--design-button-pad-y)); padding-block:var(--design-button-pad-y); }
-.wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:var(--design-card-border,1px) solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:hidden; }
+.calendar-mobile-detail > .wallet-scroll,.wallet-card > .wallet-scroll:not(.space-grid),.record-grid > .wallet-scroll,.admin-split { margin-inline:calc(-1 * max(var(--compact-gap),max(var(--design-marker-bleed),var(--design-highlight-vertical)))); padding-inline:max(var(--compact-gap),max(var(--design-marker-bleed),var(--design-highlight-vertical))); margin-block:calc(-1 * max(var(--design-button-pad-y),max(var(--design-marker-bleed),var(--design-highlight-vertical)))); padding-block:max(var(--design-button-pad-y),max(var(--design-marker-bleed),var(--design-highlight-vertical))); }
+.wallet-dialog { --popup-tracks:minmax(0,var(--design-popup-first,60fr)) minmax(0,var(--design-popup-second,24fr)) minmax(0,var(--design-popup-third,15fr)); position:fixed; inset:0; z-index:100; border:var(--design-card-border,1px) solid var(--design-purple); border-radius:var(--radius); color:var(--teal); background:var(--white); width:min(var(--design-preview-min-width,400px),var(--popup-viewport-width,90vw)); min-width:0; max-width:var(--popup-viewport-width,90vw); height:min(var(--design-preview-max-height,500px),85dvh); max-height:min(var(--design-preview-max-height,500px),85dvh); padding:var(--card); font:inherit; box-shadow:0 var(--design-popup-shadow-y,calc(8 * var(--unit))) var(--design-popup-shadow-blur,calc(32 * var(--unit))) #194b5920; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
 
 
 .wallet-dialog[data-theme-popup] { height:fit-content; }
@@ -399,7 +399,7 @@ small,.record-summary small { font-size:var(--small-text); }
 .wallet-form .summary-fields small { display:block; font-size:var(--small-text); opacity:.5; }
 .wallet-form .summary-fields > div { overflow-wrap:anywhere; }
 .wallet-form .item-summary-fields { grid-template-columns:var(--design-bill-marker-column,24px) minmax(0,1fr) minmax(0,1fr); column-gap:var(--compact-gap); row-gap:var(--compact-gap); align-items:center; }
-.wallet-form .item-summary-fields > div { text-align:left; min-width:0; max-width:100%; overflow:hidden; }
+.wallet-form .item-summary-fields > div { text-align:left; min-width:0; max-width:100%; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
 .wallet-form .item-summary-fields > div .cell-text { text-align:left; max-width:100%; }
 .wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > :first-child .cell-text { text-align:left; }
 .wallet-form .item-summary-actions { justify-content:flex-start; }
@@ -598,7 +598,7 @@ button[data-saving-fill]:not(#login,:has(.shared-focus-text)),.admin-split input
 .shared-focus-text > .shared-label-text{display:block;max-width:100%;overflow:clip visible;white-space:inherit;text-overflow:inherit}
 .shared-focus-text:is([data-word-focus],[data-word-hover],[data-word-keyboard]),:is(button,summary):is(:not(:disabled),[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > .shared-focus-text:not(.nav-icon),:is(button,summary):is(:not(:disabled),[data-saving-fill]):is([aria-selected="true"],[aria-pressed="true"],.selected) > span:not(.nav-icon) > .shared-focus-text{--word-focus-colour:var(--design-hover)}
 /* Leave existing tracks and frames untouched; a nested text label clips its own text, not its highlighter. */
-:is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > :is(span,small,strong),.wallet-picker-button > span,.admin-list button > span,.wallet-months .entry-row > span,.calendar-event > small):has(> .shared-focus-text){overflow:visible}
+:is(.cell-text,.calendar-event > span,.accounting > span,.entry-row > :is(span,small,strong),.wallet-picker-button > span,.admin-list button > span,.wallet-months .entry-row > span,.calendar-event > small,.wallet-dialog :is(.main-bill-summary,.schedule-summary,.popup-data-row) > *,.wallet-form .item-summary-fields > div,.trash-summary > span,.trash-summary > button):has(> .shared-focus-text){overflow:visible}
 
 :is(#mainPage,.wallet-dialog) button[data-shared-text]:is([data-saving-fill],:not(:disabled):is(:hover,:active,:focus-visible,[aria-selected="true"],[aria-pressed="true"],[aria-expanded="true"],.selected,:has(.shared-focus-text[data-word-focus]))){opacity:1;background-color:var(--shared-control-background,transparent);box-shadow:none}
 #mainPage .space-grid button.entry-row[data-shared-text]{--shared-control-background:var(--paper)}
