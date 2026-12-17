@@ -201,7 +201,7 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-subject,#mainPage .admin-list .entry-row { display:block; background:transparent; padding:0; max-width:100%; min-width:0; text-align:left; border-radius:0; box-shadow:none; }
 .admin-task-tabs button[data-admin-task] > span,.admin-list button > span { display:inline-block; position:relative; isolation:isolate; min-width:0; max-width:100%; overflow:visible; text-overflow:ellipsis; white-space:nowrap; vertical-align:middle; text-decoration:none; padding:0; }
 .admin-task-tabs button[data-admin-task] > span { --marker:var(--design-secondary); }
-.admin-list .admin-subject > span { text-decoration:underline; text-decoration-color:var(--design-tertiary); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); }
+.admin-list .admin-subject > span,.admin-design-mirror .admin-design-form > .wallet-row > strong:not(.marker) { text-decoration:underline; text-decoration-color:var(--design-tertiary); text-decoration-thickness:var(--design-underline-thickness); text-underline-offset:var(--design-underline-offset); }
 #mainPage .admin-task-tabs button[data-admin-task],#mainPage .admin-list button[data-admin-todo],#mainPage .admin-list button[data-admin-sub] { background-color:transparent; }
 
 
@@ -449,6 +449,7 @@ button[data-saving-fill]:not(#login,:has(.shared-focus-text)),.admin-split input
 
 .admin-design-form.wallet-form { gap:var(--gap); --marker:var(--design-tertiary); }
 .admin-design-form > .wallet-row > strong.marker,.admin-design-fields[data-kind=font-family] label > .marker { font-size:var(--design-tertiary-font); font-weight:var(--design-heading-weight); }
+.admin-design-mirror .admin-design-form > .wallet-row > strong:not(.marker) { font-size:var(--design-tertiary-2-font); font-weight:var(--design-heading-weight,600); }
 .wallet-dialog.admin-design-mirror { opacity:var(--mirror-opacity,1); }
 .wallet-dialog > .wallet-form { min-width:0; min-height:0; height:100%; }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row { min-width:0; }
@@ -496,7 +497,7 @@ button[data-saving-fill]:not(#login,:has(.shared-focus-text)),.admin-split input
 .admin-locked-value { color:var(--teal); opacity:.8; text-align:right; overflow-wrap:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; width:100%; border-bottom:var(--design-underline-thickness) solid var(--design-blue); line-height:var(--design-body-leading); padding:0; }
 .wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child { flex-wrap:nowrap; align-items:center; gap:var(--compact-gap); }
 .wallet-dialog.admin-design-mirror .admin-design-fields:not([data-kind="font-family"]) { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:0; gap:var(--design-icon-gap); }
+.wallet-dialog.admin-design-mirror > .wallet-form > .wallet-row:first-child .wallet-actions { margin-left:auto; gap:var(--design-icon-gap); }
 [data-element-inspector].wallet-dialog.admin-design-mirror { width:max-content; padding:var(--card); }
 [data-element-inspector] .admin-design-form { width:max-content; min-width:100%; }
 [data-element-inspector] [data-element-property] { display:grid; grid-template-columns:var(--element-label-width,max-content) var(--element-link-width,max-content) var(--design-picker-field-width,150px); gap:var(--gap); align-items:center; white-space:nowrap; }
@@ -3725,7 +3726,7 @@ function renderAdminMirror(group){
  if(!entry)return dialogHead('CSS Settings')+'<p class="muted">Setting no longer exists.</p>';
  const name=entry.title||entry.subject,form=sub&&sub.id===group?adminSubtaskMirrorForm(sub):'';
  const scope=' data-admin-design-group="'+esc(group)+'"';
- const actions=popupAction('restore','Restore previous '+name,'data-admin-design-restore'+scope)+popupAction('save','Save '+name,'data-admin-design-save'+scope)+popupAction('close','Close','data-close');
+ const actions=popupAction('restore','Restore previous '+name,'data-admin-design-restore'+scope)+popupAction('save','Save '+name,'data-admin-design-save'+scope);
  return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><input type="range" class="admin-mirror-opacity" data-mirror-opacity aria-label="Floating window opacity" title="Window opacity" min="40" max="100" step="5" value="100"><div class="wallet-actions">'+actions+'</div></div><div class="admin-note-scroll">'+(form||adminDesignReferences(entry))+'</div>'+arrows;
 }
 function openAdminMirror(groupOverride){
@@ -3776,7 +3777,7 @@ function adminSubtaskMirrorForm(sub){
   const key='mirror:'+todo.id,id='mirror-section-'+i,collapsed=collapsedDesignSections.has(key),name=todo.subject;
   const form=adminDesignForm(todo,'mirror-design-'+i+'-');
   if(!form)return '';
-  return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><button type="button" class="wallet-arrow" data-design-section-fold="'+esc(key)+'" data-section-name="'+esc(name)+'" aria-label="'+esc((collapsed?'Expand ':'Fold ')+name)+'" aria-controls="'+esc(id)+'" aria-expanded="'+(!collapsed)+'">'+popupIcon(collapsed?'right':'down','var(--design-icon-size)')+'</button></div>'+form.replace('data-admin-design-form>','data-admin-design-form id="'+esc(id)+'" data-design-section-body="'+esc(key)+'"'+(collapsed?' hidden':'')+'>');
+  return '<div class="wallet-row"><strong>'+esc(name)+'</strong><button type="button" class="wallet-arrow" data-design-section-fold="'+esc(key)+'" data-section-name="'+esc(name)+'" aria-label="'+esc((collapsed?'Expand ':'Fold ')+name)+'" aria-controls="'+esc(id)+'" aria-expanded="'+(!collapsed)+'">'+popupIcon(collapsed?'right':'down','var(--design-icon-size)')+'</button></div>'+form.replace('data-admin-design-form>','data-admin-design-form id="'+esc(id)+'" data-design-section-body="'+esc(key)+'"'+(collapsed?' hidden':'')+'>');
  }).join('')+'</div>';
 }
 async function saveAdminDesign(button,restore=false){
