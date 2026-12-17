@@ -182,7 +182,7 @@ h3,summary,.wallet-form > div > strong,.wallet-form .scope-popup > strong,.walle
 .wallet-panel[aria-label="Project Planner"] { --admin-gap:var(--design-admin-gap); gap:var(--admin-gap); }
 .admin-task-tabs { display:flex; flex-direction:column; align-items:stretch; gap:0; min-width:0; min-height:0; padding:0; flex:none; }
 #mainPage .admin-task-tabs button[data-admin-task] { font-size:var(--design-task-font); font-weight:var(--design-planner-bold-weight,700); flex:none; }
-.admin-status { display:inline-block; flex:none; width:var(--design-calendar-bar-width); height:var(--design-calendar-bar-height,1.15em); font-size:inherit; line-height:1; border-radius:0; padding:0; background:var(--marker,var(--design-blue-marker)); vertical-align:middle; }
+.admin-status { display:inline-block; flex:none; width:var(--design-calendar-bar-width); height:var(--design-calendar-bar-height,1.15em); font-size:inherit; line-height:1; padding:0; background:var(--marker,var(--design-blue-marker)); vertical-align:middle; }
 .admin-status[data-status="Pending"] { background:var(--design-pending); color:var(--design-pending-text); }
 .admin-status[data-status="Complete"] { background:var(--design-complete); color:var(--design-complete-text); }
 .admin-status[data-status="Cancel"],.admin-status[data-status="Cancelled"] { background:var(--design-cancelled); color:var(--design-cancelled-text); }
@@ -308,7 +308,8 @@ small,.record-summary small { font-size:var(--small-text); }
 .calendar-cell { font-weight:var(--design-regular-weight,400); background:var(--white); min-height:var(--design-calendar-day-height,calc(106.6667 * var(--unit))); padding:var(--design-calendar-day-pad,calc(8.5333 * var(--unit))); min-width:0; font-size:var(--small-text); display:grid; grid-template-columns:minmax(0,var(--design-calendar-cell-name,7fr)) minmax(0,var(--design-calendar-cell-amount,3fr)); grid-auto-rows:max-content; align-content:start; }
 .calendar-cell .calendar-day { font-size:inherit; grid-column:1/-1; }
 .calendar-event { font-weight:var(--design-regular-weight,400); --cell-overflow:ellipsis; font-size:var(--small-text); display:grid; grid-column:1/-1; grid-template-columns:subgrid; align-items:center; gap:0; background:transparent; border-radius:0; padding:0; margin-top:var(--design-calendar-event-gap,.3em); width:100%; max-width:100%; min-width:0; text-align:left; white-space:nowrap; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); }
-:is(#mainPage,#clearMonthForm) [data-bill-marker]::before { content:""; background:var(--event-color,var(--design-blue-marker)); border-radius:9999px; height:var(--design-calendar-bar-height,1.15em); width:var(--design-calendar-bar-width); flex:none; }
+:is(#mainPage,#clearMonthForm) [data-bill-marker]::before { content:""; background:var(--event-color,var(--design-blue-marker)); height:var(--design-calendar-bar-height,1.15em); width:var(--design-calendar-bar-width); flex:none; }
+.admin-status,:is(#mainPage,#clearMonthForm) [data-bill-marker]::before { border-radius:9999px; }
 .calendar-event > span,.cell-text { display:inline-block; max-width:100%; overflow:clip; overflow-clip-margin:max(var(--design-marker-bleed),var(--design-highlight-vertical)); text-overflow:var(--cell-overflow,clip); white-space:nowrap; min-width:0; vertical-align:bottom; text-decoration:inherit; }
 .calendar-event small,.accounting > span:last-child { font-size:inherit; text-align:var(--stat-value-align,right); white-space:nowrap; min-width:0; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
 .calendar-event > span { position:relative; padding:0; }
