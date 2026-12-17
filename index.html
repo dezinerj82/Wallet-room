@@ -3726,7 +3726,7 @@ function renderAdminMirror(group){
  if(!entry)return dialogHead('CSS Settings')+'<p class="muted">Setting no longer exists.</p>';
  const name=entry.title||entry.subject,form=group?adminDesignForm(entry.formSection?entry:{id:group},'mirror-design-'):'';
  const actions=(!group?popupAction('restore','Restore previous design','data-admin-design-restore'):'')+popupAction('save','Save design settings','data-admin-design-save')+popupAction('close','Close','data-close');
- return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><input type="range" class="admin-mirror-opacity" data-mirror-opacity aria-label="Floating window opacity" title="Window opacity" min="40" max="100" step="5" value="100"><div class="wallet-actions">'+actions+'</div></div><div class="admin-note-scroll">'+(form||'<div class="admin-preview-note">'+esc(entry.note||'')+'</div>'+adminDesignReferences(entry))+'</div>'+arrows;
+ return '<div class="wallet-row"><strong class="marker">'+esc(name)+'</strong><input type="range" class="admin-mirror-opacity" data-mirror-opacity aria-label="Floating window opacity" title="Window opacity" min="40" max="100" step="5" value="100"><div class="wallet-actions">'+actions+'</div></div><div class="admin-note-scroll">'+(form||adminDesignReferences(entry))+'</div>'+arrows;
 }
 function openAdminMirror(groupOverride){
  const sel=adminSelection();if(groupOverride===undefined&&(!sel.sub||(!sel.sub.formGroup&&!sel.todo&&sel.sub.id!=='backup-subtask-design-defaults')||(!sel.sub.formGroup&&sel.todo&&!adminDesignGroups[sel.todo.id])))return;
@@ -4279,7 +4279,7 @@ function adminInlineDetail(task,sub,todo,todoHeading,cancelAction){
   return '<div class="admin-right">'+title+'<div class="wallet-row"><div class="wallet-actions">'+actions+'</div></div><div class="admin-preview" style="grid-column:2"'+hidden+'><div class="admin-note-scroll">'+designForm+'</div></div></div>';
  }
  const config=adminConfig(todo.configuration);
- return '<div class="admin-right">'+title+'<div class="wallet-row"'+hidden+'><strong class="marker">Comments</strong>'+popupAction('add','Add comment','data-admin-comment-add="'+esc(todo.id)+'" aria-expanded="'+adminCommentForms.has(todo.id)+'"')+'</div><div class="admin-preview"'+hidden+'><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'"><div class="admin-preview-note">'+esc(todo.note||'')+'</div>'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(todo)+'</div></div>'+adminComments({sub,todo},task.id,hidden)+'</div>';
+ return '<div class="admin-right">'+title+'<div class="wallet-row"'+hidden+'><strong class="marker">Comments</strong>'+popupAction('add','Add comment','data-admin-comment-add="'+esc(todo.id)+'" aria-expanded="'+adminCommentForms.has(todo.id)+'"')+'</div><div class="admin-preview"'+hidden+'><div class="admin-note-scroll'+(cancelled?' admin-inactive':'')+'">'+(config?'<div class="admin-preview-note">'+esc(config)+'</div>':'')+adminDesignReferences(todo)+'</div></div>'+adminComments({sub,todo},task.id,hidden)+'</div>';
 }
 function renderAdmin(){
  clearAdminDesignPoint();walletContent.classList.add('wallet-card','wallet-panel');
@@ -4304,7 +4304,7 @@ function renderAdmin(){
     const cancelAction=popupAction('close',todo.status==='Cancel'?'Reopen to-do':'Cancel to-do','data-admin-retire data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"'+(inactive?' disabled':''));
     return adminInlineDetail(task,sub,todo,todoHeading,cancelAction);
    }).join('');
-   return '<section class="admin-list"><div class="wallet-row"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" data-admin-sub="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+active+'" aria-expanded="'+subOpen+'" title="'+esc(sub.title)+'"><span>'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></div><div class="admin-column"'+(subOpen?'':' hidden')+'>'+(task.id==='process'&&sub.note?'<div class="admin-preview-note">'+esc(sub.note)+'</div>':'')+todos+'</div></section>';
+   return '<section class="admin-list"><div class="wallet-row"><button type="button" class="admin-subject'+(inactive?' admin-inactive':'')+'" data-admin-sub="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+active+'" aria-expanded="'+subOpen+'" title="'+esc(sub.title)+'"><span>'+(inactive?'<s>'+esc(sub.title)+'</s>':esc(sub.title))+'</span></button></div><div class="admin-column"'+(subOpen?'':' hidden')+'>'+todos+'</div></section>';
   }).join('');
   return '<section class="admin-task-tabs"><div class="wallet-row"><button type="button" data-admin-task="'+esc(task.id)+'" aria-expanded="'+open+'" title="'+esc(task.title)+'"><span class="marker">'+esc(task.title)+'</span></button></div><div class="admin-column"'+(open?'':' hidden')+'>'+subs+'</div></section>';
  }).join('');
