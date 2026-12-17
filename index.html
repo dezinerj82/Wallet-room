@@ -4270,7 +4270,7 @@ function adminComments(sel,taskId=adminTaskId,hidden=''){
  return '<div class="admin-preview admin-comments"'+hidden+'><form class="wallet-form" data-admin-comment-form data-admin-task-id="'+esc(taskId)+'" data-admin-sub-id="'+esc(sel.sub.id)+'" data-admin-todo-id="'+esc(sel.todo?.id||'')+'" data-admin-target-id="'+esc(selected.id)+'"'+(formOpen?'':' hidden')+'><div class="wallet-row"><input name="title" placeholder="Title" aria-label="Comment title" required value="'+esc(draftTitle)+'"><div class="wallet-actions">'+popupAction('check','Save comment','data-admin-comment-save','submit')+'</div></div><div class="wallet-row"><textarea name="note" rows="2" placeholder="Add comment…" aria-label="Add comment" required>'+esc(draft)+'</textarea><div></div></div><p data-form-error role="status" hidden></p></form>'+(rows?'<div class="admin-comment-list"><table aria-label="Comments"><tbody>'+rows+'</tbody></table></div>':'')+'</div>';
 }
 function adminInlineDetail(task,sub,todo,todoHeading,cancelAction){
- const cancelled=sub.status==='Cancel'||todo.status==='Cancel',open=adminTodoFolds.get(todo.id)??true,hidden=open?'':' hidden';
+ const cancelled=sub.status==='Cancel'||todo.status==='Cancel',open=adminTodoFolds.get(todo.id)??false,hidden=open?'':' hidden';
  const designForm=!cancelled?adminDesignForm(todo):'';
  const type2=Boolean(todo.formGroup||todo.id===sharedSettingsId||designForm),group=todo.formGroup||todo.id;
  const title=todoHeading.replace(/<\/div>$/,cancelAction+'</div>');
@@ -4290,15 +4290,15 @@ function renderAdmin(){
  if(!adminTask())adminTaskId=adminOrderedTasks()[0]?.id||'';
  adminSelection();
  const tasks=adminOrderedTasks().map(task=>{
-  const open=adminTaskFolds.get(task.id)??(task.id===adminTaskId);adminTaskFolds.set(task.id,open);
+  const open=adminTaskFolds.get(task.id)??true;adminTaskFolds.set(task.id,open);
   const subs=adminOrderedSubtasks(task).map(sub=>{
-   const subOpen=adminSubFolds.get(sub.id)??(task.id===adminTaskId&&sub.id===adminSelectedSub);adminSubFolds.set(sub.id,subOpen);
+   const subOpen=adminSubFolds.get(sub.id)??true;adminSubFolds.set(sub.id,subOpen);
    const active=task.id===adminTaskId&&sub.id===adminSelectedSub&&!adminSelectedTodo;
    const inactive=sub.status==='Cancel';
    const todos=adminSortedTodos(sub.todos,inactive).map(todo=>{
     const cancelled=inactive||todo.status==='Cancel',status=cancelled?'Cancel':todo.status==='In progress'?'Pending':todo.status;
     const selected=task.id===adminTaskId&&sub.id===adminSelectedSub&&todo.id===adminSelectedTodo;
-    const todoOpen=adminTodoFolds.get(todo.id)??true;adminTodoFolds.set(todo.id,todoOpen);
+    const todoOpen=adminTodoFolds.get(todo.id)??false;adminTodoFolds.set(todo.id,todoOpen);
     const type2=adminTodoIsDesign(todo);
     const todoHeading='<div data-admin-todo-row>'+(type2?'<span class="admin-status" aria-hidden="true"></span>':'<span class="wallet-picker" data-admin-status-picker data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"><button type="button" data-admin-status-toggle aria-expanded="false" aria-label="To-do status: '+esc(status)+'"'+(inactive?' disabled':'')+'>'+adminBadge(status)+'</button><span class="wallet-picker-options" hidden>'+adminStates.map(s=>'<button type="button" class="wallet-choice" data-admin-status-choice="'+esc(s)+'" aria-selected="'+(s===status)+'">'+adminBadge(s)+esc(s)+'</button>').join('')+'</span></span>')+'<button type="button" class="entry-row'+(cancelled?' admin-inactive':'')+'" data-admin-todo="'+esc(todo.id)+'" data-admin-parent="'+esc(sub.id)+'" data-admin-owner="'+esc(task.id)+'" aria-pressed="'+selected+'" aria-expanded="'+todoOpen+'" title="'+esc(todo.subject)+'"><span>'+(cancelled?'<s>'+esc(todo.subject)+'</s>':esc(todo.subject))+'</span></button></div>';
     const cancelAction=popupAction('close',todo.status==='Cancel'?'Reopen to-do':'Cancel to-do','data-admin-retire data-admin-task-id="'+esc(task.id)+'" data-admin-sub-id="'+esc(sub.id)+'" data-admin-todo-id="'+esc(todo.id)+'"'+(inactive?' disabled':''));
