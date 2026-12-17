@@ -473,7 +473,7 @@ button[data-saving-fill]:not(#login,:has(.shared-focus-text)),.admin-split input
 .admin-design-field { display:grid; grid-template-columns:var(--design-field-tracks,minmax(0,7fr) minmax(0,3fr)); align-items:center; gap:var(--compact-gap); min-width:0; max-width:100%; }
 .admin-design-field > label { min-width:0; overflow-wrap:anywhere; cursor:help; }
 .admin-design-field > label[data-saving-fill],.admin-comment-date[data-saving-fill] { justify-self:start; width:fit-content; max-width:100%; opacity:1; }
-.admin-design-field > label:is(:hover,:focus-visible,[data-keep-separate]) { text-decoration:underline; text-decoration-color:var(--design-icon); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
+.admin-design-field > label:is(:hover,:focus-visible) { text-decoration:underline; text-decoration-color:var(--design-icon); text-underline-offset:var(--design-underline-offset); text-decoration-thickness:var(--design-underline-thickness); }
 .admin-design-field .design-value { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--compact-gap); width:100%; max-width:100%; min-width:0; }
 .admin-design-form.wallet-form :is(input[type=color],button[data-design-colour]) { width:min(13px,100%); height:auto; aspect-ratio:1; padding:0; background:var(--colour-value,transparent); border:0; border-radius:50%; cursor:pointer; }
 .admin-design-form input[type=color]::-webkit-color-swatch-wrapper { padding:var(--design-colour-swatch-pad,2px); }
